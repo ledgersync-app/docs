@@ -1,6 +1,6 @@
 ---
 title: "Review a client's books"
-description: "Your AI checks a month of a QuickBooks Online client's books: entries still waiting for a category, expenses with no payee, entries on a parent account, vendors coded differently than usual, and large amounts. Each one comes with the reason, and a suggested fix when the client's history shows one. Nothing changes in QuickBooks."
+description: "Your AI checks a month of a QuickBooks Online client's books: entries still waiting for a category, expenses with no payee, entries on a parent account, vendors coded differently than usual, and large amounts. Each one comes with the reason, and a suggested fix when the client's history shows one. Nothing changes in QuickBooks without your yes: after it, LedgerSync can fix the category, payee or memo of the flagged entries (open to a few test firms first)."
 mode: "frame"
 ---
 
@@ -45,10 +45,11 @@ you don't recognize. You decide.
 
 </AiStep>
 
-<AiStep id="fix" n={5} total={6} title="Make the fixes in QuickBooks" img="/images/ai-review/review-4-fixes.png" caption="The fixes to make">
+<AiStep id="fix" n={5} total={6} title="Fix them" img="/images/ai-review/review-4-fixes.png" caption="The fixes to make">
 
-The AI lists the fixes you agreed with, entry by entry. Make them in QuickBooks. Fixing them from the chat comes in a
-later update.
+The AI lists the fixes you agreed with, entry by entry. At a test firm, it can make them for you: it shows each fix
+before and after, and after your yes, LedgerSync changes only those details in QuickBooks. See
+[Fix entries in QuickBooks](/ai/fix-entries). Make the rest in QuickBooks.
 
 </AiStep>
 
@@ -65,7 +66,8 @@ vendor stays quiet too.
 
 <AiNote tone="green">
 
-**It only reads.** Nothing changes in QuickBooks. Your decisions are kept in LedgerSync.
+**The checks only read.** Nothing changes in QuickBooks until you say yes to a fix. Your decisions are kept in
+LedgerSync.
 
 </AiNote>
 
@@ -98,13 +100,16 @@ about 30 seconds later. After that, the other checks answer right away.
    AI says how many.
 4. When a fix is unclear, it looks at how that vendor is usually coded, most used account first.
 5. It asks you about the unusual accounts and the large amounts you don't recognize. You decide.
-6. It lists the fixes you agreed with, for you to make in QuickBooks.
+6. It lists the fixes you agreed with. At a test firm, it can make them for you: it shows each fix before and after,
+   and after your yes, LedgerSync changes only those details in QuickBooks. It lists the fixes LedgerSync cannot
+   make, for you to make in QuickBooks. At any other firm, you make them all in QuickBooks.
 7. It asks what you decided on the entries you checked: right as it is, not worth a look, or fixed in QuickBooks. It
    shows each one back, and after your yes, LedgerSync keeps your decisions, so those entries stop coming back. For a
    charge you expect every month, like rent, it asks whether that is fine for the vendor, so next month's stays quiet
-   too.
+   too. The entries LedgerSync fixed are recorded as fixed once the fixes have finished.
 8. At the end, it tells you what the review does not check, and offers a dashboard of the five checks or the same
-   review for your other clients.
+   review for your other clients. When LedgerSync fixed entries, it offers to run the checks again instead, to
+   confirm the fixes.
 
 </Accordion>
 
@@ -128,7 +133,7 @@ about 30 seconds later. After that, the other checks answer right away.
 
 - **Right as it is** or **not worth a look:** the entry stays out of this client's reviews until its amount, account
   or payee changes in QuickBooks. Then it comes back, and the AI says it changed.
-- **Fixed in QuickBooks:** the entry stays out of the review you just did. If QuickBooks still shows it the next time
+- **Fixed in QuickBooks,** by you or by LedgerSync: the entry stays out of the review you just did. If QuickBooks still shows it the next time
   LedgerSync reads the client's books, it comes back, and the AI says it was marked fixed.
 - **See them again:** ask *"Show the entries I already decided on"*. The AI shows each one with your decision, who
   made it and when.
@@ -186,7 +191,9 @@ you start.
 <Accordion title="Optional: the full instructions to paste">
 
 You don't need these: LedgerSync already gives your AI the same steps. If your AI does not follow them, give it
-these instructions.
+these instructions. Fixing entries from the chat is open to a few test firms first, and these instructions are for
+every other firm: they list the fixes for you to make in QuickBooks. At a test firm, LedgerSync gives your AI the
+steps to fix entries instead, so don't paste these.
 
 <div className="lsai-prompt">
   <AiCopy label="Instructions for your AI" text={`Review a LedgerSync client's books for the month.
@@ -234,6 +241,7 @@ these instructions.
 | LedgerSync is busy, or QuickBooks did not answer | Wait a minute, then ask the AI again. |
 | **LedgerSync keeps no finished review of that period for this client.** | Ask the AI to run the review for that period again, then tell it what you decided. |
 | An entry changed in QuickBooks since you saw it | Ask the AI to show that entry again, then decide on it as it is now. |
+| **Fixing entries in QuickBooks from an AI app is open to a few test firms first. It opens to everyone soon.** | Make the fixes in QuickBooks for now. The AI lists them for you. |
 | It cannot find the client | Ask "Find my client ..." first. Not the firm owner or an administrator? You see only the clients assigned to you in LedgerSync. |
 
 </Accordion>
@@ -265,6 +273,11 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
     - A decision made for a vendor (`for_this_vendor`) covers the vendor's rows of the same check on the same account,
       on `over_amount` up to `up_to`; it shows on each row it covers as `vendor_decision`, and a larger row comes back
       with `state` `above_up_to`. `uncategorized` and `no_payee` rows refuse it as `rule_fits_better`.
+    - At a firm fixing entries is open to (a few test firms first), each check's `next_step`, on a connection with
+      `write:accounting`, offers to fix the rows with `ledgersync_preview_ledger_changes` (`type`
+      `update_transaction`, each row's `qbo_ref`, `source` the check's name), and the `month_end_review` prompt gives
+      the firm the fixing steps: the fixes, then the fixed rows recorded as `fixed` before any new read, then the
+      checks again. Every other firm gets the steps above. See [Fix entries in QuickBooks](/ai/fix-entries).
     - See [For developers](/ai/developers) for every field.
   </Accordion>
 

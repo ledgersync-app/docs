@@ -41,7 +41,7 @@ partly done, failed or undone.
 <AiStep id="undo" n={4} total={4} title="Undo a change, if you need to">
 
 Ask the AI, for example *"Undo the rules you set up for Acme yesterday."* It shows what goes back first and waits for
-your yes. 1099 marks, W-9s saved to QuickBooks, rules setups and transactions accepted from For review can be undone. A fact about a client can
+your yes. 1099 marks, fixes to entries in QuickBooks, W-9s saved to QuickBooks, rules setups and transactions accepted from For review can be undone. A fact about a client can
 be removed, a review decision reopened, and your firm's version of a playbook removed.
 
 </AiStep>
@@ -67,10 +67,12 @@ Your firm's owner and admins see the same history in the LedgerSync app: click y
 
 <Accordion title="What the history keeps">
 
-- 1099 marks, rules set up, transactions accepted from For review, QuickBooks pushes, categorized exports, clients
-  added or edited, message templates saved, messages sent to clients, W-9 requests sent, reminded or cancelled, W-9s
-  saved to QuickBooks, facts about clients saved, changed or removed, review decisions recorded or reopened, your
-  firm's playbooks saved or removed, and every undo.
+- 1099 marks, fixes to entries already in QuickBooks, rules set up, transactions accepted from For review, QuickBooks
+  pushes, categorized exports, clients added or edited, message templates saved, messages sent to clients, W-9
+  requests sent, reminded or cancelled, W-9s saved to QuickBooks, facts about clients saved, changed or removed, review
+  decisions recorded or reopened, your firm's playbooks saved or removed, and every undo.
+- A fix to an entry, and its undo, also show the review or check it came from when the AI names it, like the large
+  amounts check or a reconciliation check.
 - Changes the AI made before the history started are in it too: 1099 marks, W-9s saved to QuickBooks, rules setups
   and transactions accepted from For review, and their undos.
 - The AI app is Claude, ChatGPT, Grok, Cursor or another app. LedgerSync itself shows for work it finished on its own
@@ -112,7 +114,7 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
   <Accordion title="For developers: the tool">
     | Tool | What it does | Changes data |
     | --- | --- | --- |
-    | `ledgersync_list_audit_log` | The history of every change the AI made through LedgerSync, newest first: when, the client, who approved it, from which AI app, what was done and, for work that runs in the background, how it went. Narrowed by client, dates, tool or person | No |
+    | `ledgersync_list_audit_log` | The history of every change the AI made through LedgerSync, newest first: when, the client, who approved it, from which AI app, what was done, the report or playbook a change came from when the AI named one (`source`) and, for work that runs in the background, how it went. Narrowed by client, dates, tool or person | No |
 
     - An entry whose change can still be undone names its undo tool, and the AI offers the undo only when you ask
       for it.

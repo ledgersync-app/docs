@@ -1,6 +1,6 @@
 ---
 title: "Explain my reconciliation"
-description: "Your AI compares LedgerSync's copy of a client's bank or card statement with the client's QuickBooks Online account for that month, splits the difference into parts that add up, and names the likely causes, strongest first, each with its evidence. Nothing changes in QuickBooks."
+description: "Your AI compares LedgerSync's copy of a client's bank or card statement with the client's QuickBooks Online account for that month, splits the difference into parts that add up, and names the likely causes, strongest first, each with its evidence. Nothing changes in QuickBooks without your yes: after it, LedgerSync can fix the category, payee or memo of an entry (open to a few test firms first)."
 mode: "frame"
 ---
 
@@ -47,16 +47,18 @@ or a deposit in transit is normal timing, not a mistake.
 
 </AiStep>
 
-<AiStep id="fix" n={5} total={5} title="Make the fixes in QuickBooks" img="/images/ai-rec/rec-3-fixes.png" caption="The fixes to make">
+<AiStep id="fix" n={5} total={5} title="Fix what it found" img="/images/ai-rec/rec-3-fixes.png" caption="The fixes to make">
 
-The AI lists what to fix, entry by entry. Make the fixes in QuickBooks, then reconcile the account there. Fixing them
-from the chat comes in a later update.
+The AI lists what to fix, entry by entry. At a test firm, it can fix a category, payee or memo for you: it shows each
+fix before and after, and LedgerSync makes it after your yes. See [Fix entries in QuickBooks](/ai/fix-entries). Make
+the other fixes in QuickBooks, then reconcile the account there.
 
 </AiStep>
 
 <AiNote tone="green">
 
-**It only reads.** Nothing changes in QuickBooks, and no entry is marked cleared or reconciled.
+**The check only reads.** Nothing changes in QuickBooks until you say yes to a fix, and no entry is marked cleared or
+reconciled.
 
 </AiNote>
 
@@ -88,9 +90,12 @@ about 30 seconds later. LedgerSync keeps the result for the day, so asking again
    statement that the books don't have, entries in the books the bank hasn't shown, and entries the books date after
    the statement's last day.
 5. The AI explains the difference, the likely causes first, in plain words.
-6. It lists what to fix, for you to fix in QuickBooks.
+6. It lists what to fix. At a test firm, it can fix a category, payee or memo for you, after it shows each fix and
+   you say yes. Those fixes don't change the difference: amounts, dates, missing entries and entries entered twice,
+   you fix in QuickBooks. At any other firm, you make every fix in QuickBooks.
 7. At the end, it tells you what the check does not do, and offers a dashboard of the reconciliation, and to check
-   the previous statement or your client's other accounts.
+   the previous statement or your client's other accounts. When LedgerSync fixed entries, it offers to compare the
+   statement again instead of the dashboard.
 
 </Accordion>
 
@@ -113,7 +118,8 @@ about 30 seconds later. LedgerSync keeps the result for the day, so asking again
 <Accordion title="What it does not do">
 
 - Mark entries cleared or reconciled in QuickBooks: you reconcile in QuickBooks.
-- Fix entries.
+- Fix entries, beyond a category, payee or memo at a test firm after your yes. It changes no amount or date, and
+  adds or deletes no entry. At any other firm, it fixes nothing.
 - Compare statement PDFs you uploaded and converted: it compares the statements LedgerSync reads from the bank.
 - Loan and mortgage accounts.
 - QuickBooks accounts kept in another currency than the company's own.
@@ -149,7 +155,9 @@ that account's data settings before you start.
 <Accordion title="Optional: the full instructions to paste">
 
 You don't need these: LedgerSync already gives your AI the same steps. If your AI does not follow them, give it
-these instructions.
+these instructions. Fixing entries from the chat is open to a few test firms first, and these instructions are for
+every other firm: they list the fixes for you to make in QuickBooks. At a test firm, LedgerSync gives your AI the
+steps to fix entries instead, so don't paste these.
 
 <div className="lsai-prompt">
   <AiCopy label="Instructions for your AI" text={`Explain why a LedgerSync client's bank or card account does not reconcile for a month.
@@ -200,6 +208,7 @@ and the month.
 | **This statement covers several accounts, and LedgerSync cannot tell which part of it is this account's.** | Ask about another statement of the account. |
 | **This QuickBooks account is kept in another currency than the company's own** | The check covers accounts kept in the company's own currency. |
 | **This account has more QuickBooks entries around this statement than QuickBooks can report** | Reconcile this account in QuickBooks. |
+| **Fixing entries in QuickBooks from an AI app is open to a few test firms first. It opens to everyone soon.** | Make the fixes in QuickBooks for now. The AI lists them for you. |
 | LedgerSync is busy, or QuickBooks did not answer | Wait a minute, then ask the AI again. |
 | It cannot find the client | Ask "Find my client ..." first. Not the firm owner or an administrator? You see only the clients assigned to you in LedgerSync. |
 
@@ -226,6 +235,12 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
       client's other accounts when the statement and the books agree; and a dashboard of the reconciliation while
       fewer than two apply.
     - `ledgersync_compare_statement_to_books` needs `read:accounting` and changes nothing.
+    - At a firm fixing entries is open to (a few test firms first), the check's `next_step`, on a connection with
+      `write:accounting`, offers to fix a category, payee or memo with `ledgersync_preview_ledger_changes` (`type`
+      `update_transaction`, a books row's `qbo_ref`, `source` `compare_statement_to_books`), and says those fixes do
+      not change the difference. The `explain_rec_difference` prompt gives the firm the fixing steps, ending with the
+      offer to compare again. Every other firm gets the steps above. See
+      [Fix entries in QuickBooks](/ai/fix-entries).
     - See [For developers](/ai/developers) for every field.
   </Accordion>
 

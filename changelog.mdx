@@ -4,6 +4,25 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-11-30" tags={["AI connector"]}>
+  ## Your AI can fix entries already in QuickBooks, for a few test firms first
+
+  After a review or a reconciliation check, your AI can fix the category, payee or memo of a QuickBooks Online
+  client's expenses, checks, card charges and deposits. It shows each fix before and after, and after your yes,
+  LedgerSync changes only those details: everything else on the entry stays as it was. It leaves split entries (except
+  their memo), closed periods, reconciled entries and entries changed after the preview as they are, and says why.
+  Fixes can be undone, and every fix and undo is in the history of AI changes, with the review or check it came from.
+  It opens to a few test firms first; every other firm still gets the list of fixes to make in QuickBooks. See
+  [Fix entries in QuickBooks](/ai/fix-entries).
+
+  - `ledgersync_preview_ledger_changes` takes `type` `update_transaction` (a review or comparison row's `qbo_ref`,
+    with `category_id`, `payee_id` and `payee_type`, or `memo`) and an optional `source`. The apply, the undo and
+    `ledgersync_get_operation_status` answer entry rows, and `ledgersync_list_audit_log` adds `source`. See
+    [For developers](/ai/developers).
+  - To get it, do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once.
+  - No new tool.
+</Update>
+
+<Update label="2026-11-30" tags={["AI connector"]}>
   ## The CheckList files one-off transactions once, with no rule
 
   - On the CheckList page, a vendor seen only once, with no history, no longer gets a rule of its own: its transaction

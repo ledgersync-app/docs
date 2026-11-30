@@ -109,7 +109,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_create_statement_upload_link` | Secure page where you upload a bank statement PDF to turn it into transactions | Yes |
 | `ledgersync_get_statement_conversion` | Has a statement conversion finished; its transactions, a page at a time; with a `format`, a one-time link to the converted statement as a CSV, Excel, QuickBooks or OFX file | No |
 | `ledgersync_refresh_connection` | Asks the bank for the latest data | Yes |
-| `ledgersync_get_operation_status` | Where background work stands, by the id its tool returned: has a refresh finished (`operation_id`); what a QuickBooks push posted, skipped or failed, and why (`push_id`); how a rules setup is going, what it created (in QuickBooks too), changed and filled, never counting an account hidden in LedgerSync, and what failed and why (`setup_id`); how marking vendors went, which were changed, which were left as they were and why, and how an undo went (`change_set_id`) | No |
+| `ledgersync_get_operation_status` | Where background work stands, by the id its tool returned: has a refresh finished (`operation_id`); what a QuickBooks push posted, skipped or failed, and why (`push_id`); how a rules setup is going, what it created (in QuickBooks too), changed and filled, never counting an account hidden in LedgerSync, and what failed and why (`setup_id`); how marking vendors or fixing entries went, which were changed, which were left as they were and why, and how an undo went (`change_set_id`) | No |
 | `ledgersync_get_fix_link` | Secure page to fix a broken connection | Yes |
 | `ledgersync_preview_client_message` | Who would get your email or text (a reconnect message, an invitation, or a clarification request asking clients about some of their transactions), who is skipped and why, and a sample | No |
 | `ledgersync_send_client_message` | Sends a previewed email or text, each with that client's own link | Yes |
@@ -133,9 +133,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_undo_rules_setup` | Shows what undoing a rules setup would remove, put back and keep, never counting an account hidden in LedgerSync (what it created in QuickBooks stays); after a yes, undoes it | Yes |
 | `ledgersync_get_categorized_export_link` | How many of the Manual clients' categorized transactions are not exported yet, and a 24-hour link to them as the LedgerSync app's Default or ACS export file | No (pressing **Download** on the link's page marks them Synced) |
 | `ledgersync_get_1099_summary` | The vendors a QuickBooks client paid at or over the 1099 threshold in a tax year, with each one's QuickBooks 1099 flag, whether a tax ID and an email are on file (never the tax ID itself), a suggested next step and advice from the expense accounts its payments were booked to; card and payment app payments left out by default; can count only the accounts the accountant chooses; also each vendor's W-9 request | No |
-| `ledgersync_preview_ledger_changes` | Checks marking up to 100 of a QuickBooks client's vendors for 1099, or unmarking them: each vendor's 1099 flag before and after, and the vendors it would leave as they are, with the reason | No |
-| `ledgersync_apply_ledger_changes` | Marks the previewed vendors for 1099 in the client's QuickBooks, in the background, changing nothing else on them | Yes |
-| `ledgersync_undo_ledger_changes` | Shows which vendors' 1099 flags would go back and which would stay; after a yes, puts them back | Yes |
+| `ledgersync_preview_ledger_changes` | Checks marking up to 100 of a QuickBooks client's vendors for 1099, or unmarking them: each vendor's 1099 flag before and after, and the vendors it would leave as they are, with the reason. Or, open to a few test firms first, checks fixing the category, payee or memo of up to 100 expenses, checks, card charges and deposits already in QuickBooks, each by the `qbo_ref` of a review report or statement comparison row: each entry's changed fields before and after, and the entries it would leave as they are, with the reason. One kind of change per call | No |
+| `ledgersync_apply_ledger_changes` | Marks the previewed vendors for 1099, or makes the previewed entry fixes, in the client's QuickBooks, in the background, changing nothing else on them | Yes |
+| `ledgersync_undo_ledger_changes` | Shows which vendors' 1099 flags, or which entries' fixed fields, would go back and which would stay; after a yes, puts them back | Yes |
 | `ledgersync_preview_w9_requests` | Checks sending W-9 requests to up to 50 of a QuickBooks client's vendors, picked from the 1099 list: the address each email would go to, the vendors it would leave out and why, and the email as the vendor would read it; also reminders, a corrected address, asking a vendor again and cancelling; can also save each W-9 to QuickBooks once the vendor signs | No |
 | `ledgersync_send_w9_requests` | Emails the previewed W-9 requests from LedgerSync's address in the firm's name, each with the vendor's own secure link to fill in and sign the form | Yes |
 | `ledgersync_list_w9_requests` | A client's W-9 requests: whether each vendor's was sent, opened, completed, expired, cancelled, replaced by a newer one or bounced, with its dates and whether a tax ID came in, never the tax ID itself, and how each W-9's save to QuickBooks went when it was chosen | No |
@@ -147,7 +147,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_preview_categorize_transactions` | Checks setting the payee (a vendor) and the category of up to 100 of one Manual or QuickBooks Online client's For review transactions that no rule filed: each one's payee and category now and after, the new vendors it would add or reuse, and what it would leave as it is and why. Never a new category | No |
 | `ledgersync_categorize_transactions` | Sets the previewed payees and categories, as the LedgerSync app does on one transaction, after adding the new vendors (for a QuickBooks client, in its QuickBooks); the transactions stay in For review | Yes |
 | `ledgersync_undo_categorize_transactions` | Shows which transactions' payee and category would go back and which would stay (changed, accepted, synced or exported since); after a yes, puts them back | Yes |
-| `ledgersync_list_audit_log` | The history of every change the AI made through LedgerSync, newest first: when, the client, who approved it, from which AI app, what was done and, for work that runs in the background, how it went; narrowed by client, dates, tool or person | No |
+| `ledgersync_list_audit_log` | The history of every change the AI made through LedgerSync, newest first: when, the client, who approved it, from which AI app, what was done, the report or playbook a change came from when the AI named one and, for work that runs in the background, how it went; narrowed by client, dates, tool or person | No |
 | `ledgersync_get_desktop_app_status` | Is the desktop app linked and connected (live only) | No |
 | `ledgersync_pair_desktop_app` | Links the desktop app with its 7-character code (live only) | Yes |
 
@@ -543,13 +543,15 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       firm's version of a LedgerSync playbook when it keeps one, else LedgerSync's. A client's own version is reached
       through the client snapshot, which names it in `own_playbooks`.
     - `ledgersync_list_audit_log` lists the history of every change the AI made through LedgerSync, newest first:
-      1099 marks, rules set up, transactions accepted from For review, payees and categories set on For review
+      1099 marks, fixes to entries already in QuickBooks, rules set up, transactions accepted from For review, payees and categories set on For review
       transactions, QuickBooks pushes, categorized exports,
       clients added or edited, message templates saved, messages sent to clients, W-9 requests sent, reminded or
       cancelled, W-9s saved to QuickBooks, client facts saved, changed or removed, review decisions recorded or reopened, your firm's playbooks saved or removed, and every undo. Each entry says
       when, the client, who approved it, from which AI app (`claude`, `chatgpt`, `grok`, `cursor`, `other`, or
       `ledgersync` for work LedgerSync did on its own after an AI request), what was done and, for work that runs in
-      the background, its status now: `in_progress`, `done`, `partly_done`, `failed` or `undone`.
+      the background, its status now: `in_progress`, `done`, `partly_done`, `failed` or `undone`. A change made
+      through `ledgersync_apply_ledger_changes`, and its undo, also carry `source`: the report or playbook the
+      preview named, when the AI named one.
     - Your firm's owner and admins see the whole firm; anyone else sees their own clients' entries and the changes
       they approved. Narrow it with `client_id` (with `client_name`), `from` and `to` (`YYYY-MM-DD`, UTC), `tool` (a
       `ledgersync_` tool name) or `person` (a name as the history shows it); `limit` is 20 by default, up to 100,
@@ -570,7 +572,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       the same review for the firm's other clients.
     - The instructions on [Review a client's books](/ai/review-my-client) are also an MCP prompt, `month_end_review`
       ("Review a client's books for the month"), with optional `client` and `month` arguments. Claude Code lists it as
-      a command.
+      a command. A firm fixing entries is open to gets the fixing steps instead of step 6: the fixes through
+      `ledgersync_preview_ledger_changes` (`source` `month_end_review`), the fixed rows recorded as `fixed` once the
+      fixes have finished and before any new read, then the reports again with `refresh` true. See
+      [Fix entries in QuickBooks](/ai/fix-entries).
     - An `expense_inconsistency` row's `reason` reads like *"Home Depot coded to Job Supplies 212 of 214 times since
       2025-11; Meals 1 time"*, and its `suggested_fix` is the vendor's usual account. An unusual account is not always
       a mistake, so the AI asks before suggesting the change.
@@ -597,8 +602,12 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       seconds later answers the report. `refresh` reads again, unless the last read is under 5 minutes old
       (`data_as_of` says when it was read).
     - It pages with `next_cursor` (25 rows by default, up to 100), and each answer stays under 15,000 characters. It
-      changes nothing: the user makes the fixes in QuickBooks. A client on Zoho Books or Xero is refused with
-      `invalid_request`, and so is a period with more entries than one read keeps (on `from`: choose a shorter one).
+      changes nothing: the user makes the fixes in QuickBooks. At a firm fixing entries is open to (a few test firms
+      first), on a connection with `write:accounting`, its `next_step` offers to fix the rows instead with
+      `ledgersync_preview_ledger_changes` (`type` `update_transaction`, each row's `qbo_ref`, `source` the report's
+      name); the fixes LedgerSync cannot make, the user still makes in QuickBooks. A client on Zoho Books or Xero is
+      refused with `invalid_request`, and so is a period with more entries than one read keeps (on `from`: choose a
+      shorter one).
     - `ledgersync_record_review_decisions` records decisions on up to 100 review rows a call, for the period the
       report ran on (`from` and `to`, or neither for last month). Each row takes its `decision_key` and `fingerprint`
       exactly as `ledgersync_run_review_report` gave them, a `decision` (`accepted`, `ignored`, `fixed` or `reopen`)
@@ -694,10 +703,16 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       previous statement (`previous_statement_id`) when part of the difference started before this statement and no
       entry explains it, or else the client's other accounts when the statement and the books agree; and a dashboard of
       the reconciliation while fewer than two apply.
+    - At a firm fixing entries is open to (a few test firms first), on a connection with `write:accounting`, the fix
+      step and the fix offer add the category, payee or memo fixes through `ledgersync_preview_ledger_changes`
+      (`type` `update_transaction`, a books row's `qbo_ref`, `source` `compare_statement_to_books`), and say those
+      fixes do not change the difference: amounts, dates, and entries to add or delete, the user fixes in QuickBooks.
+      After such fixes, the change set's status offers to compare again.
     - The instructions on [Explain my reconciliation](/ai/explain-my-reconciliation) are also an MCP prompt,
       `explain_rec_difference` ("Explain why an account does not reconcile"), with optional `client`, `account` and
       `month` arguments. Claude Code lists it as a command. The tool's description carries the same steps for AI apps
-      that do not show prompts.
+      that do not show prompts. A firm fixing entries is open to gets the fixing steps in the prompt (`source`
+      `explain_rec_difference`), ending with the offer to compare the statement again.
     - It refuses with `invalid_request` and a step, on the argument concerned: a statement converted from an uploaded
       PDF, a loan or mortgage account, an account with no statement in the last 24 months, a statement missing its
       balances or rows, a statement of several accounts whose part for this account LedgerSync cannot tell, and a
@@ -1477,6 +1492,58 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       every firm sees the tools, and for any other firm there, the preview and the apply answer
       `access_not_active` while the 1099 list still works. The status and the undo work for any change a firm made. LedgerSync keeps who approved each change
       and from which AI app.
+    - Fixing entries already in QuickBooks takes the same three steps and a yes, on the same tools: one kind of change
+      per preview. It fixes the category, payee or memo of expenses, checks, card charges and card credits
+      (QuickBooks' Purchase) and deposits. It is open to a few test firms first, on both connectors: for any other
+      firm, the preview and the apply answer `access_not_active` (*"Fixing entries in QuickBooks from an AI app is
+      open to a few test firms first. It opens to everyone soon."*) with a step to list the fixes for the user to make
+      in QuickBooks. The status and the undo work for any change a firm made.
+    - `ledgersync_preview_ledger_changes` takes `changes`: 1 to 100 of `type` `update_transaction`, each with a
+      `qbo_ref` (sealed: as `ledgersync_run_review_report` or `ledgersync_compare_statement_to_books` gave it for this
+      client) and at least one of `category_id` (from a row's `suggested_fix` or `choices`, or
+      `ledgersync_list_quickbooks_categories`), `payee_id` with `payee_type` (`vendor`, `customer` or `employee`, from
+      a row's `payee` or `suggested_fix`, or `ledgersync_search_quickbooks_payees`) and `memo` (up to 4,000
+      characters; an empty memo clears it). An optional `source` names the report or playbook the fixes come from
+      (lower-case letters, digits and underscores, up to 64: a report's name, `compare_statement_to_books`,
+      `month_end_review`, `explain_rec_difference` or a firm playbook's name); it shows in the history and steers the
+      status's next step. Vendor marks and entry fixes in one call are refused on `type` (*"must be the same in every
+      change: preview vendor marks and entry fixes separately"*), and so is a field of the other kind.
+    - It reads each entry from QuickBooks and answers `to_change`, `changes` (each with its `qbo_ref`, the `entry`:
+      `kind`, `date`, `number`, `payee` and `amount`, and only the fields that change in `before` and `after`),
+      `refused` (each with `qbo_ref`, the `entry` when it was read, a `reason` and a plain `message`), `not_shown`,
+      `data_as_of` and a `confirmation_id` that works for 30 minutes. Nothing else on an entry changes: LedgerSync
+      sends QuickBooks only the changed fields, and for a line change every line exactly as QuickBooks gave it, with
+      only that line's category or payee replaced.
+    - `reason` is `type_not_supported` (bills, journal entries, invoices, transfers and every other kind, which are not
+      read), `not_found`, `voided`, `multi_line` (a category or payee change on an entry with several lines; its memo
+      can change), `item_line` (a product or service line), `linked_line` (a deposit line holding payments received),
+      `closed_period` (dated on or before the QuickBooks closing date, which `message` names),
+      `closing_date_unavailable`, `reconciled` (QuickBooks shows the entry as reconciled), `reconciled_unavailable`,
+      `certified_close` (a period certified in LedgerSync Close), `already_as_asked`, `duplicate` (named more than
+      once: its first change is the one checked), `category_not_found`, `category_inactive`,
+      `category_is_payment_account` (the entry's own bank or card account), `payee_not_found` (also a payee whose
+      QuickBooks type is not `payee_type`) or `payee_inactive`.
+    - An entry preview stays under 15,000 characters, and its `confirmation_id` holds only the fixes its answer shows.
+      When not all of them fit, the rest are named by `qbo_ref` in `not_shown`, to preview once the user has decided
+      on these. While QuickBooks is slow, a preview answers `upstream_unavailable` (*"QuickBooks is slow right now, so
+      these fixes could not be previewed."*) and keeps nothing, with a step to preview fewer entries at a time.
+    - `ledgersync_apply_ledger_changes` makes the fixes in the background. It checks each entry again first: an entry
+      someone changed in QuickBooks since the preview (`changed_since_preview`), or now in a closed period or
+      reconciled, stays as it is. When the client is now connected to another QuickBooks company, nothing changes:
+      the apply is refused with `invalid_request` on `client_id` (preview again), or a run that finds it stops, its
+      entries left as they were with `company_changed`. A change QuickBooks itself refuses comes back as
+      `quickbooks_refused`, with QuickBooks' reason. Calling it again with the same `confirmation_id` never fixes twice (`existing: true`).
+    - `ledgersync_get_operation_status` with the `change_set_id` also answers the set's `source` and, for each entry,
+      its `qbo_ref`, `entry`, `before`, `after`, `result` (with `reason` and `message` when it was left as it was),
+      and after an undo its `undo` and `undo_reason`. Its `next_step` follows the `source`: after fixes from a review
+      report or `month_end_review`, record the fixed rows as `fixed` with `ledgersync_record_review_decisions` before
+      any new read (a newer read no longer flags them, and the decision would be refused), then run the report again
+      with `refresh` true; after `compare_statement_to_books` or `explain_rec_difference`, compare again.
+    - `ledgersync_undo_ledger_changes` works as for vendors. Its first call lists the entries whose fields go back
+      (`revert`: each field as it is now in `before` and as it goes back in `after`) and the ones left as they are
+      (`keep`, with the reason: changed in QuickBooks since, now in a closed period or reconciled, no longer in
+      QuickBooks, or already back), and `not_made` counts the fixes that were never made. Only entries nobody changed
+      since go back, and only their fixed fields.
     - Every ready answer of `ledgersync_get_1099_summary`, an empty list too, ends its `next_step` with what the
       list does not cover (royalties, gross proceeds paid to attorneys, medical and health care payments, and which
       1099 form and box each payment goes in) and says the firm files its 1099s through its own 1099 service, before
@@ -1761,7 +1828,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - Anyone with an export link can download its file while the link works, so the tool tells the AI to hand it
       over without opening it. Each link takes 5 presses a minute, and each person exports only the clients they
       see in the LedgerSync app: an employee, the clients assigned to them.
-    - Vendors are marked for 1099 in a client's QuickBooks only after a preview and a yes.
+    - Vendors are marked for 1099, and entries fixed, in a client's QuickBooks only after a preview and a yes.
       `ledgersync_apply_ledger_changes` takes only the preview's `confirmation_id`, with the client that preview
       named, which works for 30 minutes and
       only for the person and the AI app that made it. It and `ledgersync_undo_ledger_changes` are marked as
@@ -1769,6 +1836,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - LedgerSync changes only a vendor's 1099 flag, and only while the vendor is as the preview saw it; the undo
       puts back only vendors nobody changed since. A tax ID is never read into the chat, shown or changed: the
       1099 list says only whether one is on file.
+    - For an entry, LedgerSync changes only the category, payee or memo the preview showed, and only while the entry
+      is as the preview saw it, outside a closed period and not reconciled; the undo puts back only entries nobody
+      changed since that are still outside a closed period and not reconciled.
     - For review transactions are accepted only after a preview and a yes. `ledgersync_accept_transactions` takes
       only the preview's `confirmation_id`, with the clients that preview named, which works for 30 minutes and only for the person and the AI app that
       made it, and accepts only the transactions that preview counted, and only while they still match. It and
@@ -1789,7 +1859,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       for the clients they see in the LedgerSync app: an employee, the clients assigned to them.
   </Accordion>
 
-  <Accordion title="Refreshes and limits: 50 AI refreshes a day on live, 20 on sandbox, 300 client messages a day per firm on live, 60 QuickBooks pushes a day per AI app, 30 rules setups a day per AI app, 30 export links an hour per AI app, 30 sets of 1099 marks a day per AI app, 60 accepts of For review transactions a day per AI app, 60 sets of payees and categories a day per AI app, per-minute and per-hour caps">
+  <Accordion title="Refreshes and limits: 50 AI refreshes a day on live, 20 on sandbox, 300 client messages a day per firm on live, 60 QuickBooks pushes a day per AI app, 30 rules setups a day per AI app, 30 export links an hour per AI app, 30 sets of 1099 marks or entry fixes a day per AI app, 60 accepts of For review transactions a day per AI app, 60 sets of payees and categories a day per AI app, per-minute and per-hour caps">
     - LedgerSync refreshes every working connection about once a day. A refresh you ask for takes a few
       minutes; see [Keeping data fresh](/guides/data-freshness).
     - A connection refreshed in the last 30 minutes is skipped unless you ask for a new pull anyway.
@@ -1861,7 +1931,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       a call that could not reach LedgerSync is not counted. A link works for 24 hours and takes 5 presses of
       **Download** a minute. A firm's downloads run one at a time; a press that waits more than a minute gets a
       page that says to try again.
-    - Marking vendors for 1099: one preview takes up to 100 vendors. Per connected AI app: 60 previews an hour,
+    - Marking vendors for 1099 and fixing entries, which share these limits: one preview takes up to 100 vendors or
+      entries. Per connected AI app: 60 previews an hour,
       30 applies a day and 10 undos a day; an apply or an undo counts only when it reaches LedgerSync. A preview's
       confirmation works for 30 minutes, an apply's answer is kept for 24 hours, and an undo check works for 15
       minutes. A client's changes run one set at a time: while another set of the client is being made or undone,
@@ -1919,7 +1990,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     back as `upstream_unknown`, with its `push_id`: check `ledgersync_get_operation_status` with the `push_id`
     before pushing again. A rules setup apply or undo that got no clear answer comes back as `upstream_unknown` too,
     naming the setup: check `ledgersync_get_operation_status` with the `setup_id` before trying again. So does a
-    1099 marking apply or undo: check `ledgersync_get_operation_status` with the `change_set_id` before trying
+    1099 marking or entry fix apply or undo: check `ledgersync_get_operation_status` with the `change_set_id` before trying
     again. An accept of For review transactions that
     LedgerSync did not confirm comes back as `upstream_unknown` too: call `ledgersync_accept_transactions` again with
     the same `confirmation_id`, which never accepts twice. For its undo, call `ledgersync_undo_accept_transactions`

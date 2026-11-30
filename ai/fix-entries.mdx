@@ -1,0 +1,218 @@
+---
+title: "Fix entries in QuickBooks"
+description: "After a review or a reconciliation check, your AI can fix the category, payee or memo of a QuickBooks Online client's expenses, checks, card charges and deposits. It shows each fix before and after, and LedgerSync changes only those details after your yes. Fixes can be undone. Open to a few test firms first."
+mode: "frame"
+---
+
+import { AiPage, AiStep, AiNote, AiEmail, AiStuck } from "/snippets/ai-ui.jsx";
+
+<AiPage title="Fix entries in QuickBooks" subtitle="Ask your AI to fix what a review or a reconciliation check found. It shows you each fix first. After your yes, LedgerSync changes only those details in QuickBooks, and you can undo it.">
+
+<AiNote tone="green">
+
+**For QuickBooks Online clients.** Not set up yet? Go to [Start here](/ai/start-here). Added it a while ago? Do
+[After a LedgerSync update](/ai/troubleshooting#after-an-update) once.
+
+</AiNote>
+
+<AiNote tone="yellow">
+
+**Open to a few test firms first.** If your firm isn't one yet, the AI says so and lists the fixes for you to make
+in QuickBooks, as before. It opens to everyone soon.
+
+</AiNote>
+
+## Start
+
+<AiStep id="new-chat" n={1} total={5} title="Start a new chat">
+
+In Claude, ChatGPT or Grok. In ChatGPT, also type **@** and pick **LedgerSync**.
+
+</AiStep>
+
+<AiStep id="find" n={2} total={5} title="Find what to fix">
+
+Ask for a review, for example *"Review Acme's books for October"*, or ask why an account won't reconcile, for example
+*"Why won't Acme's Chase checking reconcile for September?"*. The AI lists what to fix, entry by entry. See
+[Review a client's books](/ai/review-my-client) and [Explain my reconciliation](/ai/explain-my-reconciliation).
+
+</AiStep>
+
+<AiStep id="ask" n={3} total={5} title="Say which fixes you want">
+
+For example *"Fix the first two"*, *"Use Job Supplies for the Mesa Hardware charge"* or *"Add the memo 'Owner paid'
+to check 1042"*. The AI can change an entry's category, payee or memo.
+
+</AiStep>
+
+<AiStep id="check" n={4} total={5} title="Check the preview" img="/images/ai-fix/fix-1-preview.png" caption="Each fix, before and after">
+
+The AI shows each entry with only what changes, before and after, and the entries LedgerSync won't change, with the
+reason. Nothing has changed yet.
+
+</AiStep>
+
+<AiStep id="yes" n={5} total={5} title="Say yes" img="/images/ai-fix/fix-2-done.png" caption="The fixes made in QuickBooks">
+
+Say yes, and allow it each time Claude or ChatGPT asks. LedgerSync makes the fixes in QuickBooks, and the AI tells you
+which entries changed. After a review, it offers to mark them as fixed, so they stop coming back, and to run the
+check again.
+
+</AiStep>
+
+<AiNote tone="green">
+
+**Only what you see changes.** Everything else on the entry stays exactly as it was: the amount, the date, the
+customer, the billable status, the tax code, the class and the project.
+
+</AiNote>
+
+<AiNote tone="yellow">
+
+**Using Grok?** Tell it to wait for your yes before it changes anything.
+
+</AiNote>
+
+<AiNote tone="gray">
+
+**Changed your mind?** In the same chat, ask: *"Undo the fixes you just made."* See [Undo](#undo).
+
+</AiNote>
+
+## More details
+
+<AccordionGroup>
+
+<Accordion title="What happens after you say yes">
+
+1. LedgerSync checks each entry in QuickBooks again. An entry someone changed since the preview, or that is now in a
+   closed period or reconciled, stays as it is.
+2. It changes only the details you said yes to, in the background. It never makes the same fixes twice, even when
+   your AI sends the yes again.
+3. The AI checks how it went and tells you which entries changed, and which were left as they were and why.
+4. After a review, the AI offers to mark the fixed entries as fixed, so they stop coming back, then to run the same
+   check again to confirm.
+5. After a reconciliation check, it offers to compare the statement again. A category, payee or memo fix does not
+   change the difference: amounts, dates, missing entries and entries entered twice, you fix in QuickBooks.
+
+</Accordion>
+
+<Accordion title="What it can fix">
+
+- **The category:** the account the entry is coded to.
+- **The payee:** who was paid, or for a deposit, who it was received from.
+- **The memo:** the entry's memo. An empty memo clears it.
+
+It fixes expenses, checks, card charges, card credits and deposits already in QuickBooks: up to 100 entries at a
+time. When the list is long, the AI shows the first ones. Once you decide on those, it previews the rest.
+
+</Accordion>
+
+<Accordion title="What it leaves alone, and why">
+
+The AI tells you why for each one. Make those changes in QuickBooks.
+
+- **Split entries,** with several lines: only their memo can change.
+- **A line for a product or service:** its category comes from the item.
+- **A deposit line that holds payments received.**
+- **Entries dated on or before the QuickBooks closing date.**
+- **Entries QuickBooks shows as reconciled.**
+- **Entries in a period certified in LedgerSync Close.**
+- **Voided entries.**
+- **Entries someone changed in QuickBooks after the preview:** ask the AI to preview them again.
+- **Bills, invoices, journal entries, transfers and every other kind of entry,** for now.
+- **An inactive category or payee:** make it active in QuickBooks first.
+- **The entry's own bank or card account** as its category.
+
+</Accordion>
+
+<Accordion title="Undo" id="undo">
+
+Ask the AI, for example *"Undo the fixes you made for Acme today."* It shows what goes back and what stays, and waits
+for your yes.
+
+Every fixed entry goes back to how it was, unless someone changed it in QuickBooks since, or it is now in a closed
+period or reconciled. Those stay as they are, and the AI says why.
+
+</Accordion>
+
+<Accordion title="The history">
+
+Every fix and every undo is in the history of AI changes: when, for which client, who said yes, from which AI app, and
+the review or check it came from. See [What the AI changed](/ai/ai-changes).
+
+</Accordion>
+
+<Accordion title="Before you start">
+
+- **LedgerSync is in your AI app:** Claude, ChatGPT or Grok. Not yet? Go to [Start here](/ai/start-here). Added it
+  a while ago? Do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once, so your AI gets the fixes.
+- **Your firm is one of the test firms,** for now.
+- **Your LedgerSync connection can make changes.** A read-only connection can run the checks but not fix entries.
+- **The client is connected to QuickBooks in LedgerSync**, the same connection you use to sync transactions from
+  the LedgerSync app.
+- **The client uses QuickBooks Online.**
+
+</Accordion>
+
+<Accordion title="Your client's data">
+
+<AiNote tone="yellow">
+
+**Your client's entries go through your AI account.** The AI app reads the entries it fixes, with their payees,
+accounts and memos, and keeps the chat under your AI account's settings. Check that account's data settings before
+you start.
+
+</AiNote>
+
+</Accordion>
+
+</AccordionGroup>
+
+## If something goes wrong
+
+<AccordionGroup>
+
+<Accordion title="Most common messages">
+
+| The AI says | Do this |
+| --- | --- |
+| It doesn't know how to do this | Your AI may still have an older copy of LedgerSync's tools. Do [After a LedgerSync update](/ai/troubleshooting#after-an-update), then start a new chat. |
+| **Fixing entries in QuickBooks from an AI app is open to a few test firms first. It opens to everyone soon.** | Make the fixes in QuickBooks for now. The AI lists them for you. |
+| **Changed in QuickBooks since the preview, so it was left as it is. Preview it again.** | Ask the AI to preview that entry again. |
+| **Dated on or before the QuickBooks closing date**, with the date | LedgerSync leaves closed periods alone. Change the entry in QuickBooks if you mean to. |
+| **QuickBooks shows this entry as reconciled.** | LedgerSync leaves reconciled entries alone. Change the entry in QuickBooks if you mean to. |
+| **This entry is split across several lines. LedgerSync changes only the memo of a split entry.** | Change its category or payee in QuickBooks. |
+| **This category is inactive in QuickBooks.** Or: **This payee is inactive in QuickBooks.** | Make it active in QuickBooks, then ask the AI to preview again. |
+| **QuickBooks is slow right now, so these fixes could not be previewed.** | Ask for fewer entries at a time, or try again in a minute. |
+| **This connection is read-only or lacks permission for this action.** | Ask for something else, or email <AiEmail />. |
+| It cannot find the client | Ask "Find my client ..." first. Not the firm owner or an administrator? You see only the clients assigned to you in LedgerSync. |
+
+</Accordion>
+
+</AccordionGroup>
+
+Anything else? See [Troubleshooting](/ai/troubleshooting).
+
+<AccordionGroup>
+  <Accordion title="For developers: the tools">
+    | Tool | What it does | Changes data |
+    | --- | --- | --- |
+    | `ledgersync_preview_ledger_changes` | With `type` `update_transaction`: checks fixes of the category, payee or memo of up to 100 entries, each by the `qbo_ref` of a `ledgersync_run_review_report` or `ledgersync_compare_statement_to_books` row, and answers each entry's changed fields before and after, the entries it would leave as they are with the reason, and a `confirmation_id` | No |
+    | `ledgersync_apply_ledger_changes` | Makes the previewed fixes in the client's QuickBooks, in the background, changing nothing else on the entries | Yes |
+    | `ledgersync_get_operation_status` | With the `change_set_id`: how the fixes went, entry by entry, and how an undo went | No |
+    | `ledgersync_undo_ledger_changes` | Shows which entries would go back and which would stay; after a yes, puts them back | Yes |
+    | `ledgersync_list_audit_log` | The history of AI changes, with the review or check each fix came from (`source`) | No |
+
+    - The same tools mark vendors for 1099: one kind of change per preview.
+    - Fixing entries is open to a few test firms first. For any other firm, the preview and the apply answer
+      `access_not_active`; the status and the undo work for any change a firm made.
+    - At a test firm, the review checks' and the statement comparison's `next_step`, and the `month_end_review` and
+      `explain_rec_difference` playbooks, offer the fixes.
+    - Every field is on [For developers](/ai/developers).
+  </Accordion>
+</AccordionGroup>
+
+<AiStuck />
+
+</AiPage>

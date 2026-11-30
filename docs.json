@@ -72,6 +72,7 @@
               "ai/w9-requests",
               "ai/review-my-client",
               "ai/explain-my-reconciliation",
+              "ai/fix-entries",
               "ai/what-changed",
               "ai/new-client-check",
               "ai/firm-playbooks",
