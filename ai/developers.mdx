@@ -923,7 +923,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       without its `name`) answers `invalid_request` on it, since one rule refused there would leave every rule out.
       When the list is empty, the page writes LedgerSync's own rules instead: one for each vendor the user accepts on
       the page and its category, matching up to 5 of that vendor's bank texts exactly (`is_exactly`; `contains` for a
-      text the run shows cut short).
+      text the run shows cut short). A rule of its own for one transaction with no history starts off, and every
+      accepted transaction that no rule left on files is filed once, with its vendor and category and no rule. Its
+      vendor is the one the user types on the page, else `additions.transactions[].vendor` (the vendor the AI
+      suggests for a row whose suggestion names no payee, at most 80 characters), else the run's payee.
       Where the page cannot apply, its last
       step sends the user's answers to the chat as a message (`ui/message`), its text as a list of content blocks.
       Claude puts that message in its message box, and the user presses send.
@@ -939,9 +942,15 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       combined preview and an `apply_id` (`cka_`). A rule in the plan may give its `category` or its `payee` by `name`
       (the payee with `type` vendor or customer) instead of an id, as LedgerSync's own rules do: the preview takes the
       client's one of that name, leaves out a rule whose category name no single category has, and keeps a rule with
-      no single vendor of that name, without a vendor. `apply` with that `apply_id` makes the changes in order (the push in
-      parts of 100 rows, the rules, the accept of what exclusion rules marked, the 1099 marks, the W-9 requests, the
-      message last), about 25 seconds a call, and answers `running` until it is `done`, or `stopped` when a change
+      no single vendor of that name, without a vendor. A transaction filed once goes in the push with its vendor by
+      `payee_name` and `new_payee` true (the client's QuickBooks payee of that name, else a new vendor) for a client
+      the page posts for, and otherwise in `coding` (`transaction_id`, `category_name`, `vendor_name`), set with
+      `ledgersync_preview_categorize_transactions` and `ledgersync_categorize_transactions` after the rules: the
+      client's one category and vendor of each name, a new vendor when it has none; a row whose category no single
+      category has is left out with the reason. `apply` with that `apply_id` makes the changes in order (the push in
+      parts of 100 rows, the rules, the transactions filed once, the accept of what exclusion rules marked, the 1099
+      marks, the W-9 requests, the message last), about 25 seconds a call, and answers `running` until it is `done`, or
+      `stopped` when a change
       failed (the ones after it are not made). It answers `waiting` when the exclusion accept needs the user's click
       (`confirm_exclusions`). Only the person who previewed an apply, in the AI app it was previewed in, can run it.
     - Rules setup lets the AI create a client's categorization rules in LedgerSync, with the new categories,

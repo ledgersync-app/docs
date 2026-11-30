@@ -3,6 +3,24 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-11-30" tags={["AI connector"]}>
+  ## The CheckList files one-off transactions once, with no rule
+
+  - On the CheckList page, a vendor seen only once, with no history, no longer gets a rule of its own: its transaction
+    is listed under **Filed once, no rule** with its vendor and category, and **Apply these changes** sets them on that
+    transaction only. Untick a rule to file its transactions once instead, or tick one to make it a rule.
+    See [Run the CheckList](/ai/checklist).
+  - For a client LedgerSync posts for, those transactions go to QuickBooks with their vendor, which LedgerSync adds to
+    QuickBooks when it is new. For any other client, LedgerSync sets the vendor and category on the transactions,
+    which stay in For review.
+  - In the chat, a Manual client's transactions no rule fits get their vendor and category once, after your yes, and
+    reach the file of categorized transactions with the rest.
+  - The AI can suggest a vendor for each transaction when it opens the page (`additions.transactions[].vendor`), and
+    `ledgersync_apply_checklist`'s plan takes `coding` and `push[].new_payee`. See [For developers](/ai/developers).
+  - Accepting a whole section on the page now asks you to approve the rules again, as accepting one transaction does.
+  - No new tool.
+</Update>
+
 <Update label="2026-11-27" tags={["AI connector"]}>
   ## The CheckList shows the bank connections that need attention
 
