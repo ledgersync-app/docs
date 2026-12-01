@@ -3,6 +3,23 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-01" tags={["AI connector"]}>
+  ## The CheckList files transfers between your client's accounts, and card payments to the card
+
+  A transfer between two of your client's accounts in LedgerSync is no longer a question for your client. The CheckList
+  finds its other side (the same amount, the other way, within 3 days), puts one side on the other account and leaves
+  the other side out of the books, so QuickBooks gets the transfer once. A card payment goes to your client's card in
+  QuickBooks when the bank text names it, or when it is their only card. On the checklist page these rows have their
+  own section, and Apply moves each side left out to Excluded once its other side is posted or filed, so a
+  transfer is never out of the books on both sides. Payments to other people, such
+  as Zelle or Venmo, have no other side in your client's accounts and work as before. See
+  [The CheckList](/ai/checklist).
+
+  - The run's rows carry `own_account` (the other side, and `leave_out` for the side left out), and the page's Apply
+    takes `leave_out`. See [For developers](/ai/developers).
+  - No new tool.
+</Update>
+
 <Update label="2026-12-01" tags={["Checks", "AI connector"]}>
   ## Each check names its bank transaction, and a missing check number is null
 

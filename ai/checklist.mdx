@@ -51,11 +51,15 @@ It goes through the eight steps without stopping:
 
 1. **Bank statements:** which accounts have their statement for the month. A bank that never sends statements is
    flagged as that, not as missing, and a connection that brought no transactions this month is flagged too.
-2. **Categorize:** every transaction without a rule goes into one of four groups, each with the reason: done by AI
+2. **Categorize:** every transaction without a rule goes into one of five groups, each with the reason: done by AI
    (the vendor went to the same category in at least two transactions and every time, at a normal amount), matches
-   past bookkeeping, AI's best guess, and only the client knows (deposits with no clear source, and transfers, loan
-   and card payments your books did not code one way at least twice). A transfer or a card or loan payment your
-   books always coded one way follows them, like any vendor.
+   past bookkeeping, AI's best guess, transfers between your client's own accounts, and only the client knows
+   (deposits with no clear source, and transfers, loan and card payments your books did not code one way at least
+   twice). On the checklist page, for a transfer between two of your client's accounts in LedgerSync, one side goes
+   to the other account and the other side is left out of the books, so QuickBooks gets the transfer once. A card
+   payment goes to your client's card in QuickBooks when the bank text names that card, or when it is their only
+   card. Any other transfer, or card or loan payment, your books always coded one way follows them, like any
+   vendor.
 3. **Rules:** a rule for each vendor that matches past bookkeeping and for what keeps coming back, and a check of
    what the rules already did. A one-off transaction no rule fits gets its vendor and category once, with no rule.
 4. **Client questions:** one email asking your client about what only they can explain.
@@ -91,8 +95,8 @@ any of them.
 
 On **Final checks and push**, approve the month (the button says **Push** with the number of transactions, or
 **Approve and finish** when there is nothing to post), then click **Preview the changes**. LedgerSync shows everything
-it will do, in order: what it posts to QuickBooks, the rules it creates, the transactions it files once, the 1099
-marks, the W-9 requests and the email
+it will do, in order: what it posts to QuickBooks, the rules it creates, the transactions it files once, the other
+side of each transfer it leaves out of the books, the 1099 marks, the W-9 requests and the email
 to your client, with anything it left out and why. Nothing has changed yet. Click **Apply these changes** and the page
 makes them one after another. After the rules run, it shows the transactions your exclusion rules marked and asks
 before it moves them out of For review. The **Results** step lists what was done. If you approve more afterwards (for
@@ -137,8 +141,9 @@ what changed before it asks again.
 
 <AiNote tone="gray">
 
-**Money to leave out of the books?** Transfers between your client's own accounts, for example, get a rule that
-marks them to leave out. After the rules are saved, the AI asks once more to move them to Excluded.
+**Money to leave out of the books?** On the checklist page, the other side of a transfer between your client's own
+accounts is set to leave out, and Apply moves it to Excluded once the other side is posted or filed. In the chat, money to leave out gets a
+rule that marks it, and after the rules are saved the AI asks once more to move it to Excluded.
 
 </AiNote>
 

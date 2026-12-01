@@ -914,6 +914,17 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       history follows it, and is asked of the client otherwise. Each categorize row's history gives `lines` and
       `transactions` per account. The overview's `meter` counts only the work still waiting for review: rows already
       categorized stay out, so `user` is 0 when the run is built.
+    - In the run, two rows on two of the client's accounts, for the same amount in opposite directions, at most 3 days
+      apart, at least one of them called a transfer or a card payment by the bank (a PDF row, which has no bank
+      category, by its text), are the two sides of one transfer when neither has another such row. Their suggestions are in the `own_accounts` group with
+      `own_account` (`other_transaction_id`, `other_account`, `leave_out`, `matched_by`): one side goes to the other
+      account's QuickBooks account (accepted by itself when that account posts there, `matched_by` `account_link`;
+      suggested when its last digits name the QuickBooks account, `account_digits`), and the other side has
+      `leave_out` true and no category. A side whose other side is already categorized to its own account is set
+      to leave out too, and left out once that side is posted; one whose other side a rule filed, not accepted yet,
+      stays as it was. A card payment with no other side goes to the client's card in QuickBooks when the bank text names it
+      (`card_name`) or when it is their only card (`only_card`), suggested only. The overview's counts add
+      `own_accounts`.
     - `ledgersync_show_checklist` (read-only, needs `read:accounting`) shows a built run as LedgerSync's page, an MCP
       Apps view (spec 2026-01-26): its tool `_meta` points at `ui://ledgersync/checklist-v1.html`
       (`text/html;profile=mcp-app`, served from `resources/read`), under `ui.resourceUri` and its aliases
@@ -953,7 +964,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       keeps the page's state (`decisions`, JSON text) over the `decisions_version` it read and answers the new one, or
       `version_conflict` when another save came first; `status` answers the saved state and the run's newest apply;
       `preview` takes the `plan` the page worked out (rows to post, rules, `accept_exclusions`, 1099 flags, W-9
-      requests, the message) and previews each change as the user, with each change's own preview, then answers one
+      requests, the message, and `leave_out`, up to 200 rows to leave out of the books) and previews each change as the user, with each change's own preview, then answers one
       combined preview and an `apply_id` (`cka_`). A rule in the plan may give its `category` or its `payee` by `name`
       (the payee with `type` vendor or customer) instead of an id, as LedgerSync's own rules do: the preview takes the
       client's one of that name, leaves out a rule whose category name no single category has, and keeps a rule with
@@ -963,8 +974,11 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `ledgersync_preview_categorize_transactions` and `ledgersync_categorize_transactions` after the rules: the
       client's one category and vendor of each name, a new vendor when it has none; a row whose category no single
       category has is left out with the reason. `apply` with that `apply_id` makes the changes in order (the push in
-      parts of 100 rows, the rules, the transactions filed once, the accept of what exclusion rules marked, the 1099
-      marks, the W-9 requests, the message last), about 25 seconds a call, and answers `running` until it is `done`, or
+      parts of 100 rows, the rules, the transactions filed once, then the rows left out of the books, through
+      LedgerSync's own Exclude: only rows the run paired that are still For review, never both sides of one transfer,
+      and only once the other side, in this month or another, is posted to QuickBooks, or filed with its category
+      for a client the page does not post for; then the accept of what exclusion rules
+      marked, the 1099 marks, the W-9 requests, the message last), about 25 seconds a call, and answers `running` until it is `done`, or
       `stopped` when a change
       failed (the ones after it are not made). It answers `waiting` when the exclusion accept needs the user's click
       (`confirm_exclusions`). Only the person who previewed an apply, in the AI app it was previewed in, can run it.
