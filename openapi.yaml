@@ -1689,8 +1689,20 @@ paths:
       operationId: listChecks
       summary: List an account's check images
       description: |
-        Images of the paper checks written against this account, captured
-        alongside FDE statement extraction.
+        Images of this account's checks and deposits, captured alongside FDE
+        statement extraction: one row for each image the bank keeps, whether
+        it shows a check the account holder wrote or a deposit into the
+        account. Nothing on a row marks it as a check or a deposit:
+
+        - `amount` is the bank's signed figure. Negative is a check the holder
+          wrote. Positive is a deposit or, at some banks, a written check too.
+        - A deposit's image is whatever the bank keeps, which can be the
+          deposit slip, a page the bank made for a deposit without one, or the
+          deposited check.
+        - `transaction_id` is the bank transaction LedgerSync matched the image
+          to, when there is one. Its `amount` is negative for money out and
+          positive for money in, so it tells a written check from a deposit
+          where the image's own sign can't.
 
         **FDE only.** Check images are exclusive to the FDE source — the
         `check_images` capability reports `unsupported` on Finicity and MX,
@@ -4245,7 +4257,9 @@ components:
       type: object
       required: [id, account_id, source, download_url]
       description: >-
-        One paper check captured from an account, with its image. FDE-only —
+        One image captured from an account: a check the account holder wrote,
+        or a deposit (which can be its slip, a page the bank made for it, or
+        the deposited check). Nothing marks which; see `amount` and `transaction_id`. FDE-only:
         no other source delivers check images. LedgerSync captures the front
         of a check only, so a check is exactly one image and there is no
         `side` field.
@@ -4258,12 +4272,21 @@ components:
         source: { $ref: '#/components/schemas/Source' }
         check_number:
           type: [string, 'null']
-          description: Check number as reported by the bank.
+          description: >-
+            Check number as reported by the bank, or null when it reported
+            none. A value without a digit (a bank's "-" or "Not available")
+            is no number, so it reads as null here and in `ocr.check_number`.
           example: "1234"
         amount:
           type: [number, 'null']
           format: double
-          description: Check amount as reported by the bank.
+          description: >-
+            The amount as reported by the bank, with the bank's sign: negative
+            for a check the account holder wrote, positive for a deposit. At
+            some banks a written check is positive too, so a positive amount
+            alone does not prove a deposit; the matched transaction
+            (`transaction_id`) shows which way the money moved.
+          example: -424.87
         pay_to:
           type: [string, 'null']
           description: Payee as reported by the bank.
@@ -4274,6 +4297,16 @@ components:
           type: [string, 'null']
           format: date
           description: Date of the bank transaction this check belongs to.
+        transaction_id:
+          type: [string, 'null']
+          description: >-
+            The bank transaction LedgerSync matched this image to, from the
+            same Client's Finicity or MX connection (the Finicity one when the
+            image is matched in both), as an id for
+            [`GET /transactions/{transaction_id}`](#operation/getTransaction).
+            Null when the image is matched to none. A correction of the `ocr`
+            readings can match the image again, and change this id.
+          example: txn_FINICITY_5512309
         download_url:
           type: string
           format: uri
