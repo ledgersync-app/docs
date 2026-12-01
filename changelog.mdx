@@ -3,6 +3,26 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-01" tags={["Checks", "AI connector"]}>
+  ## Each check names its bank transaction, and a missing check number is null
+
+  `GET /v3/accounts/{account_id}/checks` and the other check routes now return `transaction_id`: the bank transaction
+  LedgerSync matched the image to, from the Client's Finicity or MX connection, or `null` when it matched none. Pass it
+  to `GET /v3/transactions/{transaction_id}`. The AI connector's check list already gave it.
+
+  - The list has always held deposit images too, and the docs now say so. `amount` is the bank's signed figure:
+    negative for a check the account holder wrote, positive for a deposit or, at some banks, a written check too. A
+    deposit's image can be its slip, a page the bank made for it, or the deposited check, and no field marks which.
+  - `check_number` and `ocr.check_number` are now `null` when the bank gave no number. Before, some banks'
+    placeholders came through as they were: `-`, an empty string or `Not available`. A check whose only OCR reading
+    was such a placeholder now has no `ocr` object, like any check where nothing was recognised.
+  - The AI connector's check list says the same about deposits, and where the bank sent only a placeholder it shows
+    the number read off the check, if any. To get the new wording, do
+    [After a LedgerSync update](/ai/troubleshooting#after-an-update) once.
+
+  See [Checks and deposits](/guides/checks#checks-and-deposits).
+</Update>
+
 <Update label="2026-11-30" tags={["AI connector"]}>
   ## Your AI can fix entries already in QuickBooks, for a few test firms first
 

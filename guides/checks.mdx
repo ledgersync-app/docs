@@ -1,12 +1,14 @@
 ---
 title: "Check images"
-description: "List an account's paper checks, download their images, and correct what OCR read."
+description: "List an account's check and deposit images, download them, and correct what OCR read."
 ---
 
-When a bank exposes scanned images of the paper checks written against an
-account, LedgerSync captures them and serves them alongside that account's
-transactions. Checks hang off an **account**, so every route below is nested
-under one:
+When a bank exposes scanned images of an account's paper checks, LedgerSync
+captures them and serves them alongside that account's transactions. That
+includes deposits: besides the checks the account holder wrote, the list holds
+the images the bank keeps for deposits into the account (see
+[Checks and deposits](#checks-and-deposits)). Checks hang off an **account**,
+so every route below is nested under one:
 
 ```
 GET   /v3/accounts/{account_id}/checks                      # list
@@ -76,10 +78,11 @@ curl "https://api-sandbox.ledgersyncappv2.com/v3/accounts/acc_FDE_77/checks?clie
       "account_id": "acc_FDE_77",
       "source": "FDE",
       "check_number": "1234",
-      "amount": 424.87,
+      "amount": -424.87,
       "pay_to": null,
       "description": null,
       "transaction_date": "2026-07-16",
+      "transaction_id": "txn_FINICITY_5512309",
       "download_url": "/v3/accounts/acc_FDE_77/checks/chk_FDE_742778/download?client_id=cli_...",
       "ocr": {
         "pay_to": "Parkway Business Solutions",
@@ -88,6 +91,26 @@ curl "https://api-sandbox.ledgersyncappv2.com/v3/accounts/acc_FDE_77/checks?clie
         "bank_name": null,
         "check_date": "2026-07-14",
         "memo": "App integration consulting"
+      }
+    },
+    {
+      "id": "chk_FDE_742771",
+      "account_id": "acc_FDE_77",
+      "source": "FDE",
+      "check_number": null,
+      "amount": 1832.45,
+      "pay_to": null,
+      "description": null,
+      "transaction_date": "2026-07-15",
+      "transaction_id": "txn_FINICITY_5512296",
+      "download_url": "/v3/accounts/acc_FDE_77/checks/chk_FDE_742771/download?client_id=cli_...",
+      "ocr": {
+        "pay_to": null,
+        "amount": 1832.45,
+        "check_number": null,
+        "bank_name": null,
+        "check_date": "2026-07-15",
+        "memo": null
       }
     }
   ],
@@ -100,6 +123,42 @@ Check ids are `chk_FDE_<id>`, source-tagged like every other v3 id. Checks come
 newest first: the check LedgerSync captured most recently is first. The list
 paginates with `limit` and `cursor` exactly like the rest of the API — see
 [Pagination](/guides/pagination).
+
+## Checks and deposits
+
+The list has one row for each image the bank keeps for the account, and no
+field says whether a row is a check or a deposit. In the response above, the
+first row is a check the account holder wrote and the second is a deposit.
+Tell them apart with these two fields:
+
+| Field | What it tells you |
+| --- | --- |
+| `amount` | The bank's signed figure. **Negative** is a check the account holder wrote. **Positive** is a deposit, or at some banks a written check too. |
+| `transaction_id` | The bank transaction LedgerSync matched the image to, or `null` when it matched none. That transaction's `amount` is negative for money out and positive for money in, so it settles what a positive image `amount` can't. |
+
+Read the direction from `amount`, not from `ocr.amount`: OCR reads the figure
+written on the paper, so it is usually positive even for a check the holder
+wrote.
+
+A deposit's image is whatever the bank keeps for it, which can be the deposit
+slip, a page the bank made for a deposit without one, or the deposited check
+itself. Each
+image is its own row, and nothing marks which kind it is.
+
+`check_number` is `null` when the bank gave the image no number, as it often
+does for a deposit. Some banks send a placeholder such as `-` or
+`Not available` instead: the API reads any value without a digit as no number,
+in `ocr.check_number` too.
+
+`transaction_id` is a regular transaction id from the Client's Finicity or MX
+connection (the Finicity one when the image is matched in both). Read it with
+[`GET /v3/transactions/{transaction_id}`](/api-reference/transactions/get-a-single-transaction),
+which needs the `read:transactions` scope:
+
+```bash Read the matched transaction
+curl "https://api-sandbox.ledgersyncappv2.com/v3/transactions/txn_FINICITY_5512309?client_id=cli_..." \
+  -H "Authorization: Bearer sk_test_..."
+```
 
 ## Download the image
 
@@ -131,8 +190,9 @@ Every check carries two independent readings of the same piece of paper, and
 
 | Field group | Where it comes from |
 | --- | --- |
-| `check_number`, `amount`, `pay_to`, `description` | What the **bank** reported for the check. |
+| `check_number`, `amount`, `pay_to`, `description` | What the **bank** reported for the check or deposit. |
 | `transaction_date` | The date of the bank transaction the check belongs to. |
+| `transaction_id` | The bank transaction LedgerSync matched the image to (see [Checks and deposits](#checks-and-deposits)). |
 | `ocr.*` | What **OCR read off the image itself**, or a person's [correction](#correct-a-check) of that reading. |
 
 The two routinely disagree, and individual `ocr` fields are often `null` where
@@ -172,11 +232,11 @@ most 2 decimal places and 13 digits before the decimal point) and `check_date`
 The correction is saved in LedgerSync, so the firm sees it in the app too, with
 the same effects as a correction made there: when the check has both an OCR
 amount and an OCR check date, LedgerSync matches it again to its bank
-transaction, and a corrected payee can also appear in the matched transaction's
-description. Later refreshes from the bank feed keep your correction: once any
-reading of a check is corrected, all six of its `ocr` readings stay as they are
-when the bank feed refreshes the check. A request that changes nothing leaves the
-check untouched.
+transaction (which can change its `transaction_id`), and a corrected payee can
+also appear in the matched transaction's description. Later refreshes from the
+bank feed keep your correction: once any reading of a check is corrected, all
+six of its `ocr` readings stay as they are when the bank feed refreshes the
+check. A request that changes nothing leaves the check untouched.
 
 ## Sources without checks
 
@@ -211,6 +271,13 @@ images, so you can exercise all four routes end-to-end without a live bank:
     `GET /v3/accounts?client_id=...&connection_id=con_FDE_...` gives you the `acc_FDE_...` id; pass it to the list route above.
   </Step>
 </Steps>
+
+<Note>
+  Ledgersync Bank is a test bank: most of its checks come back with a positive
+  `amount`, as at the real banks that show written checks positive, and with
+  `transaction_id` `null`. Use it to see the shape of a row, and
+  [Checks and deposits](#checks-and-deposits) for how to read the sign.
+</Note>
 
 <Card title="Full reference" icon="code" href="/api-reference/checks/list-an-accounts-check-images">
   Every parameter and response field for the four check routes.
