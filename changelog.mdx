@@ -4,6 +4,31 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-12-02" tags={["AI connector"]}>
+  ## Rules for one card or account, for Manual clients
+
+  Your AI can now make a client rule that works on only some of a Manual client's bank or card accounts. Use it when the
+  same vendor goes to another category on one card. For example: *For Acme, file Dairy Queen on card 7513 to Draw.* It
+  shows you a preview first and saves nothing until you say yes. See
+  [Rules for one card or account](/ai/rules-setup#rules-for-one-card-or-account).
+
+  - **It wins on its card.** A rule for one card or account comes before the client's rules for every account,
+    whatever its place in the list. Your other rules keep filing the client's other accounts.
+  - **It takes the card's filed transactions.** A rule for one card takes that card's waiting transactions your other
+    rules filed, except ones you filed or changed yourself. The preview says how many and from which rules, and undo
+    gives them back.
+  - **No words needed.** A rule for some accounts may have no words to look for: it then files everything on those
+    accounts, such as everything on a partner's card to Draw.
+  - **Reconnected accounts.** When the AI reads your rules, it flags an account that is hidden or gone and offers to
+    point the rule at the client's current account.
+  - Not yet: QuickBooks Online clients and global rules.
+  - `ledgersync_preview_rules_setup` takes `account_ids` on new client rules and on edits, and answers `takes_here`,
+    `takes_from`, `leaves_filed_here`, `taken_here` and the warnings `takes_filed` and `already_filed`.
+    `ledgersync_list_rules` shows each rule's `accounts`. See [For developers](/ai/developers).
+  - To get it, do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once.
+  - No new tool.
+</Update>
+
+<Update label="2026-12-02" tags={["AI connector"]}>
   ## Each client can have up to 30 playbooks of its own
 
   Your firm can now keep up to 30 playbooks for each client, up from 5. A client's playbooks count only toward that

@@ -125,7 +125,9 @@ and nobody has given a category. Transactions still pending at the bank, and exc
 <AiNote tone="gray">
 
 **Your existing rules stay as they are, unless you ask for a change.** New rules never take a transaction that a rule
-already filled or that someone gave a category. New rules go at the end of the list, after the rules you have. If
+already filled or that someone gave a category. The one exception is a rule for one card or account: it takes that
+card's waiting transactions your other rules filled. See [Rules for one card or account](#rules-for-one-card-or-account).
+New rules go at the end of the list, after the rules you have. If
 one of your existing rules matches one of this client's waiting transactions that it had not filled yet, LedgerSync
 fills that one too. At a QuickBooks client, that includes the ones your global rules can file once a new link is
 saved. The preview and the result show how many. To change a rule you have, see
@@ -308,7 +310,7 @@ rule to the top* or *Delete our global Zoom rule*.
 
 | You ask to | The rule | Its waiting transactions |
 | --- | --- | --- |
-| Edit it | Gets the name, money in or out, conditions, category or vendor you asked for. The rest stays as it is. | The ones it still matches get its new category and vendor. The others go back to your other rules. It can also fill waiting transactions that no rule has filled yet. |
+| Edit it | Gets the name, money in or out, conditions, category, vendor or, at a Manual client, the accounts it works on, as you asked. The rest stays as it is. | The ones it still matches get its new category and vendor. The others go back to your other rules. It can also fill waiting transactions that no rule has filled yet. A rule that still works on one card or account also takes that card's waiting transactions your other rules filed, as a new card rule does. |
 | Turn it off | Stays in the list, turned off. | They go back to your other rules. |
 | Turn it on | Is turned on again. | It fills the waiting transactions it matches that no rule has filled yet, as a new rule does. |
 | Move it | Goes before or after another rule, or first or last in the list. | They keep their rule. New transactions follow the new order. |
@@ -346,7 +348,8 @@ rule to the top* or *Delete our global Zoom rule*.
 - **Rules can look at the amount.** A condition can also check the amount: equals, doesn't equal, is greater than or
   is less than. For example: *Make a rule for Shell over 500*. Write a plain amount, such as 1200.50, with no $ sign,
   commas or minus sign. The amount is compared without its sign: money in or money out is set on the rule. A rule
-  still needs words to look for in the bank text. This works in new rules too.
+  still needs words to look for in the bank text, unless it is a rule for one card or account. This works in new
+  rules too.
 - **Changes and new rules can go together.** One preview takes up to 50 changes, one per rule, along with new rules.
 - **If a rule changes after the preview,** for example in the LedgerSync app, LedgerSync does not make the change to
   it. If it finds this before it saves anything, nothing is saved. If it finds it while it saves, only that change
@@ -357,6 +360,47 @@ rule to the top* or *Delete our global Zoom rule*.
   with 0 categorized transactions, because the setup files its transactions itself. Undoing the edit adds one more.
 - **Changed your mind?** Undo the setup, as for new rules. It puts the rules back as they were, and their waiting
   transactions too. See [Undo](#undo).
+
+</Accordion>
+
+<Accordion title="Rules for one card or account (Manual clients)" id="rules-for-one-card-or-account">
+
+For a Manual client, a client rule can work on only some of the client's bank or card accounts. Use it when the same
+vendor goes to another category on one card. For example, Dairy Queen is a meal on the business card, but a draw on a
+partner's card 7513.
+
+Ask the AI in your own words. For example: *For Acme, file Dairy Queen on card 7513 to Draw*, or *Put everything on
+Acme's card 4712 in Draw*.
+
+1. The AI finds the card among the client's accounts, by its last 4 digits. It proposes a client rule for that card,
+   with the card in its name. For example: *Dairy Queen - card 7513*.
+2. It shows you a preview: how many waiting transactions the rule fills, and which filed ones it takes from your
+   other rules. Nothing has changed yet.
+3. You say yes. Claude and ChatGPT also ask you to allow it. LedgerSync saves the rule and files the card's
+   transactions.
+
+- **It wins on its card.** A rule for one card or account comes before the client's rules for every account,
+  whatever its place in the list. So *Dairy Queen - card 7513* files that card's Dairy Queen transactions, and your
+  *Dairy Queen* rule keeps filing the ones on the client's other accounts. Your firm's global rules still come after
+  all of the client's rules.
+- **It takes the card's transactions your other rules filed.** The card rule takes the card's waiting transactions
+  your other rules filed, except ones you filed or changed yourself. The preview says how many and from which rules,
+  and undoing the setup gives them back. It also leaves the ones another rule for that card files first.
+- **A rule with no words.** A rule for some accounts may have no words to look for. It then files every transaction
+  on those accounts, for money in, money out or both. For example: everything on a partner's card goes to Draw.
+- **Up to 20 accounts.** One rule can work on up to 20 of the client's accounts. Not an account hidden in LedgerSync,
+  and not a desktop app account.
+- **Change a rule for one card or account.** Ask, for example: *Make Acme's Dairy Queen rule work on card 7513
+  only*, *File Dairy Queen on card 7513 to Meals instead*, or *Make it work on every account again*. Any change that
+  keeps the rule on some accounts, such as new words, a new category, or the same or other cards, takes the waiting
+  transactions your other rules filed on all of its accounts, as a new card rule does. A rule that works on every
+  account again takes none.
+- **A reconnected account.** When a bank or card account is connected again, it can come back as a new account in
+  LedgerSync. The rule still points at the old one, so it does not file the new one's transactions. When the AI reads
+  your rules, it flags an account that is hidden or gone, and offers to point the rule at the client's current
+  account, the one with the same last 4 digits.
+- **Manual clients only, for now.** Not yet for QuickBooks Online clients. A global rule works for every client, so it
+  cannot be limited to accounts.
 
 </Accordion>
 
@@ -402,9 +446,9 @@ Changed your mind? Ask the AI to undo the setup. For example: *Undo the rules se
    and why. Nothing has changed yet.
 2. You say yes. Claude and ChatGPT also ask you to allow it.
 3. LedgerSync deletes the rules the setup made. It takes their category and payee (and, for an exclusion rule, its
-   mark) off the waiting transactions they filled. When the setup had no changes to your existing rules, that
-   includes a payee or category you changed yourself on one of them. When it had some, a transaction you changed
-   yourself stays as it is: see **When the setup changed your existing rules** below.
+   mark) off the waiting transactions they filled. When the setup had no changes to your existing rules and no rule
+   for one card or account, that includes a payee or category you changed yourself on one of them. When it had some,
+   a transaction you changed yourself stays as it is: see **When the setup changed your existing rules** below.
 4. Transactions you moved to **Excluded** because of the setup's exclusion rules go back to **For review**. The AI
    says how many before you say yes.
 5. It undoes the category links the setup made.
@@ -422,12 +466,14 @@ For a QuickBooks client, three things are different:
   your other QuickBooks clients.
 
 **When the setup changed your existing rules.** The undo also puts back what the setup changed, as it was before the
-setup:
+setup. A setup that made a rule for one card or account is undone this way too, even with no changes to your rules:
 
 - **The rules.** Each rule goes back to how it was: its name, conditions, category, vendor, whether it is on, and its
   place in the list. A rule the setup deleted comes back, in its old place or as close to it as it can.
 - **The transactions.** Each waiting transaction the setup changed goes back to how it was before the setup. That
-  includes the ones it put back for your other rules, and the ones the rules filled during the setup.
+  includes the ones it put back for your other rules, and the ones the rules filled during the setup. A transaction
+  a rule for one card or account took goes back to the rule that filed it. If that rule was deleted since, the
+  transaction waits on **For review** again.
 - **Global rules, at every client.** A global rule the setup changed goes back the same way, a deleted one included,
   and so do its transactions at every client of your firm. A deleted global rule's earlier lines on the
   **Apply Status** tab of **Global Rules** do not come back.
@@ -442,9 +488,9 @@ setup:
 <AiNote tone="gray">
 
 **An undo never changes** the transactions you already moved to **Categorized**, or your own rules, except the ones
-the setup changed. When the setup had no changes to your rules, it also leaves alone the transactions your existing
-rules filled during the setup, except, at a QuickBooks client, the ones your global rules filed through a link the
-setup made.
+the setup changed. When the setup had no changes to your rules and no rule for one card or account, it also leaves
+alone the transactions your existing rules filled during the setup, except, at a QuickBooks client, the ones your
+global rules filed through a link the setup made.
 
 </AiNote>
 
@@ -461,7 +507,9 @@ finishes. Undoing global rules, global categories, global vendors or changes to 
 - Clients that use another accounting app, such as Zoho Books.
 - Changing the category of a rule that splits each transaction over several categories.
 - Taking a rule's vendor off. A change can give a rule a vendor or replace it.
-- A rule on the amount alone. A rule also needs words to look for in the bank text.
+- A rule on the amount alone, unless it is a rule for one card or account (Manual clients). Other rules also need
+  words to look for in the bank text.
+- Rules for one card or account at QuickBooks Online clients.
 - A new QuickBooks category under another new one. Set up the first one, then ask for the one under it.
 - Moving a QuickBooks category you have under another one, or changing its type or detail type.
 - Employees as payees, and new customers.
@@ -520,10 +568,10 @@ them, give it these instructions.
 6. Give every rule a payee the same way: one of the client's vendors (for a QuickBooks client, also one of its customers) for a client rule, one of the firm's vendors for a global rule, or a new vendor you say is new. The rule puts it on each transaction it fills as the payee, and the firm can accept a transaction only when it has a payee. An exclusion rule needs no payee: accepting its transactions moves them to Excluded.
 7. Pick the kind of each rule yourself: a global rule (every client of the firm) for vendors that mean the same for every client, such as bank fees, software or fuel, otherwise a client rule (this client only). Then propose each rule to the user by its name, saying what it does and for whom, and ask yes or no, for example: "Can I create a global rule 'Square' that leaves Square deposits out of the books for every client?" The user answers yes, no or what to change, so they never have to ask for a client or global rule.
 8. Follow the firm's naming pattern for rule names; you can see it in the existing rules.
-9. To change a rule that exists, read it first with ledgersync_list_rules and its rule_id, then put the change in the preview's changes, one per rule: edit (its name, money in or out, conditions, category or payee), turn_off, turn_on, move (before or after another rule of its list, or first or last) or delete. A change keeps the rule's type: an exclusion rule stays an exclusion rule. A change to a global rule applies at every client of the firm: say so when you propose it. Conditions, in new rules and edits, can also test the amount (equals, doesnt_equal, is_greater_than, is_less_than) with a plain amount such as 1200.50.
-10. Preview with ledgersync_preview_rules_setup (up to 100 rules and 50 changes at a time). Show the user what will be created (for a QuickBooks client, new categories and vendors are created in its QuickBooks after the yes), how many transactions each rule fills for this client and for other clients (for an exclusion rule, how many it marks for exclusion), which other clients still need a link (offer to link that firm category at every client that lacks it, with ledgersync_preview_category_links), for each change the rule before and after and the transactions it puts back for the other rules to file, here and, for a global rule, at the firm's other clients, and every warning.
+9. To change a rule that exists, read it first with ledgersync_list_rules and its rule_id, then put the change in the preview's changes, one per rule: edit (its name, money in or out, conditions, category, payee or the accounts it files), turn_off, turn_on, move (before or after another rule of its list, or first or last) or delete. A change keeps the rule's type: an exclusion rule stays an exclusion rule. A change to a global rule applies at every client of the firm: say so when you propose it. Conditions, in new rules and edits, can also test the amount (equals, doesnt_equal, is_greater_than, is_less_than) with a plain amount such as 1200.50. When the same vendor goes to another category on one card or account (account_name on ledgersync_list_review_transactions), propose a client rule limited to that account with account_ids, the card in its name: it wins there over the client's rules for every account and takes the waiting transactions there that they filed.
+10. Preview with ledgersync_preview_rules_setup (up to 100 rules and 50 changes at a time). Show the user what will be created (for a QuickBooks client, new categories and vendors are created in its QuickBooks after the yes), how many transactions each rule fills for this client and for other clients (for an exclusion rule, how many it marks for exclusion; for a rule limited to accounts, the filed transactions it takes from other rules (takes_here, takes_from)), which other clients still need a link (offer to link that firm category at every client that lacks it, with ledgersync_preview_category_links), for each change the rule before and after and the transactions it puts back for the other rules to file, here and, for a global rule, at the firm's other clients, and every warning.
 11. Only after the user says yes, call ledgersync_apply_rules_setup with the preview's confirmation_id and the same client_id and client_name. Then follow ledgersync_get_operation_status with its setup_id until it finishes and report the result. For a QuickBooks client, offer to post the filled transactions into its QuickBooks with the QuickBooks bookkeeping tools, as the status's next_step says.
-12. Everything you create is marked LS-AI in LedgerSync for review, and a rule you change shows the change in its history. If the user wants a setup taken back, use ledgersync_undo_rules_setup: it removes what the setup created and puts the rules it changed back as they were; categories and vendors created in QuickBooks stay there, and an undo also puts back on For review the transactions the user moved to Excluded because of the setup's exclusion rules.`} />
+12. Everything you create is marked LS-AI in LedgerSync for review, and a rule you change shows the change in its history. If the user wants a setup taken back, use ledgersync_undo_rules_setup: it removes what the setup created and puts the rules it changed back as they were, gives the transactions a rule limited to accounts took back to the rules that filed them; categories and vendors created in QuickBooks stay there, and an undo also puts back on For review the transactions the user moved to Excluded because of the setup's exclusion rules.`} />
 </div>
 
 1. Click **Copy** above.
@@ -554,6 +602,8 @@ says **(MCP)** next to it) and press **Enter**. Then tell it the client.
 | --- | --- |
 | It doesn't know how to do this | Your AI may still have an older copy of LedgerSync's tools. Do [After a LedgerSync update](/ai/troubleshooting#after-an-update), then start a new chat. On ChatGPT Business, Enterprise or Edu, ask your workspace admin to refresh LedgerSync's tools if they added it by hand. On Enterprise and Edu, also ask them to turn on the two new tools, for reading one rule and for linking a global category at every client, under **Action control** (for the plugin from ChatGPT's plugin directory: **New tools** or **New actions** under **Plugins** in the **Admin console**). |
 | It cannot make an exclusion rule | Your AI may still have an older copy of LedgerSync's tools. Do [After a LedgerSync update](/ai/troubleshooting#after-an-update), then start a new chat. |
+| It cannot make a rule for one card or account | At a Manual client, your AI may still have an older copy of LedgerSync's tools. Do [After a LedgerSync update](/ai/troubleshooting#after-an-update), then start a new chat. At a QuickBooks client, not yet. |
+| An account is refused for a rule | The account is not this client's, is hidden in LedgerSync, or is a desktop app account. The AI picks the card again from the client's accounts. To use a hidden account, show it again in LedgerSync first. |
 | An exclusion rule's transactions are still on **For review** | That is how exclusion rules work: the rule marks them, and you decide. Accept them in LedgerSync to move them to **Excluded**. Or ask the AI to accept the exclusion rules' transactions: see [Accept For review transactions](/ai/accept-transactions). |
 | The client's QuickBooks connection stopped working | Links and rules still work. The client's new categories, its new vendors and customers as payees need QuickBooks: reconnect it, as in [QuickBooks clients](#quickbooks-clients), then ask the AI to preview again. |
 | QuickBooks could not be read just now | Links and rules still work. The client's new categories, its new vendors and customers as payees need QuickBooks: wait a few minutes, then ask the AI to preview again. If it keeps happening, reconnect QuickBooks, as in [QuickBooks clients](#quickbooks-clients). |
@@ -596,7 +646,7 @@ says **(MCP)** next to it) and press **Enter**. Then tell it the client.
 | LedgerSync is busy with other setups | Nothing was saved. Wait a minute, then ask the AI to apply the same preview again. A preview works for 30 minutes. |
 | The setup is waiting | Your firm runs one setup at a time. It starts when the one before it finishes. |
 | Too many items for one preview | One preview takes up to 100 rules, 50 new global categories, 50 new client categories, 100 category links, 100 new vendors and 50 changes to existing rules, one per rule. Ask the AI to do the rest in another preview. |
-| A rule's words are refused | A rule needs 1 to 5 conditions, on the bank text (each up to 200 characters) or the amount. At least one must look for words in the bank text (contains or is exactly). The AI says what is wrong. Ask it to fix the rule. |
+| A rule's words are refused | A rule needs 1 to 5 conditions, on the bank text (each up to 200 characters) or the amount. At least one must look for words in the bank text (contains or is exactly). A rule for one card or account may have none, or only amount conditions. The AI says what is wrong. Ask it to fix the rule. |
 | The rules changed since the preview | Someone changed or deleted one of the rules after the preview, so nothing was saved. Ask the AI to preview again. |
 | A change failed because its rule was changed or deleted | Someone changed or deleted the rule after the preview. If LedgerSync found this before it saved anything, the setup failed and nothing was saved. If it found it while saving, only that change failed, and the rest of the setup was saved. Ask the AI to read the rule again and preview the change again. |
 | LedgerSync was still applying a global rule to transactions, so it was not deleted | The LedgerSync app was still running that global rule on transactions, even after the setup waited about 15 minutes for it. The rest of the setup was saved. In the LedgerSync app, wait until the rule's line on the **Apply Status** tab of **Global Rules** shows **Finished**, then ask the AI to delete it again. |
@@ -638,9 +688,9 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
     | `ledgersync_get_rules_setup` | Can the client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions; for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups | No |
     | `ledgersync_list_setup_categories` | The client's categories or the firm's global categories, with GL codes (Manual), links, a suggested link for each global category the client does not link, and the LS-AI mark | No |
     | `ledgersync_list_setup_vendors` | The client's vendors (and, for a QuickBooks client, its customers) or the firm's global vendors, with the LS-AI mark | No |
-    | `ledgersync_list_rules` | The client's rules or the firm's global rules, with conditions, category, payee, rule type (`rule_type`: inclusion or exclusion) and the LS-AI mark; with a `rule_id`, one rule in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it | No |
+    | `ledgersync_list_rules` | The client's rules or the firm's global rules, with conditions, category, payee, rule type (`rule_type`: inclusion or exclusion), the LS-AI mark and, for a rule limited to some accounts, those `accounts` (a hidden or gone one flagged); with a `rule_id`, one rule in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it | No |
     | `ledgersync_list_uncategorized_transactions` | The client's waiting transactions that no rule fills, grouped by bank text, largest groups first, and, at a QuickBooks client, the groups a global rule would file once a category is linked. Accounts hidden in LedgerSync are left out | No |
-    | `ledgersync_preview_rules_setup` | Checks up to 100 rules (inclusion or exclusion rules, `rule_type`) with their new categories, links and vendors, and up to 50 changes to existing rules, and counts what each rule would fill (for an exclusion rule, what it would mark for exclusion) and what each change would put back, keep or fill, here and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
+    | `ledgersync_preview_rules_setup` | Checks up to 100 rules (inclusion or exclusion rules, `rule_type`; a Manual client rule may be limited to some of the client's accounts, `account_ids`) with their new categories, links and vendors, and up to 50 changes to existing rules, and counts what each rule would fill (for an exclusion rule, what it would mark for exclusion), what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, here and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
     | `ledgersync_preview_category_links` | For one global category, proposes the category to link at every client that has none linked to it yet (only the clients you can see), with the totals, a summary by category and, at QuickBooks clients, how many waiting transactions the firm's global rules would file once it is linked; a page at a time | No |
     | `ledgersync_apply_rules_setup` | Saves a previewed setup, makes its changes to existing rules and fills the waiting transactions, in the background; for a QuickBooks client, it first creates the new categories and vendors in the client's QuickBooks; it also saves the links `ledgersync_preview_category_links` previewed, client by client | Yes |
     | `ledgersync_get_operation_status` | With the `setup_id` the apply returned: how the setup is going; what it created (in QuickBooks too), changed and filled, never counting an account hidden in LedgerSync; what failed and why | No |
@@ -675,6 +725,12 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
       turns on, moves and deletes client rules and global rules, exclusion rules included. A change to a global rule
       applies at every client of the firm on the client's platform, and its preview entry counts what it does there.
       A change keeps the rule's type (`rule_type`).
+    - A Manual client rule, new or edited, can take `account_ids`: up to 20 of the client's `acc_...` ids from
+      `ledgersync_list_accounts`. It then files only those accounts and is tried before the client's rules for every
+      account. A new one, or any edit that leaves it limited to accounts (not `[]`), takes the client's waiting
+      transactions on them that another rule filed, never one a person filed or changed (`takes_here`,
+      `takes_from`), and the undo gives them back. See
+      [Rules for one card or account](#rules-for-one-card-or-account).
     - The client's own category, vendor and customer ids (`cat_c_...`, `ven_c_...`, `cus_c_...`) are sealed to the
       client: the id, a dot and 8 more characters. A preview takes each one back only for that client: one from
       another client's list, or one with no seal (as LedgerSync gave ids before), is refused with `invalid_request`,
@@ -696,7 +752,9 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
   <Accordion title="For developers: limits">
     - One preview takes up to 100 rules, 50 new global categories, 50 new client categories, 100 category links,
       100 new vendors (client and firm vendors together) and 50 changes to existing rules, one per rule.
-    - A rule has 1 to 5 conditions, and at least one of them contains or is exactly. A condition looks at the bank
+    - A rule has 1 to 5 conditions, and at least one of them contains or is exactly. A Manual client rule limited to
+      accounts (`account_ids`, up to 20 of the client's accounts) may have 0 to 5, with no contains or is exactly
+      needed. A condition looks at the bank
       text (contains, doesn't contain or is exactly), 1 to 200 characters, or at the amount (equals, doesn't equal,
       is greater than or is less than): a plain amount of up to 9 digits and 2 decimals, with no sign, currency
       symbol or thousands separator, such as 1200.50. Amounts are compared without their sign.

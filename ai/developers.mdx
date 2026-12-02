@@ -125,9 +125,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_get_rules_setup` | Can a client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions (accounts hidden in LedgerSync left out); for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups | No |
 | `ledgersync_list_setup_categories` | A client's categories or the firm's global categories, with GL codes (Manual), links, a suggested link for each global category the client does not link, and the LS-AI mark | No |
 | `ledgersync_list_setup_vendors` | A client's vendors (and, for a QuickBooks client, its customers) or the firm's global vendors, with the LS-AI mark | No |
-| `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee and the LS-AI mark; with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it | No |
+| `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee, the LS-AI mark and, for a Manual client rule limited to some accounts, those accounts (a hidden or gone one flagged); with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it | No |
 | `ledgersync_list_uncategorized_transactions` | A client's waiting transactions that no rule fills, grouped by bank text, largest groups first, and, at a QuickBooks client, the groups a global rule would file once a category is linked. Accounts hidden in LedgerSync are left out | No |
-| `ledgersync_preview_rules_setup` | Checks up to 100 rules with their new categories, links and vendors, and up to 50 changes to existing rules (edit, turn off, turn on, move, delete), and counts what each rule would fill and what each change would put back, keep or fill, for the client and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
+| `ledgersync_preview_rules_setup` | Checks up to 100 rules with their new categories, links and vendors, and up to 50 changes to existing rules (edit, turn off, turn on, move, delete), a Manual client rule optionally limited to some of the client's accounts, and counts what each rule would fill, what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, for the client and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
 | `ledgersync_preview_category_links` | For one global category, proposes the category to link at every client that has none linked to it yet (only the clients you can see), with the totals, a summary by category and, at QuickBooks clients, how many waiting transactions the firm's global rules would file once it is linked; a page at a time | No |
 | `ledgersync_apply_rules_setup` | Saves a previewed rules setup, makes its changes to existing rules and fills the waiting transactions, in the background; for a QuickBooks client, it first creates the new categories and vendors in the client's QuickBooks; it also saves the links `ledgersync_preview_category_links` previewed, client by client | Yes |
 | `ledgersync_undo_rules_setup` | Shows what undoing a rules setup would remove, put back and keep, never counting an account hidden in LedgerSync (what it created in QuickBooks stays); after a yes, undoes it | Yes |
@@ -1086,7 +1086,12 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `gl_code`), `payee` (`id`, `name`, `type`) and `ai_generated`. A payee's `type` is `vendor`, `customer` or
       `employee` (an employee has no `id`).
       A QuickBooks client rule split across several categories shows its first one, and how many more lines it has
-      (`more_lines`).
+      (`more_lines`). A Manual client rule limited to some of the client's bank or card accounts lists them in
+      `accounts`, each with its `account_id` (`acc_...`, as `ledgersync_list_accounts` gives it), `name`, `mask` (the
+      last 4) and, for one the client no longer shows, `status`: `hidden` (hidden in LedgerSync) or `gone` (deleted,
+      or a removed MX account). A rule for every account has no `accounts`. When a listed rule files a hidden or gone
+      account, the `next_step` names it and tells the AI to propose an edit with `account_ids` naming the client's
+      current account (the same last 4 in `ledgersync_list_accounts`): a reconnected account gets a new id.
     - Each category, vendor and rule that a rules setup created or linked carries `ai` (`setup_id`, `reviewed`):
       the LS-AI mark.
     - `ledgersync_list_rules` with the `client_id`, `client_name` and a `rule_id` (`rul_c_...` or `rul_g_...`) shows
@@ -1097,7 +1102,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       to change the rule and what a rules setup cannot change on it: a rule split over several lines keeps its
       category. For a global rule, it says that every change works for it and applies at every client of the firm,
       so the AI tells the user what the preview says happens at the other clients. A change keeps the rule's
-      `rule_type`. A `rule_id` that is not one of the client's rules, or not one of the firm's global rules on the
+      `rule_type`. For a rule with `accounts`, it says that the rule files only transactions on its accounts and is
+      tried before the client's rules for every account, and flags a hidden or gone account as the list does. A
+      `rule_id` that is not one of the client's rules, or not one of the firm's global rules on the
       client's platform, answers `not_found`. It changes nothing.
     - `ledgersync_list_uncategorized_transactions` lists the client's waiting transactions that no rule holds and
       nobody categorized (not pending, not excluded, and not on an account hidden in LedgerSync, which the
@@ -1118,7 +1125,13 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       has a `scope` (client or global), a `name`, a `direction`, a `match` (all or any), 1 to 5 `conditions` on
       the bank text or the amount (an `operator` and a `value`), a `category` and an optional `payee`: a client category and a
       client vendor (or, at a QuickBooks client, a customer, `cus_c_...`) for a client rule, a global category and
-      vendor for a global rule. A rule may also have a `rule_type`: `inclusion` (the default) or `exclusion`. An
+      vendor for a global rule. A Manual client rule may also have `account_ids`: up to 20 of the client's bank or
+      card accounts (`acc_...`, from `ledgersync_list_accounts` or `ledgersync_list_review_transactions`). It then
+      files only their transactions, and it is tried before the client's rules for every account, whatever their
+      priorities (its priority orders it among the rules limited to accounts only; global rules still come after the
+      client's). With `account_ids`, `conditions` may be left out or hold 0 to 5, with no `contains` or `is_exactly`
+      needed: a rule with none files every transaction in its `direction` on those accounts. Left out, the rule
+      files every account, as before. A rule may also have a `rule_type`: `inclusion` (the default) or `exclusion`. An
       exclusion rule marks the transactions it matches for exclusion instead of filing them: they wait on For review
       and move to Excluded when the user accepts them. It still needs a `category`, and its `payee` is optional. Any
       other `rule_type` is refused with `invalid_request` on `rules[i].rule_type`. A new client category has a
@@ -1147,6 +1160,19 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       left out when it is 0. A changed exclusion rule's marks, the ones it keeps and the ones it fills, count only
       with its change: in its `changes` entry and in the totals' `restamped_here` and `filled_by_changed_rules`,
       never in `excluded_by_new_rules` or `excludes_other_clients`.
+    - A kept rule with `account_ids` shows its `accounts` as `ledgersync_list_rules` lists them. It also takes this
+      client's waiting transactions on those accounts that another rule filed and still holds as it filed them (a
+      client rule for every account, on or off, a global rule, or a rule limited to accounts that no longer wins
+      them), when the client's order of rules, as the setup leaves them, gives them to it. Its entry counts them in
+      `takes_here`, names the rules they come from in `takes_from` (each with its `name` and `rows`), and counts in
+      `leaves_filed_here` the filed transactions on its accounts it matches but leaves as they are: a person filed
+      or changed them, or a stronger rule comes first for them. Its `warnings` add `takes_filed` and
+      `already_filed`. A taken transaction is never one that is accepted, posted, excluded, on a hidden account, at
+      another client, or put back by the setup's own changes. The totals add `taken_here`, the summary line says how
+      many move, the `next_step` tells the AI to say which filed transactions move before the user's yes, and the
+      apply's `summary` (what the user approved) names them ("N filed transactions moved to rules limited to
+      accounts"). Each of these is left
+      out when it is 0 or empty, so a preview without `account_ids` answers as before.
     - At a QuickBooks client, each global rule also says how many of its transactions would wait for a link here
       (`waiting_on_link_here`) and at the firm's other QuickBooks clients (`waiting_on_link_other_clients`), and how
       many other clients need a link (`clients_needing_link_count`, named or not). Each is left out when it is 0.
@@ -1178,6 +1204,12 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       a global category is named like a GL code the firm already uses; a GL code is too long; a rule uses the wrong
       kind of category or vendor; a link clashes with an existing one; a condition is invalid, or none of them looks
       for words; LedgerSync's rule checks block the rule (the message says why); or it depends on a refused item.
+      A rule or edit with `account_ids` is refused as `rule_account_not_found` when an account is not the client's
+      (or was deleted), `rule_account_hidden` when an account newly added is hidden in LedgerSync (one already on the
+      rule is kept even when hidden or gone), and `rule_accounts_not_supported` at a QuickBooks client. For the
+      first two, the `next_step` says to pick the account from `ledgersync_list_accounts`. Before the preview runs, it is
+      refused with `invalid_request` on `rules[i].account_ids` or `changes[i].account_ids` for a global rule, a
+      desktop app account (`acc_FDE_...`) or more than 20 ids.
       Refused rules are left out of the counts. At a Manual client, a new category with a `parent` or a
       `detail_type` is refused (`parent_invalid` or `detail_type_invalid`): they are QuickBooks only.
     - At a QuickBooks client, an item is also refused when: a new name belongs to a deactivated category or vendor,
@@ -1196,9 +1228,15 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - `changes` change rules that exist, one change per rule, next to new items or on their own. Each has a `ref`
       (as for new items), an `action` (`edit`, `turn_off`, `turn_on`, `move` or `delete`) and the rule's `rule_id`
       (`rul_c_...` or `rul_g_...`, from `ledgersync_list_rules`). An `edit` gives the parts
-      it changes, any of `name`, `direction`, `match`, `conditions`, `category` and `payee`: a part left out stays as
-      it is, `conditions` replace all of the rule's, and `category` and `payee` take the same ids and refs as a new
-      rule of the same scope. A `move` gives a `position`: a `place`, `before` or `after` another rule of the same
+      it changes, any of `name`, `direction`, `match`, `conditions`, `category`, `payee` and `account_ids`: a part
+      left out stays as it is, `conditions` replace all of the rule's (0 to 5 in an edit; LedgerSync decides whether
+      the rule as left may have none), and `category` and `payee` take the same ids and refs as a new rule of the
+      same scope. `account_ids` is for Manual client rules only (a `rul_g_...` rule with it is refused with
+      `invalid_request`): left out, the rule keeps its accounts; `[]` makes it a rule for every account again; a list
+      replaces them all, up to 20. Any edit that leaves the rule limited to accounts (`account_ids` left out, the
+      same list or another one) takes, as a new rule with `account_ids` does, the waiting transactions on every account
+      it is left with that another rule filed; `[]` takes none. Use it to point a rule at the client's current account when
+      `ledgersync_list_rules` flags one hidden or gone. A `move` gives a `position`: a `place`, `before` or `after` another rule of the same
       list (its `rule_id`), or `first` or `last`. Every action works for a global rule too, and a change to a global
       rule applies at every client of the firm on the client's platform. A change has no `rule_type`: it keeps the
       rule's type, so an exclusion rule changes like any rule and stays an exclusion rule, and the transactions it
@@ -1208,7 +1246,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       amount: up to 9 digits and 2 decimals, with no sign, currency symbol or thousands separator, such as
       `1200.50`. Any other is refused with `invalid_request` before the preview is counted, naming the plain amount
       it meant when there is one (`$1,200.50` is `1200.50`). Amounts are compared without their sign: the rule's
-      `direction` says money in or out. A rule still needs a `contains` or `is_exactly` condition, and amount
+      `direction` says money in or out. A rule still needs a `contains` or `is_exactly` condition, unless it has
+      `account_ids`, and amount
       conditions that could never match, or that repeat each other, are refused.
     - A change is refused when: its rule is not one of the client's rules, or not one of the firm's global rules on
       the client's platform; the proposal changes the rule twice (`conflicting_changes`); an edit gives a new
@@ -1235,8 +1274,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       link instead, with the badge, here (`waiting_on_link_here`) and at the firm's other QuickBooks clients
       (`waiting_on_link_other_clients`), and how many other clients need that link (`clients_needing_link_count`), as
       a new global rule does. Each is left out when it is 0, and those clients are named in `clients_needing_link`
-      (see above). A change also has its `warnings` and `examples` (each with an `effect`: `released`, `restamped` or
-      `filled`). `summary.change` counts the kept changes by action, with
+      (see above). A change also has its `warnings` and `examples` (each with an `effect`: `released`, `restamped`,
+      `filled` or, for an edit that leaves a rule limited to accounts, `taken`). The rule `before` and `after` the change
+      show its `accounts` when it has some. An edit that leaves the rule limited to accounts adds `takes_here`, `takes_from` and `leaves_filed_here`
+      and the warnings `takes_filed` and `already_filed`, as a new rule with `account_ids` does. `summary.change` counts the kept changes by action, with
       `changes_ok` and `changes_refused`, and the totals add `released_here`, `restamped_here`,
       `filled_by_changed_rules` and `kept_for_person_edit`. If LedgerSync cannot take changes just then, a preview
       with `changes` is refused with `internal_error` and stores nothing: preview the new items without `changes`.
@@ -1260,7 +1301,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       item that is no longer valid fails with its reason, and a category or vendor whose name now exists is used
       instead of a new one. Then it fills the client's waiting transactions that no rule holds and nobody
       categorized, with the same rule order as for new transactions (the client's rules first, existing ones before
-      new ones). When the setup made global rules, it also fills the waiting transactions at the firm's other
+      new ones, rules limited to accounts before the rules for every account). A rule limited to accounts also takes
+      this client's waiting transactions on its accounts that another rule filed, as the preview's `takes_here`
+      counted them, checking each one still carries that rule's stamp. When the setup made global rules, it also
+      fills the waiting transactions at the firm's other
       clients on the same platform that one of those rules now wins. Calling it again with the same confirmation
       never applies twice: it returns `existing: true` with the setup's status now, or with the status it was first
       sent with when LedgerSync cannot read that status at the moment.
@@ -1345,7 +1389,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       latest first: `ref`, `type` `client_rule_change` or `global_rule_change`, `name` and `action`) and
       `rows_to_restore`. The undo puts each changed rule back as it was (a deleted rule comes back with its old id),
       and each transaction the setup wrote back as it was before the setup, only while it still holds what the setup
-      left; the transactions of the rules the setup created go back the same way. For a global rule, that is at every
+      left; the transactions of the rules the setup created go back the same way. A setup with a rule limited to
+      accounts (a new one, or an edit that left a rule limited to accounts) is undone this way too, with changes or
+      without: each transaction such a rule took goes back to the rule that filed it or, when that rule was deleted
+      since, waits again, counted in `rows_to_reset`. For a global rule, that is at every
       client of the firm. A deleted global rule's earlier runs on the app's **Apply Status** tab are not put back, and
       undoing an edited QuickBooks global rule adds one more finished run there. When the rules around a moved or
       deleted rule changed since, it goes back as close to its old place as it can, and its `restore` entry then has a
@@ -1924,7 +1971,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       when it reaches LedgerSync. A preview's
       confirmation works for 30 minutes, an apply's answer is kept for 24 hours, and an undo check works for 15
       minutes.
-    - Rules setup conditions and names: a rule has 1 to 5 conditions, at least one of them contains or is exactly.
+    - Rules setup conditions and names: a rule has 1 to 5 conditions, at least one of them contains or is exactly;
+      a Manual client rule with `account_ids` (up to 20) may have 0 to 5, with no contains or is exactly needed.
       A condition looks at the bank text, 1 to 200 characters, or at the amount, a plain amount of up to 9 digits and
       2 decimals with no sign, currency symbol or thousands separator, compared without its sign. Names: a client
       rule up to 100 characters, a global rule 64, a global category 100, a client category 64, a client vendor 80, a
