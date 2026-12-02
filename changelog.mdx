@@ -4,6 +4,25 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-12-02" tags={["AI connector"]}>
+  ## Your AI can post Categorized transactions to QuickBooks
+
+  Your AI can now post a QuickBooks Online client's transactions that are already in Categorized in LedgerSync, such
+  as the ones you accepted, into the client's QuickBooks. It posts them as they are, with their category, payee, split
+  and class, the way **Sync with QuickBooks** does in the LedgerSync app. It shows you a preview first: the totals, the
+  QuickBooks accounts they go to, and the ones it would leave out and why. After your yes, LedgerSync posts up to 500
+  at a time, oldest first. **Sync with QuickBooks** in the app works as before. See
+  [Post Categorized transactions](/ai/quickbooks-bookkeeping#post-categorized).
+
+  - After it accepts a QuickBooks client's For review transactions, the AI now offers to post them too.
+  - `ledgersync_preview_quickbooks_push` takes `categorized` instead of `rows`: `transaction_ids`, or `all` with
+    optional `from`, `to` and `leave_out_transaction_ids`. It answers `more_categorized` when more than 500 passed,
+    and refuses rows as `not_categorized` or `already_in_quickbooks` too. `ledgersync_push_to_quickbooks` and
+    `ledgersync_get_operation_status` take the same inputs as before. See [For developers](/ai/developers).
+  - To get it, do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once.
+  - No new tool.
+</Update>
+
+<Update label="2026-12-02" tags={["AI connector"]}>
   ## Rules for one card or account, for Manual clients
 
   Your AI can now make a client rule that works on only some of a Manual client's bank or card accounts. Use it when the

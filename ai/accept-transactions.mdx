@@ -59,8 +59,10 @@ what you did and didn't move."*
 
 <AiNote tone="green">
 
-**Nothing goes to QuickBooks.** Accepting moves the transactions in LedgerSync only. For a QuickBooks client, sync
-them in the LedgerSync app. A Manual client's go in its next export.
+**Nothing goes to QuickBooks yet.** Accepting moves the transactions in LedgerSync only. For a QuickBooks client, ask
+the AI to post them next: *"Post Acme's Categorized transactions to QuickBooks."* See
+[Post Categorized transactions](/ai/quickbooks-bookkeeping#post-categorized). Or sync them in the LedgerSync app. A
+Manual client's go in its next export.
 
 </AiNote>
 
@@ -99,9 +101,11 @@ transactions it filed."* See [Check your rules](#check-your-rules).
    same preview until every client is done, and LedgerSync never moves a transaction twice.
 6. The AI tells you, client by client, what moved, what LedgerSync refused and why, what changed since the preview,
    and what stayed in **For review**.
-7. For a QuickBooks client, sync the moved transactions in the LedgerSync app: click **Rules Engine**, then
-   **QuickBooks**, then **Transactions**. Pick **Categorized**, select them and click **Sync with QuickBooks**. A
-   Manual client's go in its next export: see [Export categorized transactions](/ai/categorized-export).
+7. For a QuickBooks client, the AI offers to post the moved transactions to QuickBooks. It shows you a preview first,
+   and posts them after your yes: see [Post Categorized transactions](/ai/quickbooks-bookkeeping#post-categorized).
+   Or sync them in the LedgerSync app: click **Rules Engine**, then **QuickBooks**, then **Transactions**. Pick
+   **Categorized**, select them and click **Sync with QuickBooks**. A Manual client's go in its next export: see
+   [Export categorized transactions](/ai/categorized-export).
 
 <AiNote tone="gray">
 
@@ -186,7 +190,9 @@ Changed your mind? In the same chat, ask the AI to undo it. For example: *"Undo 
 
 - Clients that use another accounting app, such as Zoho Books.
 - Bank accounts on LedgerSync's own bank connection, such as banks that need the LedgerSync desktop app.
-- Posting to QuickBooks. Sync a QuickBooks client's transactions in the LedgerSync app.
+- Posting to QuickBooks in the same step. After the accept, ask the AI to post a QuickBooks client's transactions
+  (see [Post Categorized transactions](/ai/quickbooks-bookkeeping#post-categorized)), or sync them in the LedgerSync
+  app.
 - Excluding transactions that no exclusion rule filed. Use **Exclude** in the LedgerSync app.
 
 </Accordion>
@@ -229,7 +235,7 @@ instructions.
 2. Call ledgersync_preview_accept_transactions with the clients. By default it takes the transactions an inclusion rule filed. Use rule_type exclusion for the ones exclusion rules filed (accepting moves them to Excluded) or any for both, only_rule_filed false to add the ones no rule filed, leave_out_categories for the GL codes or category names to keep in For review, leave_out_transaction_ids for single transactions to keep in For review (each one's transaction_id from an earlier preview or ledgersync_list_review_transactions), and from and to for the posted dates. For example, "move the transactions with rules to Categorized, except exclusion rules and those coded to 8001 or 8002" is rule_type inclusion with leave_out_categories ["8001", "8002"].
 3. Show the user, client by client, what moves (to Categorized, or to Excluded for an exclusion rule's transactions), what LedgerSync would refuse and why, and what stays in For review and why. Nothing has moved yet.
 4. Only after the user says yes, call ledgersync_accept_transactions with the preview's confirmation_id and the same client_ids and client_names. If a client is not done yet (upstream_unknown, not_reached or not_started), call it again with the same confirmation_id, client_ids and client_names: it never accepts twice.
-5. Report to the user, client by client: what moved, what LedgerSync refused and why, what changed since the preview, and what stayed in For review. Accepting posts nothing to QuickBooks: a QuickBooks client's Categorized transactions are synced in the LedgerSync app, and a Manual client's go in its next export.
+5. Report to the user, client by client: what moved, what LedgerSync refused and why, what changed since the preview, and what stayed in For review. Accepting posts nothing to QuickBooks. For a QuickBooks client, offer to post its Categorized transactions: preview them with ledgersync_preview_quickbooks_push and categorized (their transaction_ids, or all), and call ledgersync_push_to_quickbooks only after the user says yes. Or the user syncs them in the LedgerSync app. A Manual client's go in its next export.
 6. If the user wants them back in For review, call ledgersync_undo_accept_transactions with the accept_id and, in client_ids and client_names, every client whose status is done. The first call only shows what would go back and what would stay. Only after the user says yes, call it again with the undo_id and the same client_ids and client_names.
 7. To check rules against the transactions they filed, list them with ledgersync_list_review_transactions, read each rule in full with ledgersync_list_rules and its rule_id, compare its conditions, category and payee with each transaction, and tell the user about every mismatch. Propose a fix with ledgersync_preview_rules_setup only after the user agrees.`} />
 </div>
@@ -292,7 +298,7 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
     | --- | --- | --- |
     | `ledgersync_list_review_transactions` | One client's transactions in the Rules Engine's For review or Categorized tab, as the LedgerSync app shows them, each with its category and GL code, payee and the rule that filed it | No |
     | `ledgersync_preview_accept_transactions` | Checks which For review transactions of 1 to 10 clients would move to Categorized (an exclusion rule's to Excluded), which LedgerSync would refuse and why, and which would stay and why | No |
-    | `ledgersync_accept_transactions` | Accepts the previewed transactions, client by client, as the LedgerSync app's Accept does; posts nothing to QuickBooks | Yes |
+    | `ledgersync_accept_transactions` | Accepts the previewed transactions, client by client, as the LedgerSync app's Accept does; posts nothing to QuickBooks (a QuickBooks push previewed with `categorized` posts them after) | Yes |
     | `ledgersync_undo_accept_transactions` | Shows which accepted transactions would go back to For review and which would stay (synced, exported or changed since); after a yes, moves them back | Yes |
 
     - The list needs `read:accounting`; the preview, the accept and the undo need `write:accounting`. A read-only

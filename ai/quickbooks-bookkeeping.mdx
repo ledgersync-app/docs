@@ -1,6 +1,6 @@
 ---
 title: "Bookkeeping into QuickBooks"
-description: "Your AI categorizes a client's bank transactions from LedgerSync. After you say yes, LedgerSync posts them into the client's QuickBooks."
+description: "Your AI categorizes a client's bank transactions from LedgerSync. After you say yes, LedgerSync posts them into the client's QuickBooks. It can also post the transactions already in Categorized, as they are."
 mode: "frame"
 ---
 
@@ -52,6 +52,13 @@ The AI shows what it will post. Say yes, and allow it each time Claude or ChatGP
 <AiNote tone="green">
 
 **Tell it your rules for this chat.** For example: *"Anything from Shell is Fuel."*
+
+</AiNote>
+
+<AiNote tone="green">
+
+**Already in Categorized?** The AI can post those too, as they are. Ask, for example: *"Post Acme's Categorized
+transactions to QuickBooks."* See [Post Categorized transactions](#post-categorized).
 
 </AiNote>
 
@@ -124,6 +131,72 @@ To save rules in LedgerSync, use [Set up rules for a client](/ai/rules-setup). I
 
 </Accordion>
 
+<Accordion title="Post Categorized transactions" id="post-categorized">
+
+The AI can also post a client's transactions that are already in **Categorized** in LedgerSync, such as the ones you
+accepted in the app or with the AI. Ask, for example: *"Post Acme's Categorized transactions to QuickBooks."*
+
+1. The AI shows you a preview: how many it would post, the totals, the QuickBooks bank accounts they go to, and the
+   ones LedgerSync would leave out, with the reason. Nothing has changed yet.
+2. It asks you to confirm that those QuickBooks accounts have no bank feed.
+3. You say yes. Claude and ChatGPT also ask you to allow it: allow it if the preview looked right.
+4. LedgerSync posts them into QuickBooks the way **Sync with QuickBooks** does in the LedgerSync app. Their category,
+   payee, split and class stay as they are in LedgerSync. No money moves.
+5. About a minute later, the AI tells you what was posted, what was skipped and what failed, and why.
+
+<AiNote tone="gray">
+
+**Which transactions?** By default, all the client's transactions in **Categorized** that are not in QuickBooks yet.
+You can also ask for:
+
+- **Some dates only.** For example: *only November.*
+- **Some transactions to stay out.** For example: *"Leave out the $250 Zelle on November 3."* Up to 50.
+- **Only the ones you name.** For example: *the ones you just accepted.*
+
+</AiNote>
+
+<AiNote tone="gray">
+
+**Up to 500 at a time, oldest first.** With more, the AI posts the oldest 500 first. Once LedgerSync has finished
+them, the AI shows you a preview of the next ones, and posts them after your yes. With more than 5,000 waiting in
+**Categorized**, ask for some dates at a time, such as one month.
+
+</AiNote>
+
+<AiNote tone="gray">
+
+**Why some transactions are left out.**
+
+- **Not in Categorized:** it is still in **For review**, or it was excluded. Accept a For review one first (see
+  [Accept For review transactions](/ai/accept-transactions)). For an excluded one, open **Excluded**, select it and
+  click **Undo**, then accept it if it goes back to **For review**. Then ask again.
+- **Already in QuickBooks:** LedgerSync already posted it, so there is nothing to do.
+- **Still pending at the bank:** ask again once the bank posts it.
+- **A possible duplicate:** LedgerSync thinks it may already be in QuickBooks, and the AI never posts these. Check
+  QuickBooks first. If it is not there, sync it in the LedgerSync app: on **Categorized**, click the warning sign on
+  its row, then **Sync anyway**.
+- **No QuickBooks bank account:** the client's bank account is not mapped to an active QuickBooks bank or credit card
+  account. Map it on **Bank Accounts Mapping** (**Rules Engine**, then **QuickBooks**, in the menu on the left), then
+  ask again.
+- **No category:** the transaction, or one line of its split, has no category in LedgerSync. Move it back to
+  **For review** (on **Categorized**, select it and click **Undo**), pick a category, then ask again.
+- **A category is not in QuickBooks, or is inactive there:** turn it back on in QuickBooks, then click
+  **Sync QuickBooks Data** in the LedgerSync app (**Rules Engine**, then **QuickBooks**, at the bottom of the menu on
+  the left). Or move the transaction back to **For review** (on **Categorized**, select it and click **Undo**) and
+  pick another category. Then ask again.
+- **Not found:** it is not one of this client's transactions. Ask the AI to list them again.
+
+</AiNote>
+
+<AiNote tone="gray">
+
+**You can still sync them in the LedgerSync app.** Click **Rules Engine**, then **QuickBooks**, then
+**Transactions**. Pick **Categorized**, select them and click **Sync with QuickBooks**.
+
+</AiNote>
+
+</Accordion>
+
 <Accordion title="What it does not do yet">
 
 - Transfers between the client's own accounts.
@@ -136,7 +209,8 @@ To save rules in LedgerSync, use [Set up rules for a client](/ai/rules-setup). I
 The AI leaves out transfers, bill or invoice payments and possible duplicates, and lists them for you. LedgerSync also
 leaves out a transaction that already has a split, a class or a billable customer in LedgerSync, so nothing replaces
 it. Accept those in the LedgerSync app, or ask the AI to accept them without posting them: see
-[Accept For review transactions](/ai/accept-transactions).
+[Accept For review transactions](/ai/accept-transactions). Once they are in **Categorized**, the AI can post them as
+they are: see [Post Categorized transactions](#post-categorized).
 
 </Accordion>
 
@@ -220,10 +294,12 @@ month.
 | **The client's QuickBooks connection in LedgerSync stopped working.** | Open **Manage Connections** the same way. At the top, next to the client's name, click **Reconnect** and sign in to QuickBooks again. Then ask the AI again. |
 | A category or a vendor does not exist, but you just added it in QuickBooks | LedgerSync keeps its own copy of the client's QuickBooks lists. In the LedgerSync app, select the client, click **Rules Engine**, then **QuickBooks**, then **Sync QuickBooks Data** at the bottom of the menu on the left. Then ask the AI again. |
 | Some transactions were refused in the preview | The AI says why for each one. Answer its questions, or leave them out, and ask it to preview again. Nothing has changed yet. |
-| A transaction may already be in QuickBooks (a possible duplicate) | LedgerSync does not post it. Check it in QuickBooks before you add anything by hand. |
-| A transaction already has a split or a class | LedgerSync leaves it alone, so the post does not replace it. Accept it in the LedgerSync app, or ask the AI to accept it without posting it. |
+| A transaction may already be in QuickBooks (a possible duplicate) | LedgerSync does not post it, and the AI never does. Check it in QuickBooks before you add anything by hand. If it is not there, sync it in the LedgerSync app once it is in **Categorized**: click the warning sign on its row, then **Sync anyway**. |
+| A transaction already has a split or a class | LedgerSync leaves it alone, so the post does not replace it. Accept it in the LedgerSync app, or ask the AI to accept it without posting it. Once it is in **Categorized**, the AI can post it as it is: see [Post Categorized transactions](#post-categorized). |
+| A transaction is not in Categorized | You asked the AI to post Categorized transactions, but this one is still in **For review**, or it was excluded. Accept a For review one first: see [Accept For review transactions](/ai/accept-transactions). For an excluded one, open **Excluded**, select it and click **Undo**, then accept it if it goes back to **For review**. Then ask again. |
+| A transaction is already in QuickBooks | LedgerSync already posted it, so there is nothing to do. |
 | A vendor name is too long | LedgerSync keeps vendor names of up to 80 characters. Give the AI a shorter new name. Or shorten the vendor's name in QuickBooks, click **Sync QuickBooks Data** in the LedgerSync app (as above), then ask the AI again. |
-| Some transactions failed | They stay in LedgerSync under **Categorized**. Fix the reason the AI gives, often in QuickBooks. Then, in the LedgerSync app, click **Rules Engine**, then **QuickBooks**, then **Transactions**. Pick **Categorized**, select them and click **Sync with QuickBooks**. |
+| Some transactions failed | They stay in LedgerSync under **Categorized**. Fix the reason the AI gives, often in QuickBooks. Then ask the AI to post them again: see [Post Categorized transactions](#post-categorized). Or, in the LedgerSync app, click **Rules Engine**, then **QuickBooks**, then **Transactions**. Pick **Categorized**, select them and click **Sync with QuickBooks**. |
 
 </Accordion>
 
@@ -236,7 +312,8 @@ month.
 | LedgerSync **did not confirm** the push, so it may or may not be queued | Don't ask it to post again. Wait a minute, then ask it to check that push's status. |
 | **This push is already running.** | Wait a minute, then ask the AI for the push's status. |
 | **Another push is running; try again in a minute.** | LedgerSync was busy with other posts to QuickBooks, maybe not yours. Nothing was posted. Wait a minute, then ask the AI to post again with the same preview. A preview works for 30 minutes. |
-| Some transactions were skipped because the bank has not posted them yet | They stay in LedgerSync under **Categorized**. Once the bank posts them, sync them from the LedgerSync app, as for failed transactions above. |
+| Some transactions were skipped because the bank has not posted them yet | They stay in LedgerSync under **Categorized**. Once the bank posts them, ask the AI to post them again, or sync them from the LedgerSync app, as for failed transactions above. |
+| More than 5,000 transactions are waiting in Categorized | That is too many for one preview. Ask the AI to post them some dates at a time, such as one month. |
 | A transaction was changed in LedgerSync after the preview | It was left out. Ask the AI to list the transactions again. |
 | This connection has used a QuickBooks tool too many times this hour or this day | Each AI app you connect can preview 120 times an hour and post 60 times a day. Try again next hour or tomorrow, as the AI says, or do it in the LedgerSync app. |
 | It cannot find the client | Ask "Find my client ..." first. Not the firm owner or an administrator? You see only the clients assigned to you in LedgerSync. |
@@ -258,7 +335,7 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
     | `ledgersync_list_transactions_to_categorize` | One account's transactions waiting on the For review list, with LedgerSync's suggestions and any global rule waiting for a category | No |
     | `ledgersync_list_quickbooks_categories` | The client's QuickBooks categories | No |
     | `ledgersync_search_quickbooks_payees` | Finds the client's QuickBooks vendors, customers and employees | No |
-    | `ledgersync_preview_quickbooks_push` | Checks up to 100 transactions with the categories and payees the AI picked, and shows what would be posted | No |
+    | `ledgersync_preview_quickbooks_push` | Checks up to 100 For review transactions with the categories and payees the AI picked, or the client's Categorized transactions as they are (up to 500 a push), and shows what would be posted | No |
     | `ledgersync_push_to_quickbooks` | Posts a previewed set of transactions into the client's QuickBooks | Yes |
     | `ledgersync_get_operation_status` | With the `push_id` the push returned: what it posted, skipped or failed, and why | No |
 
@@ -270,6 +347,12 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
       refuses another client. It works for 30 minutes, only for the person and the
       AI app that made the preview, and posts only the rows and account mappings the preview accepted. Calling
       the push again with the same confirmation returns the first answer; it never posts twice.
+    - The preview takes one kind of transaction at a time: `rows` (For review transactions to code, as above) or
+      `categorized` (transactions already on Categorized, posted as they are). `categorized` takes
+      `transaction_ids` (1 to 500), or `all: true` with optional `from`, `to` and up to 50
+      `leave_out_transaction_ids`, and never `account_mappings`. Past 500 it answers `more_categorized`, and it
+      refuses rows as `not_categorized` or `already_in_quickbooks`, among other reasons. The push and the status
+      take the same inputs as before. See [For developers](/ai/developers).
     - The preview and the push need `write:accounting`; the other five tools need `read:accounting`. A read-only
       connection can read but cannot preview or post.
     - The instructions above are also an MCP prompt, `quickbooks_bookkeeping` ("Bookkeeping into QuickBooks"),
@@ -282,7 +365,9 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
   </Accordion>
 
   <Accordion title="For developers: limits">
-    - One preview or push takes up to 100 transactions, 10 new payees and 5 new account mappings.
+    - One preview or push of For review transactions takes up to 100 transactions, 10 new payees and 5 new account
+      mappings. A preview of Categorized transactions takes up to 500 `transaction_ids`, or `all` over at most 5,000
+      Categorized transactions with up to 50 left out, and one push posts up to 500 of them, oldest first.
     - Each connected AI app can make 120 previews an hour and 60 pushes a day. A push counts only when it reaches
       LedgerSync.
     - LedgerSync sends a few pushes at a time, shared by every firm. A push past that is refused as busy

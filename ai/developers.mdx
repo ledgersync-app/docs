@@ -120,7 +120,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_list_transactions_to_categorize` | One account's transactions waiting on the For review list, with LedgerSync's suggestions | No |
 | `ledgersync_list_quickbooks_categories` | A client's QuickBooks categories | No |
 | `ledgersync_search_quickbooks_payees` | Finds a client's QuickBooks vendors, customers and employees | No |
-| `ledgersync_preview_quickbooks_push` | Checks up to 100 transactions with the categories and payees the AI picked, and shows what would be posted to QuickBooks | No |
+| `ledgersync_preview_quickbooks_push` | Checks up to 100 For review transactions with the categories and payees the AI picked, or a client's Categorized transactions as they are (up to 500 a push), and shows what would be posted to QuickBooks | No |
 | `ledgersync_push_to_quickbooks` | Posts a previewed set of transactions into the client's QuickBooks | Yes |
 | `ledgersync_get_rules_setup` | Can a client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions (accounts hidden in LedgerSync left out); for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups | No |
 | `ledgersync_list_setup_categories` | A client's categories or the firm's global categories, with GL codes (Manual), links, a suggested link for each global category the client does not link, and the LS-AI mark | No |
@@ -142,7 +142,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_get_w9_download_link` | One-time link, good for 10 minutes, to a vendor's completed W-9 as the official IRS form in PDF | No |
 | `ledgersync_list_review_transactions` | One Manual or QuickBooks Online client's transactions in the Rules Engine's For review or Categorized tab, as the LedgerSync app shows them, each with its category and GL code, payee and the rule that filed it | No |
 | `ledgersync_preview_accept_transactions` | Checks accepting the For review transactions of 1 to 10 clients, by default the ones an inclusion rule filed, leaving out the categories you name: what would move to Categorized (an exclusion rule's to Excluded), what LedgerSync would refuse and why, and what would stay and why | No |
-| `ledgersync_accept_transactions` | Accepts the previewed transactions, client by client, as the LedgerSync app's Accept does; posts nothing to QuickBooks | Yes |
+| `ledgersync_accept_transactions` | Accepts the previewed transactions, client by client, as the LedgerSync app's Accept does; posts nothing to QuickBooks (a QuickBooks push previewed with `categorized` posts them after) | Yes |
 | `ledgersync_undo_accept_transactions` | Shows which accepted transactions would go back to For review and which would stay (synced, exported or changed since); after a yes, moves them back | Yes |
 | `ledgersync_preview_categorize_transactions` | Checks setting the payee (a vendor) and the category of up to 100 of one Manual or QuickBooks Online client's For review transactions that no rule filed: each one's payee and category now and after, the new vendors it would add or reuse, and what it would leave as it is and why. Never a new category | No |
 | `ledgersync_categorize_transactions` | Sets the previewed payees and categories, as the LedgerSync app does on one transaction, after adding the new vendors (for a QuickBooks client, in its QuickBooks); the transactions stay in For review | Yes |
@@ -827,7 +827,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       prompts.
     - QuickBooks bookkeeping is for clients whose bank transactions do not come into QuickBooks through a
       QuickBooks bank feed. The AI categorizes the client's transactions waiting in LedgerSync and, after the user
-      approves a preview, LedgerSync posts them into the client's QuickBooks Online. See
+      approves a preview, LedgerSync posts them into the client's QuickBooks Online. It can also post the client's
+      transactions already on Categorized, as they are. See
       [Bookkeeping into QuickBooks](/ai/quickbooks-bookkeeping). Accounts on LedgerSync's own connection
       (`acc_FDE_...`) are not supported yet and are refused with `invalid_request`.
     - `ledgersync_get_quickbooks_setup` says whether QuickBooks is `connected`, `not_connected` or `broken` (with
@@ -849,15 +850,16 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       employees (read from QuickBooks), 50 by default and up to 200, by `query` and `type` (`vendor`, `customer`
       or `employee`), and says when more matched (`truncated`). A category or vendor added in QuickBooks shows
       after **Sync QuickBooks Data** in the LedgerSync app.
-    - `ledgersync_preview_quickbooks_push` takes the `client_id` and `client_name`, up to 100 `rows` (`transaction_id`,
-      `category_id`, and `payee_id` with `payee_type` or a `new_payee_name`) and up to 5 `account_mappings`
-      (`account_id`, `qbo_bank_account_id`). The `category_id`, `payee_id` and `qbo_bank_account_id` are the sealed
+    - `ledgersync_preview_quickbooks_push` takes the `client_id` and `client_name`, and either up to 100 `rows`
+      (`transaction_id`, `category_id`, and `payee_id` with `payee_type` or a `new_payee_name`) with up to 5
+      `account_mappings` (`account_id`, `qbo_bank_account_id`), or `categorized` (below). The `category_id`,
+      `payee_id` and `qbo_bank_account_id` are the sealed
       ids this client's lists gave (`ledgersync_list_quickbooks_categories`, `ledgersync_search_quickbooks_payees`,
       `ledgersync_get_quickbooks_setup` or a row's suggestion). It checks every row and mapping and writes nothing. It returns the totals (money in,
       money out), the totals by category, the new payees, the QuickBooks accounts used, every refused row with
       its reason, a sample of up to 20 rows, a warning for each QuickBooks account used asking to confirm it has
       no bank feed, and, when at least one row can be posted, a `confirmation_id` and its `expires_at`.
-    - A row is refused when it is not this client's, already categorized, sent or excluded, still pending,
+    - A row in `rows` is refused when it is not this client's, already categorized, sent or excluded, still pending,
       excluded by a rule, flagged as a possible duplicate, on an unknown or inactive category or payee, without a
       payee, a deposit with an employee as payee, or on an account with no QuickBooks bank account. A row whose
       categorization in LedgerSync already has a split, or a line with a class, its own amount or a billable
@@ -868,6 +870,39 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       name that matches an existing payee uses that payee. A mapping is refused when the QuickBooks account is not
       an active Bank or Credit Card account, or another of the client's accounts already posts to it: each
       QuickBooks bank account goes with one account in LedgerSync.
+    - Instead of `rows`, the preview can take `categorized`: the client's transactions already on Categorized in
+      LedgerSync and not in QuickBooks yet, posted as they are (their category, payee, split and class stay as
+      LedgerSync has them, and no payee or account mapping is created). `categorized` takes exactly one of
+      `transaction_ids` (1 to 500 `txn_` ids, no repeats, for example from `ledgersync_list_review_transactions` with
+      `status` `categorized`) and `all: true` (every Categorized transaction of the client not in QuickBooks yet).
+      `from` and `to` (`YYYY-MM-DD`, on the transaction date, or the posted date when there is none, as
+      `ledgersync_list_transactions_to_categorize` reads them) and `leave_out_transaction_ids` (up to 50 `txn_` ids)
+      go with `all` only. A preview takes exactly one of `rows` and `categorized`, and `account_mappings` only with
+      `rows`, so only `client_id` (with `client_name`) is required. These answer `invalid_request` on `categorized`
+      (or `rows`): both `rows` and `categorized`, or neither; `account_mappings` with `categorized`; both
+      `transaction_ids` and `all`, or neither (`all: false` counts as neither); `from`, `to` or
+      `leave_out_transaction_ids` without `all`; more ids than allowed; a repeated or malformed id; a bad date; or
+      `from` after `to`.
+    - The Categorized transactions that pass are taken oldest first (by date, then source, then id), and one push
+      takes at most 500 of them: `more_categorized` counts the ones that passed beyond those 500, and is left out
+      when there are none. Its `next_step` then says to push these, check `ledgersync_get_operation_status` with the
+      `push_id` until it finishes, then preview again. An `all` preview that finds more than 5,000 Categorized
+      transactions answers `invalid_request`: narrow it with `from` and `to`.
+    - Each Categorized transaction is checked in this order, and the first reason that applies is the one it is
+      refused with: `not_found` (not one of the client's transactions, or not on one of the client's accounts),
+      `already_in_quickbooks` (LedgerSync already posted it to QuickBooks; an `all` preview leaves these out without
+      listing them), `not_categorized` (not on Categorized: still For review, or
+      excluded), `pending` (not posted by the bank yet), `possible_duplicate` (flagged as possibly in QuickBooks
+      already; this push never forces one, so the user checks QuickBooks and, if it is not there, syncs it in the
+      LedgerSync app with **Sync anyway**), `unmapped_account` (its account has no QuickBooks bank account, or that
+      account is not an active Bank or Credit Card account in the client's QuickBooks now), then
+      `unknown_category` or `inactive_category` (a category line that is not among the client's QuickBooks
+      categories, or is inactive; a transaction with no category, or a split line with none, is refused as
+      `unknown_category` with a message that says to categorize it first). Splits and classes are allowed, so `has_split_or_class` does not apply.
+    - The answer has the same fields as for `rows` (`totals`, `by_category`, `sample`, `qbo_bank_accounts` with a
+      bank-feed warning for each, `refused`, and a `confirmation_id` when at least one transaction passed), plus
+      `more_categorized`. Its `next_step` says these are already categorized in LedgerSync and go as they are, and to
+      push only after the user says yes.
     - `ledgersync_push_to_quickbooks` takes the `confirmation_id` with the same `client_id` and `client_name` as the
       preview, and posts exactly what the preview accepted. It saves the new account mappings, creates the new payees in QuickBooks as vendors, writes the
       category and payee on each transaction, moves it to Categorized, and queues the same upload to QuickBooks
@@ -877,10 +912,16 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       returns a `push_id` (`qbp_...`), a status (`queued`, `nothing_to_push` or `already_queued`), the number
       queued, the refused transactions and the payees it created. Calling it again with the same confirmation
       returns the same answer and never posts twice.
+    - A `categorized` preview's confirmation goes to the same push, with the same inputs. It writes no category or
+      payee and creates no payee: it checks each transaction again as the preview did and queues the ones that still
+      pass, as they are, with the same upload to QuickBooks as the LedgerSync app's sync. One that no longer passes
+      (for example, moved back to For review or posted since) is refused with its reason.
     - `ledgersync_get_operation_status` with the `client_id`, `client_name` and the `push_id` says `in_progress`,
       `finished` or `failed`, with counts and, for each transaction, `synced` (with its QuickBooks id), `failed`
       (with the reason), `skipped_possible_duplicate`, `skipped_not_posted`, `pending` or `not_pushed`, a page at
-      a time.
+      a time, for either kind of push. Rows left behind stay on Categorized: once their reason is fixed, the AI can
+      preview them again with `categorized`, or the user syncs them in the LedgerSync app. For a possible duplicate,
+      the user checks QuickBooks first, then syncs it from the app: the connector never forces one.
     - The instructions on [Bookkeeping into QuickBooks](/ai/quickbooks-bookkeeping) are also an MCP prompt,
       `quickbooks_bookkeeping` ("Bookkeeping into QuickBooks"), with optional `client` and `period` arguments.
       Claude Code lists it as a command.
@@ -1665,8 +1706,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       official IRS Form W-9 with the vendor's entries and typed signature, and it never passes through the chat.
     - Accepting For review transactions moves a Manual or QuickBooks Online client's transactions in the Rules
       Engine from For review to Categorized, as the LedgerSync app's **Accept** does, after the user approves a
-      preview. A transaction an exclusion rule filed moves to Excluded instead. Nothing is posted to QuickBooks: a
-      QuickBooks client's Categorized transactions are synced in the app, and a Manual client's go in its next export
+      preview. A transaction an exclusion rule filed moves to Excluded instead. Nothing is posted to QuickBooks: the
+      accept's `next_step` has the AI offer to post a QuickBooks client's Categorized transactions with
+      `ledgersync_preview_quickbooks_push` and `categorized`, then `ledgersync_push_to_quickbooks` after a yes, or the
+      user syncs them in the app. A Manual client's go in its next export
       (`ledgersync_get_categorized_export_link`). See [Accept For review transactions](/ai/accept-transactions).
       Transactions on LedgerSync's own bank connection (`txn_FDE_...`) are left out: LedgerSync cannot accept them.
       For a client on another accounting app, such as Zoho Books, the tools answer `invalid_request` with a
@@ -1684,7 +1727,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `next_cursor`. A page that does not fit in 20,000 characters is cut, and its `next_step` says to call again
       with a smaller `limit` and the same `cursor`. It changes nothing and needs `read:accounting`. A `rule_id`
       the client does not have, read as `ledgersync_list_rules` reads it for a `rule_id`, answers `not_found` instead
-      of an empty list.
+      of an empty list. A QuickBooks client's Categorized transactions that are not `synced` can be posted with
+      `ledgersync_preview_quickbooks_push` and `categorized`.
     - Its `next_step` also tells the AI how to check rules against the transactions they filed: read each rule with
       `ledgersync_list_rules` and its `rule_id`, compare its conditions on the bank text and the amount, its category and its payee with
       each transaction, tell the user about every mismatch, and propose a fix with `ledgersync_preview_rules_setup`
@@ -1871,7 +1915,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - Nothing reaches QuickBooks without a preview. `ledgersync_push_to_quickbooks` takes only the preview's
       `confirmation_id`, with the client that preview named, which works for 30 minutes and only for the person and the AI app that made it, and posts
       only what the preview accepted. It is marked as changing data, so Claude and ChatGPT ask before it runs. In
-      Grok, ask it to wait for your yes.
+      Grok, ask it to wait for your yes. Transactions already on Categorized go as they are, and never one
+      LedgerSync flagged as a possible duplicate.
     - Each person posts to QuickBooks only for the clients they see in the LedgerSync app: an employee, the
       clients assigned to them.
     - Nothing is saved by a rules setup without a preview, and nothing is created in a client's QuickBooks without
@@ -1905,7 +1950,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       made it, and accepts only the transactions that preview counted, and only while they still match. It and
       `ledgersync_undo_accept_transactions` are marked as changing data, so Claude and ChatGPT ask before they run.
       In Grok, ask it to wait for your yes.
-    - Accepting posts nothing to QuickBooks, and the undo puts back only transactions still as the accept left them:
+    - Accepting posts nothing to QuickBooks (a QuickBooks push, with its own preview and yes, can post the Categorized
+      transactions after), and the undo puts back only transactions still as the accept left them:
       one synced to QuickBooks, exported or changed since stays. Each person accepts only for the clients they see in
       the LedgerSync app: an employee, the clients assigned to them.
     - Payees and categories are set on For review transactions only after a preview and a yes.
@@ -1959,9 +2005,12 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       trying again.
     - Linking the desktop app: 10 tries an hour and 20 a day per LedgerSync account (UTC hours and days),
       whether the code works or not. A code that is not 7 letters or digits is refused without counting.
-    - QuickBooks bookkeeping: one preview or push takes up to 100 transactions, 10 new payees and 5 new account
-      mappings. Per connected AI app: 120 previews an hour and 60 pushes a day; a push counts only when it reaches
-      LedgerSync. A preview's confirmation works for 30 minutes, and a push's answer is kept for 24 hours.
+    - QuickBooks bookkeeping: one preview or push of For review transactions (`rows`) takes up to 100 transactions,
+      10 new payees and 5 new account mappings. A preview of Categorized transactions (`categorized`) takes 1 to 500
+      `transaction_ids`, or `all` with up to 50 `leave_out_transaction_ids` over at most 5,000 Categorized
+      transactions, and one push posts up to 500 of them, oldest first. Per connected AI app: 120 previews an hour
+      and 60 pushes a day; a push counts only when it reaches LedgerSync. A preview's confirmation works for 30
+      minutes, and a push's answer is kept for 24 hours.
     - QuickBooks pushes: LedgerSync sends a few at a time, shared by every firm. A push past that is refused as
       busy (`rate_limit_exceeded`, "Another push is running; try again in a minute."), is not counted, and can be
       sent again a minute later with the same `confirmation_id`.
