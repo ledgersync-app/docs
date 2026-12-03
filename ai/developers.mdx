@@ -122,10 +122,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_search_quickbooks_payees` | Finds a client's QuickBooks vendors, customers and employees | No |
 | `ledgersync_preview_quickbooks_push` | Checks up to 100 For review transactions with the categories and payees the AI picked, or a client's Categorized transactions as they are (up to 500 a push), and shows what would be posted to QuickBooks | No |
 | `ledgersync_push_to_quickbooks` | Posts a previewed set of transactions into the client's QuickBooks | Yes |
-| `ledgersync_get_rules_setup` | Can a client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions (accounts hidden in LedgerSync left out); for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups | No |
+| `ledgersync_get_rules_setup` | Can a client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions (accounts hidden in LedgerSync left out); for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups; how many global rules the firm keeps for clients on its other platform (Manual or QuickBooks Online), each with a client to read them through | No |
 | `ledgersync_list_setup_categories` | A client's categories or the firm's global categories, with GL codes (Manual), links, a suggested link for each global category the client does not link, and the LS-AI mark | No |
 | `ledgersync_list_setup_vendors` | A client's vendors (and, for a QuickBooks client, its customers) or the firm's global vendors, with the LS-AI mark | No |
-| `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee, the LS-AI mark and, for a Manual client rule limited to some accounts, those accounts (a hidden or gone one flagged); with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it | No |
+| `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee, the LS-AI mark and, for a Manual client rule limited to some accounts, those accounts (a hidden or gone one flagged); with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it; the client's platform and, for the firm's global rules, which hold only the ones for clients on that platform, how many the firm keeps for clients on its other platform, with a client to list them through | No |
 | `ledgersync_list_uncategorized_transactions` | A client's waiting transactions that no rule fills, grouped by bank text, largest groups first, and, at a QuickBooks client, the groups a global rule would file once a category is linked. Accounts hidden in LedgerSync are left out | No |
 | `ledgersync_preview_rules_setup` | Checks up to 100 rules with their new categories, links and vendors, and up to 50 changes to existing rules (edit, turn off, turn on, move, delete), a Manual client rule optionally limited to some of the client's accounts, and counts what each rule would fill, what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, for the client and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
 | `ledgersync_preview_category_links` | For one global category, proposes the category to link at every client that has none linked to it yet (only the clients you can see), with the totals, a summary by category and, at QuickBooks clients, how many waiting transactions the firm's global rules would file once it is linked; a page at a time | No |
@@ -1075,6 +1075,11 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       lack of a link (`waiting_on_link`, always 0 for a Manual client). For a QuickBooks client,
       `quickbooks_connection` says whether its QuickBooks connection works (`connected` or `broken`). When it is
       broken, the `next_step` says to reconnect QuickBooks.
+      Manual and QuickBooks Online clients each have their own global rules: `counts` counts the firm's global rules
+      for clients on the client's platform only. `other_platforms` lists the firm's global rules on each other
+      platform, for any client: its `platform` (`manual` or `quickbooks`), `global_rules` (how many) and, when you
+      can see one of its clients, the `client_id` and `client_name` of the first by name, to list them through with
+      `ledgersync_list_rules`. It is left out when the firm keeps none there, and the `next_step` names them.
     - `ledgersync_list_setup_categories` lists the client's categories (`kind: "client"`, ids `cat_c_...`, with
       their `gl_code` and the global category each is linked to, `firm_category`) or the firm's global categories
       (`kind: "firm"`, ids `cat_f_...`, with their `gl_code`, the client's category linked to it, `mapped_here`, and
@@ -1133,6 +1138,11 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       or a removed MX account). A rule for every account has no `accounts`. When a listed rule files a hidden or gone
       account, the `next_step` names it and tells the AI to propose an edit with `account_ids` naming the client's
       current account (the same last 4 in `ledgersync_list_accounts`): a reconnected account gets a new id.
+      A list also gives the client's `platform` (`manual` or `quickbooks`). Manual and QuickBooks Online clients each
+      have their own global rules, so `scope: "global"` lists the firm's global rules for clients on the client's
+      platform only, and `other_platforms` gives the ones on its other platform, as `ledgersync_get_rules_setup`
+      does. The `next_step` then names them with the client to list them through, and an empty global list says
+      the firm has none for this platform only, never that it has no global rules.
     - Each category, vendor and rule that a rules setup created or linked carries `ai` (`setup_id`, `reviewed`):
       the LS-AI mark.
     - `ledgersync_list_rules` with the `client_id`, `client_name` and a `rule_id` (`rul_c_...` or `rul_g_...`) shows

@@ -3,6 +3,24 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-03" tags={["AI connector"]}>
+  ## Your AI finds your global rules for your other clients
+
+  Your firm keeps one set of global rules for its Manual clients and another for its QuickBooks Online clients. When
+  your AI read your global rules through a Manual client, it saw only the Manual ones, so it could tell you your firm
+  had no global rules while it kept many for its QuickBooks clients. Now, when it reads a client's global rules or
+  starts a rules setup, it also tells you how many global rules your firm keeps for its clients on the other app, and
+  reads them through one of those clients you can see when you ask. See
+  [Client rules and global rules](/ai/rules-setup#client-rules-and-global-rules).
+
+  - `ledgersync_list_rules` now gives the client's `platform` and, with `scope: "global"`, `other_platforms`: for each
+    other platform the firm keeps global rules on, its `platform`, `global_rules` and the `client_id` and
+    `client_name` of a client you can see there, to list them through. Its `next_step` names them.
+  - `ledgersync_get_rules_setup` gives `other_platforms` too. Its `counts` still count only the firm's global rules
+    for clients on the client's platform. See [For developers](/ai/developers).
+  - No new tool, and nothing to reload: the answers carry the change.
+</Update>
+
 <Update label="2026-12-02" tags={["AI connector"]}>
   ## Your AI can post Categorized transactions to QuickBooks
 
