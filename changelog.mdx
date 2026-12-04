@@ -3,6 +3,24 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-04" tags={["AI connector"]}>
+  ## Ask your AI about all your firm's global rules at once
+
+  Your AI can now read all your firm's global rules without picking a client first: the ones for your Manual clients
+  and the ones for your QuickBooks Online clients, in one list, each saying which clients it is for. So when you ask
+  it to review your firm's global rules, it reviews all of them. A global rule files the transactions of your clients
+  on its app only, and your AI now says so when it proposes one, for example "for all your QuickBooks Online
+  clients". See [Client rules and global rules](/ai/rules-setup#client-rules-and-global-rules).
+
+  - `ledgersync_list_rules` with `scope: "global"` and no `client_id` or `client_name` lists the firm's global rules
+    for both platforms, each with its `platform`, and gives `platforms`: each platform's `global_rules` and the
+    `client_id` and `client_name` of a client you can see there, to read a rule in full or change it through. A login
+    LedgerSync refuses gets `insufficient_scope`. See [For developers](/ai/developers).
+  - To get it, do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once: an AI app with the older
+    tool list still reads the global rules through one client, for that client's app.
+  - No new tool.
+</Update>
+
 <Update label="2026-12-03" tags={["AI connector"]}>
   ## Your AI finds your global rules for your other clients
 

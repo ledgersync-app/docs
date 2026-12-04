@@ -125,7 +125,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_get_rules_setup` | Can a client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions (accounts hidden in LedgerSync left out); for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups; how many global rules the firm keeps for clients on its other platform (Manual or QuickBooks Online), each with a client to read them through | No |
 | `ledgersync_list_setup_categories` | A client's categories or the firm's global categories, with GL codes (Manual), links, a suggested link for each global category the client does not link, and the LS-AI mark | No |
 | `ledgersync_list_setup_vendors` | A client's vendors (and, for a QuickBooks client, its customers) or the firm's global vendors, with the LS-AI mark | No |
-| `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee, the LS-AI mark and, for a Manual client rule limited to some accounts, those accounts (a hidden or gone one flagged); with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it; the client's platform and, for the firm's global rules, which hold only the ones for clients on that platform, how many the firm keeps for clients on its other platform, with a client to list them through | No |
+| `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee, the LS-AI mark and, for a Manual client rule limited to some accounts, those accounts (a hidden or gone one flagged); with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it; the client's platform and, for the firm's global rules, which hold only the ones for clients on that platform, how many the firm keeps for clients on its other platform, with a client to list them through; with no client and `scope: "global"`, the firm's global rules for both platforms (Manual and QuickBooks Online), each with its platform, and each platform's count with a client to read them through | No |
 | `ledgersync_list_uncategorized_transactions` | A client's waiting transactions that no rule fills, grouped by bank text, largest groups first, and, at a QuickBooks client, the groups a global rule would file once a category is linked. Accounts hidden in LedgerSync are left out | No |
 | `ledgersync_preview_rules_setup` | Checks up to 100 rules with their new categories, links and vendors, and up to 50 changes to existing rules (edit, turn off, turn on, move, delete), a Manual client rule optionally limited to some of the client's accounts, and counts what each rule would fill, what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, for the client and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
 | `ledgersync_preview_category_links` | For one global category, proposes the category to link at every client that has none linked to it yet (only the clients you can see), with the totals, a summary by category and, at QuickBooks clients, how many waiting transactions the firm's global rules would file once it is linked; a page at a time | No |
@@ -1143,6 +1143,21 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       platform only, and `other_platforms` gives the ones on its other platform, as `ledgersync_get_rules_setup`
       does. The `next_step` then names them with the client to list them through, and an empty global list says
       the firm has none for this platform only, never that it has no global rules.
+    - `ledgersync_list_rules` with `scope: "global"` and no `client_id` or `client_name` lists the firm's global rules
+      for both platforms, for when the user asks about the firm's global rules rather than one client's: the ones for
+      its Manual clients first, then the ones for its QuickBooks Online clients, narrowed by `query`, 50 at a time by
+      default (up to 100). Each rule is listed as above, with its `platform` (`manual` or `quickbooks`), and `total`
+      counts the rules that match. `platforms` gives both platforms, one where the firm keeps none too: its
+      `platform`, `global_rules` (all of them, whatever the `query`) and, when you can see one of its clients, the
+      `client_id` and `client_name` of the first by name. A global rule files the transactions of the firm's clients
+      on its platform only, and the `next_step` says so. To read one rule in full or change it, the AI calls
+      `ledgersync_list_rules` with its `rule_id` and a client on its platform, or proposes the change with
+      `ledgersync_preview_rules_setup` for that client: the `next_step` names that client for each platform that has
+      rules, or says you can see none there. With no rules, the `next_step` says the firm has none for its Manual clients or for its
+      QuickBooks Online clients (or none matching the `query`). A cursor works only with the list and the `query` it
+      came from. A login LedgerSync refuses gets `insufficient_scope`: "Your LedgerSync login cannot read the firm's
+      global rules." An AI app that kept the tool list from before 2026-12-04 sees `client_id` as required, so it
+      lists them through a client as above until it reloads the tools (see Tool updates below).
     - Each category, vendor and rule that a rules setup created or linked carries `ai` (`setup_id`, `reviewed`):
       the LS-AI mark.
     - `ledgersync_list_rules` with the `client_id`, `client_name` and a `rule_id` (`rul_c_...` or `rul_g_...`) shows
@@ -2095,6 +2110,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `invalid_request`, and its `next_step` says to reload LedgerSync's tools once (Claude: reconnect; ChatGPT:
       **Refresh tools** on a copy added by hand, while the plugin from ChatGPT's plugin directory gets new tools on its
       own after OpenAI's daily check; Grok: **Reauthenticate**) and start a new chat.
+    - On 2026-12-04 `ledgersync_list_rules` stopped requiring `client_id`: with `scope: "global"` and no client, it
+      lists the firm's global rules for both platforms. An AI app that kept the older copy still sends a client, so it
+      gets the global rules of that client's platform with `other_platforms`, until the tools are reloaded as above.
     - What a tool returns always comes from the live server, so new result fields and messages work at once.
   </Accordion>
 
