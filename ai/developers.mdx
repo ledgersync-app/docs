@@ -1103,7 +1103,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `same_name` is `contains` is only an option, unless the client's booked transactions or the firm's links at
       its other clients make it the suggestion: the first candidate at level `a` or `b`. This works for Manual
       clients too. A page too long for one answer leaves out the examples first, then all but the first candidate,
-      counting the rest in `more_candidates` and `more_unavailable`.
+      counting the rest in `more_candidates` and `more_unavailable`; a page still cut gives `next_cursor` at the first
+      category it left off.
     - At a QuickBooks client, a global category nothing else decides a link for (level `c`) can take one from how
       the client's QuickBooks booked its expenses and deposits of the last 12 months (lines on bank and credit card
       accounts and the entries LedgerSync pushed itself left out): when the category's global rules match at least 3
@@ -1126,7 +1127,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       (`customers_unavailable: true`). Its `next_step` then says to reconnect QuickBooks only when
       `quickbooks_connection` is broken, and otherwise to list them again in a few minutes.
     - `ledgersync_list_rules` lists the client's rules (`scope: "client"`, ids `rul_c_...`) or the firm's global
-      rules (`scope: "global"`, ids `rul_g_...`), narrowed by `query`, a page at a time. Each rule has `enabled`,
+      rules (`scope: "global"`, ids `rul_g_...`), narrowed by `query`, a page at a time. A page whose rules do not fit
+      in 20,000 characters, here and in the firm's list below, lists the ones that fit, and its `next_cursor` starts at
+      the first rule it left off. Each rule has `enabled`,
       `priority`, `direction` (`money_in`, `money_out` or `both`), `match` (`all` or `any`), `rule_type`
       (`inclusion` or `exclusion`), `conditions` (`field`, `operator`, `value`), `category` (`id`, `name`,
       `gl_code`), `payee` (`id`, `name`, `type`) and `ai_generated`. A payee's `type` is `vendor`, `customer` or
@@ -1749,8 +1752,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `customer` or `employee`), `rule` (`id`, `name`, `scope`: `client` or `global`, and `rule_type`; left out when
       no rule filed it), and `synced` (in QuickBooks) or `exported` (taken by a Manual export), each only when true.
       The answer also has the client's `platform` (`manual` or `quickbooks`), `total`, `has_more` and
-      `next_cursor`. A page that does not fit in 20,000 characters is cut, and its `next_step` says to call again
-      with a smaller `limit` and the same `cursor`. It changes nothing and needs `read:accounting`. A `rule_id`
+      `next_cursor`. A page that does not fit in 20,000 characters is cut, and its `next_cursor` starts at the first
+      transaction it left off. It changes nothing and needs `read:accounting`. A `rule_id`
       the client does not have, read as `ledgersync_list_rules` reads it for a `rule_id`, answers `not_found` instead
       of an empty list. A QuickBooks client's Categorized transactions that are not `synced` can be posted with
       `ledgersync_preview_quickbooks_push` and `categorized`.

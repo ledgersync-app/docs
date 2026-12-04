@@ -16,6 +16,16 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
     for both platforms, each with its `platform`, and gives `platforms`: each platform's `global_rules` and the
     `client_id` and `client_name` of a client you can see there, to read a rule in full or change it through. A login
     LedgerSync refuses gets `insufficient_scope`. See [For developers](/ai/developers).
+  - A page of `ledgersync_list_rules` whose rules do not fit in 20,000 characters now gives `next_cursor` at the
+    first rule it left off, so your AI reads every rule once, with no gap. Before, it gave no cursor and asked for a
+    smaller `limit` with the same cursor, which a first page did not have.
+  - The other long lists do the same now: a page cut to fit one answer gives `next_cursor` at the first row it
+    left off in `ledgersync_find_clients`, `ledgersync_list_connections`, `ledgersync_list_accounts`,
+    `ledgersync_list_transactions`, `ledgersync_list_statements`, `ledgersync_list_check_images`,
+    `ledgersync_list_review_transactions`, `ledgersync_list_setup_categories`, `ledgersync_list_setup_vendors`,
+    `ledgersync_list_uncategorized_transactions`, `ledgersync_list_quickbooks_categories`,
+    `ledgersync_list_transactions_to_categorize`, `ledgersync_list_clarification_answers`, a statement
+    conversion's transactions, and a push's or a change set's status.
   - To get it, do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once: an AI app with the older
     tool list still reads the global rules through one client, for that client's app.
   - No new tool.
