@@ -575,18 +575,10 @@
         "tags": [
           "statement-api"
         ],
-        "summary": "OCR a PDF bank statement and return extracted transactions as JSON",
-        "description": "Runs the standard bank-statement OCR pipeline (Gemini Vision / Google Document OCR) against the uploaded PDF and returns the extracted transactions plus reconciliation status.\n\nFiles larger than 20 MB are processed asynchronously: the response returns `async_processing=true` with no transactions, and a download link is emailed to the address provided in the `email` form field. The `email` parameter is required for files larger than 20 MB.",
+        "summary": "Read a PDF bank statement and return its transactions",
+        "description": "Reads the statement with the same OCR as the PDF converter in the LedgerSync web app, and returns its transactions with `validated`: whether they add up to the balances the statement prints. A statement with several accounts comes back as one list.\n\nSend the PDF as multipart/form-data in a part named `file`, up to 150 MB. The call waits up to 2 minutes for the statement to be read, so allow your HTTP client at least that long.\n\nA statement still being read after 2 minutes gets HTTP 202 with `async_processing=true`, no transactions and a `conversion_id`: read it later with **GET /api/v2/statements/conversions/{conversionId}/result**, or see where it stands with **GET /api/v2/statements/conversions/{conversionId}**.",
         "operationId": "convert",
         "parameters": [
-          {
-            "name": "email",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "Auth-Token",
             "in": "header",
@@ -617,11 +609,51 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The statement's transactions",
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/StatementConversionResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Not ready within the wait, usually because the statement is still being read: `async_processing` is true and `conversion_id` fetches the result later",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementConversionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not multipart/form-data with a part named file",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 150 MB",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file is not a PDF or cannot be opened (code `unprocessable`), or the statement could not be read (code `conversion_failed`)",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
                 }
               }
             }
@@ -634,7 +666,8 @@
         "tags": [
           "statement-api"
         ],
-        "summary": "Convert a PDF statement to XLS or QBO",
+        "summary": "Read a PDF bank statement and return its transactions as a file",
+        "description": "Same as **POST /api/v2/statements/convert**, answering the transactions as a file: `csv`, `ofx`, `qbo`, `xlsx`, or `xls` (sent as an xlsx workbook).\n\nA statement still being read after 2 minutes gets HTTP 202 with a JSON body holding its `conversion_id`: download the file later with **GET /api/v2/statements/conversions/{conversionId}/export/{format}**.",
         "operationId": "upload",
         "parameters": [
           {
@@ -675,11 +708,52 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The transactions, as a file to download",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Not ready within the wait, usually because the statement is still being read: `async_processing` is true and `conversion_id` fetches the result later",
             "content": {
               "*/*": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/StatementConversionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported format, or the request is not multipart/form-data with a part named file",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 150 MB",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file is not a PDF or cannot be opened (code `unprocessable`), or the statement could not be read (code `conversion_failed`)",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
                 }
               }
             }
@@ -2037,6 +2111,201 @@
         }
       }
     },
+    "/api/v2/statements/conversions/{conversionId}": {
+      "get": {
+        "tags": [
+          "statement-api"
+        ],
+        "summary": "See where a statement conversion stands",
+        "description": "For a `conversion_id` from **POST /api/v2/statements/convert**, with the same login.",
+        "operationId": "getConversion",
+        "parameters": [
+          {
+            "name": "conversionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Auth-Token",
+            "in": "header",
+            "description": "Authentication token provided during the authentication process",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversion",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementConversionStatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversion with this id was made with this login",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/statements/conversions/{conversionId}/result": {
+      "get": {
+        "tags": [
+          "statement-api"
+        ],
+        "summary": "Read the transactions of a finished statement conversion",
+        "description": "The same body **POST /api/v2/statements/convert** answers, once the conversion is COMPLETED.",
+        "operationId": "getConversionResult",
+        "parameters": [
+          {
+            "name": "conversionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Auth-Token",
+            "in": "header",
+            "description": "Authentication token provided during the authentication process",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The statement's transactions",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementConversionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversion with this id was made with this login",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The conversion is not COMPLETED: it is still being read, or it FAILED",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/statements/conversions/{conversionId}/export/{format}": {
+      "get": {
+        "tags": [
+          "statement-api"
+        ],
+        "summary": "Download the transactions of a finished statement conversion as a file",
+        "description": "`csv`, `ofx`, `qbo`, `xlsx`, or `xls` (sent as an xlsx workbook), once the conversion is COMPLETED.",
+        "operationId": "getConversionFile",
+        "parameters": [
+          {
+            "name": "conversionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Auth-Token",
+            "in": "header",
+            "description": "Authentication token provided during the authentication process",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The transactions, as a file to download",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported format",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversion with this id was made with this login",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The conversion is not COMPLETED: it is still being read, or it FAILED",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/institutions": {
       "get": {
         "tags": [
@@ -3253,6 +3522,41 @@
           },
           "async_processing": {
             "type": "boolean"
+          },
+          "conversion_id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Detail": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "PartnerErrorBody": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/Detail"
           }
         }
       },
@@ -3873,6 +4177,53 @@
               "FDE",
               "MX"
             ]
+          }
+        }
+      },
+      "StatementConversionStatusResponse": {
+        "type": "object",
+        "description": "Where a statement conversion stands",
+        "properties": {
+          "conversion_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The conversion's id, as returned by POST /api/v2/statements/convert"
+          },
+          "status": {
+            "type": "string",
+            "description": "PROCESSING while the statement is being read, then COMPLETED or FAILED"
+          },
+          "file_name": {
+            "type": "string",
+            "description": "The name of the uploaded file"
+          },
+          "page_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "transaction_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many transactions were read, once COMPLETED"
+          },
+          "validated": {
+            "type": "boolean",
+            "description": "True when every account's transactions add up from its opening to its closing balance and any totals the statement prints agree"
+          },
+          "validation_message": {
+            "type": "string"
+          },
+          "error_message": {
+            "type": "string",
+            "description": "Why the statement could not be read, when FAILED"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO-8601 date and time"
+          },
+          "completed_at": {
+            "type": "string",
+            "description": "ISO-8601 date and time"
           }
         }
       },
