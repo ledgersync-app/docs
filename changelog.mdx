@@ -3,6 +3,73 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-07" tags={["Transactions"]}>
+  ## Checks carry their number, and an ACH payment out says who started it
+
+  `payment_meta.payment_method` can now be `CHECK`, for a check drawn on the account and paid, and the check's number
+  is in the new top-level `check_number`. A new `payment_meta.initiated_by` says who started an ACH payment out of the
+  account: the account holder's own company, or the other company.
+
+  - **New `CHECK` value:** a check drawn on the account and paid, so always money out. A deposited check is never
+    `CHECK`. On a check, `payer`, `payee`, `reference_number` and `initiated_by` are `null`. Keep reading
+    `payment_method` as a plain string: more values may be added.
+  - **New `check_number`:** at the top level, right after `payment_meta`. The check number as the bank reports it,
+    leading zeros kept. It is set only when `payment_method` is `CHECK`, and is `null` on every other transaction and
+    on a check the bank reports with no number.
+  - **New `payment_meta.initiated_by`:** set only when `payment_method` is `ACH` and `amount` is negative, and `null`
+    otherwise. It tells who started the payment, not whether the payment repeats.
+  - **`initiated_by` is `account_holder`** when the account holder's own company started it. The entry carries the
+    holder's own name (its own transfers and payment batches), or a bill-pay app paid a bill on the holder's
+    instruction (Ramp, Bill.com), or the payee converted a paper check the holder wrote into an ACH debit (SEC codes
+    `ARC`, `BOC`, `POP` and `RCK`).
+  - **`initiated_by` is `counterparty`** when another company debited the account under its own name: an autopay, a
+    payment authorized on the vendor's website, a payroll provider's or card issuer's draw, or a processor's fee.
+  - **`initiated_by` is `null`** on money in, on wires and checks, on returns and reversals, and on an ACH whose bank
+    text does not show who started it (no company, or only a generic label).
+  - **By source:** Finicity transactions get all three. MX transactions get `CHECK` and `check_number`, and their
+    other `payment_meta` fields stay `null`. Portal (FDE) and uploaded-statement (PDF) transactions have `null` in all
+    of them.
+
+  A paid check, and an insurer's ACH debit authorized on its website, both read from Finicity (other fields left out):
+
+  ```json
+  {
+    "data": [
+      {
+        "id": "txn_FINICITY_7730415",
+        "amount": -1250.00,
+        "description": "CHECK # 1042",
+        "payment_meta": {
+          "payment_method": "CHECK",
+          "payer": null,
+          "payee": null,
+          "reference_number": null,
+          "initiated_by": null
+        },
+        "check_number": "1042"
+      },
+      {
+        "id": "txn_FINICITY_7730416",
+        "amount": -318.40,
+        "description": "ORIG CO NAME:ACME INSURANCE ORIG ID:9876543210 DESC DATE:261201 CO ENTRY DESCR:PREMIUM SEC:WEB TRACE#:123456780012345 EED:261201 IND NAME:SAMPLE CLINIC",
+        "payment_meta": {
+          "payment_method": "ACH",
+          "payer": null,
+          "payee": "ACME INSURANCE",
+          "reference_number": "123456780012345",
+          "initiated_by": "counterparty"
+        },
+        "check_number": null
+      }
+    ]
+  }
+  ```
+
+  The new fields are additive, and no value you get today changes, except that `payment_method` goes from `null` to
+  `CHECK` on a check. A transaction you already pulled shows the new values when you read it again. Every field and
+  value is in [How the payment was made](/guides/quickstart#how-the-payment-was-made).
+</Update>
+
 <Update label="2026-12-04" tags={["AI connector"]}>
   ## Ask your AI about all your firm's global rules at once
 

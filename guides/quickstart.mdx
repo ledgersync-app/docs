@@ -376,7 +376,8 @@ Every row in a `/transactions` response has the same shape, whatever aggregator 
 | `merchant_name` | string \| null | The other party's name: the merchant on a purchase, or the company or person paid or paying on an ACH or wire. Never a transaction-type label. `null` when the bank text names no outside party. Details in [Who the transaction was with](#who-the-transaction-was-with). |
 | `merchant_entity_id` | string \| null | MX's merchant ID (`MCH-...`), the same across banks and accounts. |
 | `counterparties` | array | Always present. The parties other than the account holder, possibly none (`[]`). |
-| `payment_meta` | object | Always present. The ACH or wire details: all four fields are `null` unless the row is an ACH or wire LedgerSync can read. |
+| `payment_meta` | object | Always present. The ACH, wire and check details, and who started an ACH payment out of the account: every field is `null` unless the row is an ACH, a wire or a check LedgerSync can read. Details in [How the payment was made](#how-the-payment-was-made). |
+| `check_number` | string \| null | The check number as the bank reports it, leading zeros kept. Set only when `payment_meta.payment_method` is `CHECK`, so it is `null` on every other row, and on a check the bank reports with no number. |
 | `category` | string \| null | LedgerSync's normalized category (best-effort across sources). |
 | `pending` | boolean | `true` while the charge is still pending, `false` once posted. |
 
@@ -401,14 +402,17 @@ That's the complete set. `counterparties` and `payment_meta` are always present,
 | `entity_id` | string \| null | Same as `merchant_entity_id`. |
 | `confidence_level` | string \| null | One of `VERY_HIGH`, `HIGH`, `MEDIUM`, `LOW`, `UNKNOWN`. `HIGH`: an MX name backed by MX's merchant ID. `LOW`: a name cleaned or parsed from the bank text, which is also what `LOW` means at Plaid. |
 
+### How the payment was made
+
 `payment_meta` holds:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `payment_method` | string \| null | `ACH` or `WIRE` today. More values may be added, so read it as a plain string. |
+| `payment_method` | string \| null | `ACH`, `WIRE` or `CHECK` today. More values may be added, so read it as a plain string. |
 | `payer` | string \| null | For money in: who paid, as the bank text names them. `null` for money out. |
 | `payee` | string \| null | For money out: who was paid, as the bank text names them. `null` for money in. |
 | `reference_number` | string \| null | The bank's reference as printed: the ACH `TRACE#` at Chase, the ACH `Trace` some credit unions print, the wire `TRN` at Bank of America, the wire IMAD at Chase (else its `TRN`), the wire `REF` at Encore. Some banks mask part of it. |
+| `initiated_by` | string \| null | Who started an ACH payment out of the account: `account_holder` or `counterparty` today. Set only when `payment_method` is `ACH` and `amount` is negative, `null` otherwise. More values may be added, so read it as a plain string. |
 
 `payer` and `payee` keep the bank's text, so they can differ from `merchant_name`. An outgoing wire read from Finicity at CIBC, with the beneficiary cut to 18 characters:
 
@@ -419,7 +423,59 @@ That's the complete set. `counterparties` and `payment_meta` are always present,
   "counterparties": [
     { "name": "PAYCOM CLIENT TRUS", "type": null, "entity_id": null, "confidence_level": "LOW" }
   ],
-  "payment_meta": { "payment_method": "WIRE", "payer": null, "payee": "PAYCOM CLIENT TRUS", "reference_number": null }
+  "payment_meta": { "payment_method": "WIRE", "payer": null, "payee": "PAYCOM CLIENT TRUS", "reference_number": null, "initiated_by": null },
+  "check_number": null
+}
+```
+
+**Checks.** `CHECK` is a check drawn on the account and paid, so it is always money out: a deposited check is never `CHECK`. Its number is the transaction's top-level `check_number`, as the bank reports it with leading zeros kept, or `null` when the bank reports none. On a check, `payer`, `payee`, `reference_number` and `initiated_by` are `null`. When LedgerSync reads a payment as an ACH or a wire, it is `ACH` or `WIRE` even if the bank labels it a check: a paper check the payee converted into an ACH debit is `ACH`.
+
+**Who started an ACH payment.** `initiated_by` is filled only for an ACH payment out of the account:
+
+- **`account_holder`:** the account holder's own company started it. The entry carries the holder's own name (its own transfers and payment batches), or a bill-pay app paid a bill on the holder's instruction (Ramp, Bill.com), or the payee converted a paper check the holder wrote into an ACH debit (SEC codes `ARC`, `BOC`, `POP` and `RCK`).
+- **`counterparty`:** another company debited the account under its own name: an autopay, a payment authorized on the vendor's website, a payroll provider's or card issuer's draw, or a processor's fee.
+- **`null`:** money in, wires and checks, returns and reversals, and an ACH whose bank text does not show who started it (no company, or only a generic label).
+
+`initiated_by` tells who started the payment, not whether the payment repeats.
+
+Where these details come from:
+
+- **Finicity:** `ACH`, `WIRE` and `CHECK`, with `check_number` and `initiated_by`.
+- **MX:** checks only: `payment_method` `CHECK` and `check_number`. Every other `payment_meta` field is `null` on MX transactions.
+- **Portal (FDE) and uploaded statements (PDF):** none, so `check_number` and every `payment_meta` field are `null`.
+
+A paid check, and an insurer's ACH debit authorized on its website, both read from Finicity (other fields left out):
+
+```json
+{
+  "data": [
+    {
+      "id": "txn_FINICITY_7730415",
+      "amount": -1250.00,
+      "description": "CHECK # 1042",
+      "payment_meta": {
+        "payment_method": "CHECK",
+        "payer": null,
+        "payee": null,
+        "reference_number": null,
+        "initiated_by": null
+      },
+      "check_number": "1042"
+    },
+    {
+      "id": "txn_FINICITY_7730416",
+      "amount": -318.40,
+      "description": "ORIG CO NAME:ACME INSURANCE ORIG ID:9876543210 DESC DATE:261201 CO ENTRY DESCR:PREMIUM SEC:WEB TRACE#:123456780012345 EED:261201 IND NAME:SAMPLE CLINIC",
+      "payment_meta": {
+        "payment_method": "ACH",
+        "payer": null,
+        "payee": "ACME INSURANCE",
+        "reference_number": "123456780012345",
+        "initiated_by": "counterparty"
+      },
+      "check_number": null
+    }
+  ]
 }
 ```
 
@@ -442,7 +498,8 @@ That's the complete set. `counterparties` and `payment_meta` are always present,
       "counterparties": [
         { "name": "Starbucks", "type": "merchant", "entity_id": null, "confidence_level": "LOW" }
       ],
-      "payment_meta": { "payment_method": null, "payer": null, "payee": null, "reference_number": null },
+      "payment_meta": { "payment_method": null, "payer": null, "payee": null, "reference_number": null, "initiated_by": null },
+      "check_number": null,
       "category": "Food and Drink",
       "pending": false
     },
@@ -453,7 +510,8 @@ That's the complete set. `counterparties` and `payment_meta` are always present,
       "merchant_name": null,
       "merchant_entity_id": null,
       "counterparties": [],
-      "payment_meta": { "payment_method": null, "payer": null, "payee": null, "reference_number": null },
+      "payment_meta": { "payment_method": null, "payer": null, "payee": null, "reference_number": null, "initiated_by": null },
+      "check_number": null,
       "category": "Income",
       "pending": false
     }
