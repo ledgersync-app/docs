@@ -116,7 +116,7 @@ Every endpoint, with its parameters and responses, is in the API reference pages
 | Clients | `/api/v2/client/...` | List, add, update, lock, unlock and delete clients, and change a client's password. |
 | Accounts | `/api/v2/account/...` | List a client's banks and accounts, get a connect-widget link to add a bank or repair a connection, read an account summary or sub-accounts, and rename, refresh or delete a bank connection. |
 | Transactions | `/api/v2/transactions/...` | List stored transactions, refresh a bank's transactions, and refresh historic transactions for chosen accounts. |
-| Statements | `/api/v2/statements/...` | List statements and download their PDFs, refresh statements (answering the bank's MFA question when it asks one), convert a PDF statement to XLS or QBO, or extract its transactions as JSON. |
+| Statements | `/api/v2/statements/...` | List statements and download their PDFs, refresh statements (answering the bank's MFA question when it asks one), convert a PDF statement (up to 150 MB) to CSV, XLS, XLSX, OFX or QBO, or extract its transactions as JSON. If reading the statement takes more than 2 minutes, the call answers 202 with a `conversion_id`, and `/api/v2/statements/conversions/{conversionId}/...` returns its status, its transactions or a file later. |
 | Checks | `GET /api/v2/checks` | List checks with their images, payee, amount and check number. |
 | Institutions | `GET /api/v2/institutions`, `GET /api/v2/institutions/provider-options` | Search one provider's list of banks, and find which providers cover a bank before you add it. |
 | Employees | `/api/v2/employee/...` | Add, list, update, lock, unlock and delete your employees' logins, and change an employee's password. |
