@@ -4124,9 +4124,18 @@ components:
           allOf:
             - $ref: '#/components/schemas/TransactionPaymentMeta'
           description: >-
-            ACH and wire details read from the bank text. Always present. All
-            four fields are null unless the transaction is an ACH or wire
+            ACH, wire and check details read from the bank text, and who
+            started an ACH payment out of the account. Always present. Every
+            field is null unless the transaction is an ACH, a wire or a check
             LedgerSync can read.
+        check_number:
+          type: [string, 'null']
+          description: >-
+            The check number as the bank reports it, leading zeros kept. Set
+            only when `payment_meta.payment_method` is `CHECK`; null on every
+            other transaction, and on a check the bank reports with no
+            number. Always null on `FDE` and `PDF` transactions.
+          example: "1042"
         category:
           type: [string, 'null']
           description: LedgerSync's normalized category (best-effort across sources).
@@ -4195,18 +4204,23 @@ components:
     TransactionPaymentMeta:
       type: object
       description: >-
-        ACH and wire details read from the transaction's bank text. Every
-        field is null unless the transaction is an ACH or wire LedgerSync can
+        ACH, wire and check details read from the transaction's bank text,
+        and who started an ACH payment out of the account. Every field is null
+        unless the transaction is an ACH, a wire or a check LedgerSync can
         read. Only the side that is not the account holder is filled: `payee`
         on money out, `payer` on money in. When the text names no outside
         party, both are null while `payment_method` is still set, and so is
-        `reference_number` when the bank prints one.
+        `reference_number` when the bank prints one. On a check, `payer`,
+        `payee`, `reference_number` and `initiated_by` are null, and its
+        number is the transaction's `check_number`.
       properties:
         payment_method:
           type: [string, 'null']
           description: >-
-            `ACH` or `WIRE` today. More values may be added, which is why this
-            is a plain string and not an enum.
+            `ACH`, `WIRE` or `CHECK` today. `CHECK` is a check drawn on the
+            account and paid, so it is money out only: a deposited check is
+            never `CHECK`. More values may be added, which is why this is a
+            plain string and not an enum.
           example: WIRE
         payer:
           type: [string, 'null']
@@ -4225,6 +4239,30 @@ components:
             The bank's reference as printed: Chase ACH TRACE#, credit-union
             ACH Trace, BofA wire TRN, Chase wire IMAD (else TRN), Encore wire
             REF. Some banks mask part of it.
+        initiated_by:
+          type: [string, 'null']
+          description: >-
+            Who started an ACH payment out of the account. Set only when
+            `payment_method` is `ACH` and the money goes out (the
+            transaction's `amount` is negative). `account_holder` or
+            `counterparty` today. More values may be added, which is why
+            this is a plain string and not an enum.
+
+            `account_holder`: the account holder's own company started it.
+            The entry carries the holder's own name (its own transfers and
+            payment batches), or a bill-pay app paid a bill on the holder's
+            instruction (Ramp, Bill.com), or the payee converted a paper
+            check the holder wrote into an ACH debit (SEC codes ARC, BOC,
+            POP and RCK).
+
+            `counterparty`: another company debited the account under its
+            own name: an autopay, a payment authorized on the vendor's
+            website, a payroll provider's or card issuer's draw, or a
+            processor's fee.
+
+            Null on money in, on wires and checks, on returns and reversals,
+            and on an ACH whose bank text does not show who started it (no
+            company, or only a generic label).
 
     # ---------- Statement ----------
     Statement:
