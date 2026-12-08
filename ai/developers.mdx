@@ -493,9 +493,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       accounts yet, setting up the client's facts when it has none (the `client_onboarding` playbook), and a dashboard
       of the client's status.
     - The answer stays under 3,000 characters plus the client's facts and its own playbooks, which are never cut
-      (about 17,000 characters at most, with a client's 20 facts and 30 playbooks): when the client has more accounts than fit, it shows fewer, never counts
-      fewer, and its `next_step` points to `ledgersync_list_accounts`. It reads the client's QuickBooks once, for the
-      closing date, and changes nothing.
+      (about 41,000 characters with a client's full 100 facts, more with its own playbooks): when the client has more
+      accounts than fit, it shows fewer, never counts fewer, and its `next_step` points to `ledgersync_list_accounts`.
+      It reads the client's QuickBooks once, for the closing date, and changes nothing.
     - When a review check already read the client's books for last month today and the client's QuickBooks connection
       works, the snapshot also returns `reviews`:
       the `period`, its `data_as_of`, and `counts`, how many rows each review report flagged (`uncategorized`,
@@ -503,13 +503,14 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       decision in force, as the reports leave them out. It never reads QuickBooks for them, and leaves `reviews` out
       when there was no such read today.
     - Client facts are what the AI should know about a client in every chat: what it does, the apps and banks it
-      uses, its people, how its books are closed, its taxes. `ledgersync_save_client_fact` takes `action` (`add`,
+      uses, its people, how its books are closed, its taxes, and how it usually pays and gets paid (`category`
+      `behavior`, never an opinion about a person). `ledgersync_save_client_fact` takes `action` (`add`,
       `update` or `delete`), `fact_id` (from the snapshot, to update or delete), `category`, `text` and `source`.
       The AI is told to show you the exact words first and save them only after you confirm. It is marked as
       changing data, so Claude and ChatGPT ask before it runs. In Grok, ask it to wait for your yes. It needs
       `write:clients`: a read-only connection gets `insufficient_scope`. Any staff member who manages the client can
       save its facts, and everyone who works on the client reads them, in any AI app.
-    - A client keeps at most 20 facts, each at most 500 characters, 6,000 characters in all. LedgerSync refuses a
+    - A client keeps at most 100 facts, each at most 500 characters, 30,000 characters in all. LedgerSync refuses a
       fact that holds a number of 8 or more digits (a tax ID, account or card number) or sign-in details (a
       password, PIN, username or security answer), and says why. Phone numbers written as 555-123-4567, dates
       written with dashes, dots or slashes, and ZIP+4 codes pass. Saving the same words in the same category again

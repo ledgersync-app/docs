@@ -3,6 +3,22 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-08" tags={["AI connector"]}>
+  ## Your AI keeps more about each client, including how its business runs
+
+  A client can now keep up to 100 facts, 30,000 characters in all, up from 20 facts and 6,000 characters. Facts have a
+  sixth category, `behavior`: how the client's business runs with money and time, like *"Pays rent on the 1st and
+  payroll every other Friday"*. A fact is about the business, never an opinion about a person. See
+  [Set up a client for the AI](/ai/client-setup).
+
+  - `ledgersync_save_client_fact` takes `behavior` as its `category`. Each fact is still at most 500 characters.
+  - `ledgersync_get_client_snapshot` lists behavior facts after tax, and its answer can now reach about 41,000
+    characters with a client's full 100 facts, more with its own playbooks. See [For developers](/ai/developers).
+  - The `client_onboarding` playbook now also asks how the client usually pays and gets paid.
+  - No new tool. Your AI app offers `behavior` once it loads the tool list again (see Tool updates on
+    [For developers](/ai/developers)).
+</Update>
+
 <Update label="2026-12-07" tags={["Transactions"]}>
   ## Checks carry their number, and an ACH payment out says who started it
 
