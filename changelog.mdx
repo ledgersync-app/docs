@@ -14,7 +14,8 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
   - `ledgersync_save_client_fact` takes `behavior` as its `category`. Each fact is still at most 500 characters.
   - `ledgersync_get_client_snapshot` lists behavior facts after tax, and its answer can now reach about 41,000
     characters with a client's full 100 facts, more with its own playbooks. See [For developers](/ai/developers).
-  - The `client_onboarding` playbook now also asks how the client usually pays and gets paid.
+  - The `client_onboarding` playbook now also asks how the client usually pays and gets paid. It also shows the
+    client's bank and card accounts in LedgerSync with each one's latest statement date, and no longer asks for them.
   - No new tool. Your AI app offers `behavior` once it loads the tool list again (see Tool updates on
     [For developers](/ai/developers)).
 </Update>
