@@ -3,6 +3,25 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-10" tags={["AI connector"]}>
+  ## Approve the lines LedgerSync drafted about a client, in your AI
+
+  When LedgerSync has drafted profile lines about a client from its data, your AI now says so, shows them when you
+  ask, and approves, fixes or removes them after you say yes. The AI does not use a drafted line until it is approved.
+  See [Set up a client for the AI](/ai/client-setup).
+
+  - `ledgersync_get_client_snapshot` returns `profile_drafts_waiting`, how many drafted lines wait. With the new
+    `show_drafts: true` it lists them in `profile_drafts`, each with its `fact_id`, `category`, `text` and `source`,
+    where LedgerSync found it.
+  - `ledgersync_save_client_fact` takes the new `action: approve` with `fact_ids`, up to 100 lines, approved as they
+    are, all or none at the client's limits. `update` with a drafted line's `fact_id` approves it with your words, and
+    `delete` removes it: LedgerSync does not suggest it again unless the data it came from changes. Its answer can
+    have the new outcomes `approved`, `confirmed` and `draft_removed`, with `approved` and `drafts_waiting`.
+  - The `client_onboarding` playbook shows the drafted lines before it asks for the rest.
+  - No new tool. Your AI app offers `show_drafts` and `approve` once it loads the tool list again (see Tool updates
+    on [For developers](/ai/developers)).
+</Update>
+
 <Update label="2026-12-10" tags={["Statements", "AI connector"]}>
   ## Converted statements say when a date could not be read
 

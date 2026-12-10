@@ -33,7 +33,10 @@ nothing saved yet, LedgerSync points it to this setup.
 <AiStep id="answer" n={3} total={5} title="Answer its questions" img="/images/ai-memory/setup-1-questions.png" caption="What LedgerSync knows, and the questions">
 
 The AI shows what LedgerSync already knows about the client: the facts your firm saved, and its banks and cards in
-LedgerSync with their latest statements. Then it asks for the rest in one message: what the client does, the apps it
+LedgerSync with their latest statements. If LedgerSync drafted lines about the client from its data, the AI shows
+those next, marked as not yet confirmed, each with where it was found. Say which to approve as they are, which to fix
+and which to remove: the AI does not use a drafted line until it is approved.
+Then it asks for the rest in one message: what the client does, the apps it
 uses and any bank or card not in LedgerSync, its people and who to ask, how and when its books are closed, its taxes,
 and how it usually pays and gets paid. Answer what you know and skip the rest. Some AI apps, like ChatGPT, may show the questions as a short form to fill in.
 
@@ -66,7 +69,10 @@ different steps, it can also make a version of a playbook for this client only, 
 - Tax IDs, full account or card numbers and passwords are never kept: LedgerSync refuses a fact that holds a number
   of 8 or more digits or sign-in details, and says why.
 - Ask the AI to change or remove a fact at any time. Each fact saved, changed or removed is in the history of AI
-  changes, without its words.
+  changes, without its words. So is each drafted line approved, fixed or removed through the AI.
+- Lines LedgerSync drafts about a client from its data wait apart from its facts until someone at your firm approves
+  them, and the AI does not use them until then. A line you remove is not suggested again unless the data it came
+  from changes.
 - When a client is deleted, its facts go too.
 
 </Accordion>
@@ -80,11 +86,12 @@ instructions.
   <AiCopy label="Instructions for your AI" text={`Set up a LedgerSync client for the AI, so every chat starts from what your firm knows about it.
 1. Find the client with ledgersync_find_clients in this chat and pass its client_name with its client_id to every tool. Never reuse a client id from an earlier chat or from memory: LedgerSync refuses a client_id given with another client's name.
 2. Call ledgersync_get_client_snapshot. Show the user the facts it lists for this client, by category, and the client's bank and card accounts in LedgerSync with each one's latest statement date (when it shows only some of the accounts, list them all with ledgersync_list_accounts). Do not ask again for what the facts already say, and never ask for the banks, accounts or statements LedgerSync already has.
-3. Ask the user, all in one message, for what the facts do not cover yet, by category, with an example for each: business (what the client does and when its year ends, for example "Plumbing contractor; its year ends in June"), systems (the apps it uses, and the banks and cards LedgerSync does not list, for example "Stripe for card payments; the Chase checking account has a QuickBooks bank feed"), contacts (its people and who to ask, for example "The owner answers questions about deposits"), close (how and when its books are closed, for example "The bank never sends statements for the Chase savings account"), tax (its returns, 1099s and filings, for example "Only the Contract Labor account counts for 1099s") and behavior (how its business runs with money and time, for example "Pays rent on the 1st and payroll every other Friday"). Never ask for tax IDs, full account or card numbers, or passwords: LedgerSync does not keep them. Keep each fact about the business, never an opinion about a person.
-4. Turn each answer into one short fact, one line of at most 500 characters, and show the user each fact's exact words with its category. Only after the user says yes, save each one with ledgersync_save_client_fact (action add; source user for the user's own words, ai for your wording). If LedgerSync refuses one, tell the user why and offer other words.
-5. Call ledgersync_get_playbook with no name and with the client's client_id and client_name, and offer the playbooks that fit this client, in plain words.
-6. If this client needs different steps than one of those playbooks has, offer to make a version of it for this client only: call ledgersync_preview_playbook with scope client and the full steps as they should read, show the user the changes, and call ledgersync_apply_playbook only after the user says yes.
-7. End by offering to run one of those playbooks now, and the same setup for the firm's other clients.`} />
+3. If the snapshot says draft profile lines wait for this client (profile_drafts_waiting), call ledgersync_get_client_snapshot again with show_drafts true and show the user those lines first, marked as found by the AI and not yet confirmed, each with where it was found. Ask which to approve as they are, which to fix and which to remove. Only after the user says yes, call ledgersync_save_client_fact: action approve with the fact_ids of the lines approved, action update with a line's fact_id and the user's words to fix it, or action delete with its fact_id to remove it. The AI does not use a draft line until it is approved.
+4. Ask the user, all in one message, for what the facts do not cover yet, by category, with an example for each: business (what the client does and when its year ends, for example "Plumbing contractor; its year ends in June"), systems (the apps it uses, and the banks and cards LedgerSync does not list, for example "Stripe for card payments; the Chase checking account has a QuickBooks bank feed"), contacts (its people and who to ask, for example "The owner answers questions about deposits"), close (how and when its books are closed, for example "The bank never sends statements for the Chase savings account"), tax (its returns, 1099s and filings, for example "Only the Contract Labor account counts for 1099s") and behavior (how its business runs with money and time, for example "Pays rent on the 1st and payroll every other Friday"). Never ask for tax IDs, full account or card numbers, or passwords: LedgerSync does not keep them. Keep each fact about the business, never an opinion about a person.
+5. Turn each answer into one short fact, one line of at most 500 characters, and show the user each fact's exact words with its category. Only after the user says yes, save each one with ledgersync_save_client_fact (action add; source user for the user's own words, ai for your wording). If LedgerSync refuses one, tell the user why and offer other words.
+6. Call ledgersync_get_playbook with no name and with the client's client_id and client_name, and offer the playbooks that fit this client, in plain words.
+7. If this client needs different steps than one of those playbooks has, offer to make a version of it for this client only: call ledgersync_preview_playbook with scope client and the full steps as they should read, show the user the changes, and call ledgersync_apply_playbook only after the user says yes.
+8. End by offering to run one of those playbooks now, and the same setup for the firm's other clients.`} />
 </div>
 
 1. Click **Copy** above.

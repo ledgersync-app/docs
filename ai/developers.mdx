@@ -77,8 +77,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | --- | --- | --- |
 | `ledgersync_get_account_status` | Which firm and login it is connected as; is the connection ready; sandbox or live; refreshes left | No |
 | `ledgersync_find_clients` | Finds clients by name or email, and the firm's own accounts, each with the id and the name the other client tools take together; says how many clients match in all and, with no search, how many have banks connected and how many need attention | No |
-| `ledgersync_get_client_snapshot` | One call to start work on a client: its accounting ledger, whether QuickBooks is connected and the date its books are closed through, its first accounts with each one's latest statement, how many entries each review check flagged today, less the ones you decided on, the facts your firm saved about the client, the client's own versions of playbooks, and the playbooks that fit, and its open W-9 requests | No |
-| `ledgersync_save_client_fact` | Saves, changes or removes one fact about a client that LedgerSync keeps for every chat, every staff member and every AI app, such as "uses Stripe for card payments" or "year ends in June", after you confirm the exact words | Yes |
+| `ledgersync_get_client_snapshot` | One call to start work on a client: its accounting ledger, whether QuickBooks is connected and the date its books are closed through, its first accounts with each one's latest statement, how many entries each review check flagged today, less the ones you decided on, the facts your firm saved about the client, how many lines LedgerSync drafted about it wait for your approval (and those lines, when asked), the client's own versions of playbooks, and the playbooks that fit, and its open W-9 requests | No |
+| `ledgersync_save_client_fact` | Saves, changes or removes one fact about a client that LedgerSync keeps for every chat, every staff member and every AI app, such as "uses Stripe for card payments" or "year ends in June", after you confirm the exact words. It also approves, fixes or removes the lines LedgerSync drafted about a client, after you say yes | Yes |
 | `ledgersync_get_playbook` | The step-by-step instructions of a playbook, such as `run_checklist`: your firm's own version when it has one (a client's own first, for a client's task), else LedgerSync's, the same steps its prompt gives. With no name, lists every playbook, your firm's included | No |
 | `ledgersync_run_checklist` | A QuickBooks Online client's month-end checklist read in one run: LedgerSync reads the month in the background and keeps it for the day, then hands it out one section at a time (statements, categorizing, rules, client questions, clean up, reconciliation, 1099s, final checks and the month summary), with the ids the preview tools take (rules setup finds its own category and vendor ids by name) | No |
 | `ledgersync_show_checklist` | Shows a built month-end checklist as LedgerSync's page in the chat, in AI apps that show pages (Claude and ChatGPT), with the AI's wording next to each item and the rules it proposes written in full | No |
@@ -490,6 +490,14 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       category (`business`, `systems`, `contacts`, `close`, `tax`), newest first in each, each with its `fact_id`,
       `text`, `source` (`user` or `ai`) and `updated_on`, and `facts_total`. A client with no facts has no `facts`
       and `facts_total: 0`. The AI is told to use the facts instead of asking you again.
+    - It also returns `profile_drafts_waiting`: how many profile lines LedgerSync drafted about the client from its
+      data wait for a decision. The AI does not use a drafted line until someone at your firm approves it. It is left
+      out when none wait, and while some wait the `next_step` offers to show them. With `show_drafts: true` it also
+      returns `profile_drafts`, each line with its `fact_id`, `category`, `text` and `source`, where LedgerSync found
+      it (for example *from 14 statements*), and its `next_step` asks the AI to show them marked as not yet
+      confirmed, and to approve, fix or remove them with `ledgersync_save_client_fact` only after you say yes. When
+      the lines cannot be read just then, the rest of the snapshot still comes back and its `next_step` says to ask
+      again in a minute.
     - It also returns `own_playbooks`: the playbooks your firm keeps a version of for this client only, each with its
       `name` and `title`. The AI is told to follow those versions, through `ledgersync_get_playbook` with the client,
       instead of your firm's or LedgerSync's. A client with none has no `own_playbooks`.
@@ -497,8 +505,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       month finished today), the 1099 check in its season, bookkeeping, connecting a bank when the client has no
       accounts yet, setting up the client's facts when it has none (the `client_onboarding` playbook), and a dashboard
       of the client's status.
-    - The answer stays under 3,000 characters plus the client's facts and its own playbooks, which are never cut
-      (about 41,000 characters with a client's full 100 facts, more with its own playbooks): when the client has more
+    - The answer stays under 3,000 characters plus the client's facts, its own playbooks and the drafted lines it
+      shows, which are never cut (about 41,000 characters with a client's full 100 facts, more with its own playbooks
+      or its drafted lines): when the client has more
       accounts than fit, it shows fewer, never counts fewer, and its `next_step` points to `ledgersync_list_accounts`.
       It reads the client's QuickBooks once, for the closing date, and changes nothing.
     - When a review check already read the client's books for last month today and the client's QuickBooks connection
@@ -510,7 +519,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - Client facts are what the AI should know about a client in every chat: what it does, the apps and banks it
       uses, its people, how its books are closed, its taxes, and how it usually pays and gets paid (`category`
       `behavior`, never an opinion about a person). `ledgersync_save_client_fact` takes `action` (`add`,
-      `update` or `delete`), `fact_id` (from the snapshot, to update or delete), `category`, `text` and `source`.
+      `update`, `delete` or `approve`), `fact_id` (from the snapshot, to update or delete), `fact_ids` (to approve),
+      `category`, `text` and `source`.
       The AI is told to show you the exact words first and save them only after you confirm. It is marked as
       changing data, so Claude and ChatGPT ask before it runs. In Grok, ask it to wait for your yes. It needs
       `write:clients`: a read-only connection gets `insufficient_scope`. Any staff member who manages the client can
@@ -520,12 +530,22 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       password, PIN, username or security answer), and says why. Phone numbers written as 555-123-4567, dates
       written with dashes, dots or slashes, and ZIP+4 codes pass. Saving the same words in the same category again
       changes nothing, and so does removing a fact already removed. A removed fact is gone for good.
+    - The lines LedgerSync drafted about a client (`profile_drafts`) are decided with the same tool.
+      `action: approve` with `fact_ids`, 1 to 100 of the ids the snapshot lists, approves those lines as they are
+      (`outcome: approved`), and they become the client's facts. It approves all of them or none: when they would
+      take the client past its limits, or a line holds what a fact cannot, nothing is approved and the error says
+      why. A line that changed or was decided on since it was read is skipped: `approved` says how many were
+      approved, and the `next_step` asks the AI to show the lines again. `update` with a drafted line's `fact_id`
+      approves it with your words or category instead (`outcome: confirmed`), and `delete` removes it
+      (`outcome: draft_removed`): LedgerSync does not suggest a removed line again unless the data it came from
+      changes. After an approval or a decision on a drafted line, `drafts_waiting` says how many still wait.
     - Each saved, changed or removed fact is in the history of AI changes (`ledgersync_list_audit_log`), by its
-      category, never its words. Facts are deleted with the client. A client moved to another firm does not take
+      category, never its words. So is each drafted line approved, fixed or removed through the AI. Facts are deleted with the client. A client moved to another firm does not take
       its facts along: its new firm starts with none.
     - The instructions on [Set up a client for the AI](/ai/client-setup) are an MCP prompt, `client_onboarding`
       ("Set up a client for the AI"), with an optional `client` argument. Claude Code lists it as a command. The AI
-      shows the facts LedgerSync already has, asks for the rest by category in one message, saves each fact after
+      shows the facts LedgerSync already has, then the lines LedgerSync drafted about the client, if any, for you to
+      approve, fix or remove, asks for the rest by category in one message, saves each fact after
       you confirm its words, then offers the playbooks that fit and a version of one for this client only. AI apps
       that show no prompts get the same steps from `ledgersync_get_playbook`.
     - Your firm can keep its own version of any of LedgerSync's playbooks, and playbooks of its own, for the
