@@ -454,14 +454,19 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       refused, in words the AI can repeat), `in_progress`, `completed`, `failed`, `expired` or `deleted` (the
       person deleted it on the PDF Converter page in the app, so it has no transactions or file). A completed one
       gives the page count, the number of transactions, whether they match the statement's balances and why not
-      (`validated`; `validation_status`: `balanced`, `balance_mismatch`, `totals_mismatch` or `balance_missing`;
-      `validation_message`, in words the AI can repeat; a conversion with no transactions has none of these) and
+      (`validated`; `validation_status`: `balanced`, `balance_mismatch`, `totals_mismatch`, `balance_missing` or
+      `dates_missing`, when they add up but the date of some of them could not be read; `validation_message`, in
+      words the AI can repeat; a conversion with no transactions has none of these) and
       the transactions, 50 at a time by default (up to 200): pass `next_cursor` for more.
     - `ledgersync_get_statement_conversion` with a `format` makes a link to the file the LedgerSync app's PDF
       Converter makes: `csv`, `xlsx` (Excel), `qbo` (a QuickBooks bank file) or `ofx`. Only a completed conversion
       with transactions gets one, as `file` (`format`, `download_url` and `expires_at`) in place of its transactions;
       any other answer has no link, so checking on a conversion never uses one up. This was the tool
-      `ledgersync_get_conversion_download_link` until November 20, 2026.
+      `ledgersync_get_conversion_download_link` until November 20, 2026. A `qbo` or `ofx` file needs a date on
+      every transaction: a conversion whose `validation_status` is `dates_missing` gets no `qbo` or `ofx`
+      link, and its `next_step` asks for `csv` or `xlsx` instead. Any other `qbo` or `ofx` link of a statement
+      with a transaction whose date LedgerSync could not read answers `422` `invalid_request`, and its page asks
+      for a CSV or Excel link instead, where that date is empty.
     - A conversion belongs to the person who made the upload link: the owner, an administrator or an employee.
       It also shows on that person's **PDF Converter** page in the LedgerSync app, where it can be exported
       again.

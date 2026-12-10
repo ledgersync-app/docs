@@ -3,6 +3,26 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-10" tags={["Statements", "AI connector"]}>
+  ## Converted statements say when a date could not be read
+
+  A converted statement whose transactions add up, but with a transaction date LedgerSync could not read, now says
+  so. A QuickBooks or OFX file link for such a statement now says why the file cannot be made, instead of saying the
+  link no longer works.
+
+  - `POST /v3/statements/extract`: `validation_status` has a new value, `dates_missing`. Every account's
+    transactions add up to its balances and agree with any totals printed on the statement, but LedgerSync could not
+    read the date of at least one of them. `validated` is `false`. It comes after `balance_missing`: a statement with
+    a worse problem reports that one. Keep reading `validation_status` as a plain string: more values may be added,
+    and `validated` stays the yes or no.
+  - AI connector: `ledgersync_get_statement_conversion` returns `dates_missing` too, and asks the AI to offer a CSV
+    or Excel file, where those dates are left empty to fill in. A QuickBooks or OFX file needs a date on every
+    transaction, so asked for a `qbo` or `ofx` file of such a conversion it makes no link.
+  - AI connector: a `qbo` or `ofx` link for a statement with a date LedgerSync could not read opens a page that says
+    why the file cannot be made and to ask the AI for a CSV or Excel link instead. API callers get `422`
+    `invalid_request` with the same message. See [Turn a bank statement PDF into transactions](/ai/convert-statement).
+</Update>
+
 <Update label="2026-12-08" tags={["AI connector"]}>
   ## Your AI keeps more about each client, including how its business runs
 

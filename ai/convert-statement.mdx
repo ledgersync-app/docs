@@ -63,13 +63,17 @@ Still reading? Wait a minute, then say *"Done."* again.
 **Want a file?** Ask: *"Give me an Excel file."* Or a CSV, or a QuickBooks file. The AI gives you a download
 link. It works once, for 10 minutes. Link not working? Ask the AI for a new one.
 
+LedgerSync couldn't read a date in the statement? Then it can't make a QuickBooks file. Ask for Excel or CSV:
+that date is blank there, for you to fill in.
+
 </AiNote>
 
 <AiNote tone="green">
 
 **The AI tells you when the transactions don't add up.** LedgerSync checks them against the balances on the
 statement. If they don't add up, or a balance is missing, the AI says why. Then compare them with the statement
-before you use them.
+before you use them. If LedgerSync couldn't read the date of some transactions, the AI says that too. Fill in
+those dates from the statement.
 
 </AiNote>
 
@@ -96,9 +100,14 @@ Something went wrong? See [Troubleshooting](/ai/troubleshooting).
     page). With a `format` (`csv`, `xlsx`, `qbo` or `ofx`), `ledgersync_get_statement_conversion` also makes a
     one-time link to the file once the conversion is completed (`file`, in place of the transactions).
   - A completed conversion says whether its transactions add up to the statement's balances: `validated`,
-    `validation_status` (`balanced`, `balance_mismatch`, `totals_mismatch` or `balance_missing`) and
+    `validation_status` (`balanced`, `balance_mismatch`, `totals_mismatch`, `balance_missing` or
+    `dates_missing`, when they add up but LedgerSync could not read the date of some of them) and
     `validation_message`, a short message the AI can repeat to the person. A conversion with no transactions has
     `transaction_count: 0` and none of these fields.
+  - A QuickBooks or OFX file needs a date on every transaction. A conversion that reads `dates_missing` gets no
+    `qbo` or `ofx` link: the AI is asked to offer CSV or Excel instead. Any other `qbo` or `ofx` link of a
+    statement with a transaction whose date LedgerSync could not read answers `422` (`invalid_request`), and its
+    page asks the person to get a CSV or Excel link instead, where that date is empty.
   - It is the same reader as the PDF Converter in the LedgerSync app and `POST /v3/statements/extract`.
   - Each person's conversions are their own: the owner, administrators and employees each see only the ones
     they made. A read-only connection can read conversions but cannot upload.

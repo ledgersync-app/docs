@@ -171,16 +171,18 @@ Then start a new chat.
     | **The transactions don't add up to the statement's ending balance.** | A line may be missing or read wrong. Compare the transactions with the statement before you use them. |
     | **The balances add up, but a total printed on the statement doesn't match**, like the number of transactions | Compare the transactions with the statement before you use them. |
     | **We couldn't find the starting or ending balance, so we couldn't check the transactions.** | Compare the transactions with the statement before you use them. |
+    | **The transactions add up to the balances, but we couldn't read the date of some of them.** | Ask the AI for an Excel or CSV file. Those dates are blank there: fill them in from the statement. A QuickBooks file can't be made of this statement. |
     | The AI says LedgerSync could not confirm the transactions against the statement | Compare the transactions with the statement before you use them. |
     | No transactions were found in the statement | The PDF may be a scan LedgerSync cannot read, or not a bank statement. Ask for a new link and try the statement's own PDF. |
     | The conversion failed | Ask for a new link and upload the PDF again. A slow one may still finish on your **PDF Converter** page in LedgerSync. Still failing? Email support. |
   </Accordion>
 
-  <Accordion title="Download links: the page says the link no longer works, or the file could not be downloaded">
+  <Accordion title="Download links: the page says the link no longer works, or the file could not be downloaded or made">
     | The page says | Do this |
     | --- | --- |
     | **This link no longer works** | Go back to the chat and ask the AI for the file again. A statement or converted-file download link works once, for 10 minutes. A categorized export link works for 24 hours, and a new one has only the transactions not exported yet: see [Export categorized transactions](/ai/categorized-export). |
     | **This file could not be downloaded** | **For a statement or converted-file link:** wait a minute, then reload the page. Still not working? Go back to the chat and ask the AI for the file again. Still failing? Email support.<br />**For a categorized export link:** wait a minute, then click **Download** again on the same link, within its 24 hours. If the first try got through, you get the same file. Don't ask the AI for a new link: a new one leaves out anything the first try marked **Synced**. See **Need the file again?** on [Export categorized transactions](/ai/categorized-export). Still failing? Email support. |
+    | **This file cannot be made** | LedgerSync couldn't read the date of some transactions in the statement, and a QuickBooks or OFX file needs a date on every one. Go back to the chat and ask the AI for an Excel or CSV file instead. Those dates are blank there: fill them in from the statement. |
   </Accordion>
 </AccordionGroup>
 
