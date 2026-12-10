@@ -62,6 +62,7 @@
               "ai/setup-grok-bot",
               "ai/convert-statement",
               "ai/client-setup",
+              "ai/client-groups",
               "ai/checklist",
               "ai/quickbooks-bookkeeping",
               "ai/rules-setup",

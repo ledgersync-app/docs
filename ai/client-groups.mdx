@@ -1,0 +1,166 @@
+---
+title: "Put clients in groups"
+description: "Your AI puts clients into your firm's client groups, moves them between groups or takes them out, from a few names or a whole list. It shows every move first, waits for your yes, and can undo it."
+mode: "frame"
+---
+
+import { AiPage, AiStep, AiNote, AiStuck } from "/snippets/ai-ui.jsx";
+
+<AiPage title="Put clients in groups" subtitle="Ask your AI, or paste a list. It shows every move first, waits for your yes, and can undo it.">
+
+<AiNote tone="green">
+
+**For the firm owner and administrators.** Not set up yet? Go to [Start here](/ai/start-here). Added it a while
+ago? Do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once.
+
+</AiNote>
+
+## Start
+
+<AiStep id="new-chat" n={1} total={5} title="Start a new chat">
+
+In Claude, ChatGPT or Grok. In ChatGPT, also type **@** and pick **LedgerSync**.
+
+</AiStep>
+
+<AiStep id="ask" n={2} total={5} title="Ask the AI">
+
+Type *"Put Acme and Blue Ridge Dental in Sarah's group"*, with your clients' names, and press **Enter**. Have a list
+in a spreadsheet? Paste it, one client per line with its group.
+
+</AiStep>
+
+<AiStep id="check" n={3} total={5} title="Check the preview">
+
+The AI shows each client that moves, from which group to which, any new group it would make, and the names it could
+not match. Nothing has changed yet.
+
+</AiStep>
+
+<AiStep id="yes" n={4} total={5} title="Say yes">
+
+Say yes, and allow it each time Claude or ChatGPT asks. The clients are in their new groups right away.
+
+</AiStep>
+
+<AiStep id="undo" n={5} total={5} title="Undo it, if you need to">
+
+Ask *"Undo that group change"*. The AI shows what goes back first and waits for your yes.
+
+</AiStep>
+
+<AiNote tone="green">
+
+**Each name must match one client.** The AI finds a client by its full name, its client number, or its name without
+the number. A name that matches no client, or more than one, is listed for you. It is never guessed.
+
+</AiNote>
+
+<AiNote tone="green">
+
+**A new group is made only when you ask for one.** Otherwise the AI uses your firm's groups and tells you when a
+name is not one of them.
+
+</AiNote>
+
+<AiNote tone="yellow">
+
+**Had the Client Grouping page or a client's Edit screen open?** Reload it before you save there. Saving a screen
+opened before the AI's change puts back the groups it showed.
+
+</AiNote>
+
+<AiNote tone="yellow">
+
+**Using Grok?** Tell it to wait for your yes before it changes anything.
+
+</AiNote>
+
+## More details
+
+<AccordionGroup>
+
+<Accordion title="What happens after you ask">
+
+1. The AI sends LedgerSync each client name and the group you gave it. LedgerSync looks for each name among your
+   firm's clients.
+2. It shows you a preview: each client that would move, from which group to which; how many are already where you
+   asked; any new group it would make; and each name it could not match, with the reason. Nothing has changed.
+3. You say yes. Claude and ChatGPT also ask you to allow it: allow it if the preview looked right. A client is in one
+   group at a time, so putting it in a group takes it out of the one it was in.
+4. A client someone moved after the preview stays where they put it, and the AI tells you.
+5. The change shows on the [AI changes page](/ai/ai-changes), with each client that moved.
+6. To undo it, ask the AI. Each client goes back to the group it was in, unless someone moved it since or that group
+   is gone. A group the change made is removed if no client is left in it.
+
+</Accordion>
+
+<Accordion title="What it does not cover">
+
+- Renaming or deleting a group. Do that on the **Client Grouping** page in LedgerSync.
+- Choosing which clients an employee sees. Do that on the **Employees** page in LedgerSync.
+- Firms that use **Firms** instead of client groups.
+
+</Accordion>
+
+<Accordion title="Before you start">
+
+- **LedgerSync is in your AI app:** Claude, ChatGPT or Grok. Not yet? Go to [Start here](/ai/start-here). Added it
+  a while ago? Do [After a LedgerSync update](/ai/troubleshooting#after-an-update) once, so your AI gets the group
+  tools.
+- **You are the firm owner or an administrator.** Your employees can ask which of their clients are in a group, but
+  cannot change it.
+
+</Accordion>
+
+<Accordion title="Your client's data">
+
+<AiNote tone="yellow">
+
+**Your clients' names go through your AI account.** The AI app reads your clients' names and groups, and keeps the
+chat under your AI account's settings. Check that account's data settings before you start.
+
+</AiNote>
+
+</Accordion>
+
+</AccordionGroup>
+
+## If something goes wrong
+
+<AccordionGroup>
+
+<Accordion title="Most common messages">
+
+| The AI says | Do this |
+| --- | --- |
+| It doesn't know how to do this | Your AI may still have an older copy of LedgerSync's tools. Do [After a LedgerSync update](/ai/troubleshooting#after-an-update), then start a new chat. |
+| **Only the firm's owner or an administrator can change client groups.** | Ask your firm's owner or an administrator to make the change. |
+| A name matches **several clients** | Tell the AI which one it is: the AI lists their full names. |
+| **This confirmation is unknown or expired. Preview the change again.** | A preview works for 30 minutes. Ask the AI to preview again. |
+| This connection has used a tool too many times this hour or this day | Each AI app you connect can preview 60 times an hour, change groups 30 times a day and undo 10 times a day. Try again next hour or tomorrow, as the AI says, or change the groups in LedgerSync itself. |
+
+</Accordion>
+
+</AccordionGroup>
+
+Anything else? See [Troubleshooting](/ai/troubleshooting).
+
+<AccordionGroup>
+  <Accordion title="For developers: the 4 tools and what they change">
+    | Tool | What it does | Changes data |
+    | --- | --- | --- |
+    | `ledgersync_list_client_groups` | The firm's client groups with how many clients each holds, and the clients of one group | No |
+    | `ledgersync_preview_client_groups` | Checks up to 1000 lines of a client name and a group: the clients that would move, from which group to which, the new groups it would make, and the names it could not match | No |
+    | `ledgersync_apply_client_groups` | Makes the previewed moves and new groups | Yes |
+    | `ledgersync_undo_client_groups` | Shows, then makes, the undo of one group change | Yes |
+
+    - The list needs `read:clients`. The preview, the apply and the undo need `write:clients`, and only the firm owner
+      and administrators may use them.
+    - See [For developers](/ai/developers) for every field.
+  </Accordion>
+</AccordionGroup>
+
+<AiStuck />
+
+</AiPage>

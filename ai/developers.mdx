@@ -8,7 +8,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 
 <AiPage title="For developers" subtitle={<span>Reference for developers and admins. Accountants setting up their firm don't need this page: go to <a href="/ai/start-here">Start here</a>.</span>}>
 
-<AiCopy label="Live connector (75 tools)" text="https://api.ledgersyncappv2.com/mcp" />
+<AiCopy label="Live connector (81 tools)" text="https://api.ledgersyncappv2.com/mcp" />
 
 <div className="lsai-grid-2">
   <AiBox title="Sandbox">
@@ -71,7 +71,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     with Cursor's client id are approved. Ask support if you need one.
 </Accordion>
 
-## Tools <span className="lsai-badge">75</span>
+## Tools <span className="lsai-badge">79</span>
 
 | Tool | What it does | Changes data |
 | --- | --- | --- |
@@ -95,6 +95,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_create_client` | Adds a client, checking for duplicates first | Yes |
 | `ledgersync_get_client` | A client's details as the app's **Edit Client** screen shows them: its name, its main email and whether the client signs in with it, its main phone number (the one LedgerSync texts), and its extra emails and phone numbers | No |
 | `ledgersync_update_client` | Changes a client's name, main email, main phone number, or extra emails and phone numbers, as the app's **Edit Client** screen does; moves the client's sign-in to a new email only when asked | Yes |
+| `ledgersync_list_client_groups` | The firm's client groups with how many of the person's clients each holds, or the clients of one group, by name only | No |
+| `ledgersync_preview_client_groups` | Checks up to 1000 lines of a client name and a group: the clients that would move, from which group to which, the new groups it would make, and each name it could not match, with the reason. Changes nothing | No |
+| `ledgersync_apply_client_groups` | Makes the moves and new groups the preview showed, after your yes | Yes |
+| `ledgersync_undo_client_groups` | Shows what undoing one group change would put back, then puts it back after your yes | Yes |
 | `ledgersync_create_connect_link` | Secure page where the account holder picks a bank and what to connect: transactions, statements, check images | Yes |
 | `ledgersync_search_institutions` | Is a bank supported; does it give check images; does it need the desktop app | No |
 | `ledgersync_list_connections` | A client's bank connections and last refresh | No |
@@ -293,6 +297,31 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       changed, and a change back to an earlier value is saved again. It needs `write:clients`: a read-only
       connection gets `insufficient_scope`. It is marked as changing data, so Claude and ChatGPT ask before it
       runs. In Grok, ask it to wait for your yes.
+    - `ledgersync_list_client_groups` lists the firm's client groups with how many of the person's clients each
+      holds, or, with `group`, the clients of that group by name, paging with `page` set to `next_cursor`. It needs
+      `read:clients` and is for the firm's owner, administrators and employees: an employee counts and sees only
+      the clients assigned to them. Its `groups_on` is false for a firm that sorts its clients into Firms, and
+      `can_change` says whether this person can change groups.
+    - `ledgersync_preview_client_groups` takes `moves`, up to 1000, each a `name` (the client's full name, its
+      client number, or its name without its number) and a `group` (the group's exact name; empty takes the client
+      out of its group), and `create_missing_groups`, set only when the user asked for a new group. It answers the
+      counts (`rows`, `would_move`, `already_in_place`, `not_matched`), the `moves`, the `new_groups` and each
+      `unmatched` row with its reason: `no_client`, `several_clients` (with the clients' names in `candidates`),
+      `no_group`, `several_groups` or `conflict`; for a reason about a group, `groups` lists the firm's groups. It
+      lists at most 50 unmatched rows, and a long answer shows the first rows of each list with `more_` counts.
+    - `ledgersync_apply_client_groups` takes the preview's `confirmation_id` and makes every move of the preview,
+      shown or not, together. A client someone moved since the preview stays where they put it and is listed under
+      `skipped`. Calling it again with the same `confirmation_id` makes nothing twice: it answers the change as it is
+      now, with `existing`. Its `change_id` names the change for the undo and on the
+      [AI changes page](/ai/ai-changes).
+    - `ledgersync_undo_client_groups` runs in two calls: with `change_id` only, it lists the clients that go back
+      (`restore`), the ones that stay with the reason (`keep`) and the groups it deletes (`delete_groups`), with an
+      `undo_id`; with the same `change_id` and the `undo_id`, after the user's yes, it makes the undo. A client
+      someone moved since the change stays where it is, and a group the change made is deleted only when no client
+      is left in it.
+    - The preview, the apply and the undo need `write:clients` and are for the firm's owner and administrators
+      only. The apply and the undo are marked as changing data, so Claude and ChatGPT ask before they run. In Grok,
+      ask it to wait for your yes.
     - `ledgersync_create_connect_link` creates a secure page where the account holder picks their bank and
       what to connect (transactions, statements, check images), then signs in. It is the LedgerSync app's own
       bank picker: the same bank list as the app's **Add Bank Connection** screen, and the same choice of
@@ -1915,7 +1944,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       tools' descriptions and `next_step`s carry them.
   </Accordion>
 
-  <Accordion title="Security: a tool acts only on the client the user named, bank sign-ins never in the chat, 72-hour connect links, 10-minute one-use statement and check image links, 6-day invitation sign-in links, client messages carry only LedgerSync links, QuickBooks posts only after a preview, rules saved only after a preview, 24-hour export links that export only on Download, vendors marked for 1099 only after a preview, tax IDs never shown, For review transactions accepted, or given a payee and category, only after a preview">
+  <Accordion title="Security: a tool acts only on the client the user named, bank sign-ins never in the chat, 72-hour connect links, 10-minute one-use statement and check image links, 6-day invitation sign-in links, client messages carry only LedgerSync links, QuickBooks posts only after a preview, rules saved only after a preview, 24-hour export links that export only on Download, vendors marked for 1099 only after a preview, tax IDs never shown, For review transactions accepted, or given a payee and category, only after a preview, client groups changed only after a preview">
     - A tool acts only on the client the user named. Each client id comes with the client's name, and LedgerSync
       checks they are the same client, and one the person sees, before it reads or changes anything. An id that is
       another client than the name, such as one the AI remembered from an earlier chat, is refused, and so is a
@@ -2018,9 +2047,14 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       (for a QuickBooks client, in its QuickBooks, never turning a deactivated vendor back on). It changes no other
       transaction, and the undo puts back only transactions still as the change left them. Each person sets them only
       for the clients they see in the LedgerSync app: an employee, the clients assigned to them.
+    - Client groups change only after a preview and a yes. `ledgersync_apply_client_groups` takes only the
+      preview's `confirmation_id`, which works for 30 minutes and only for the person and the AI app that made it,
+      and moves only the clients that preview showed, each only while it is still in the group the preview saw. Only
+      the firm's owner and administrators can preview, make or undo a change. No tool renames a group or deletes one
+      the firm made: the undo deletes only a group the change made, once no client is left in it.
   </Accordion>
 
-  <Accordion title="Refreshes and limits: 50 AI refreshes a day on live, 20 on sandbox, 300 client messages a day per firm on live, 60 QuickBooks pushes a day per AI app, 30 rules setups a day per AI app, 30 export links an hour per AI app, 30 sets of 1099 marks or entry fixes a day per AI app, 60 accepts of For review transactions a day per AI app, 60 sets of payees and categories a day per AI app, per-minute and per-hour caps">
+  <Accordion title="Refreshes and limits: 50 AI refreshes a day on live, 20 on sandbox, 300 client messages a day per firm on live, 60 QuickBooks pushes a day per AI app, 30 rules setups a day per AI app, 30 export links an hour per AI app, 30 sets of 1099 marks or entry fixes a day per AI app, 60 accepts of For review transactions a day per AI app, 60 sets of payees and categories a day per AI app, 30 client group changes a day per AI app, per-minute and per-hour caps">
     - LedgerSync refreshes every working connection about once a day. A refresh you ask for takes a few
       minutes; see [Keeping data fresh](/guides/data-freshness).
     - A connection refreshed in the last 30 minutes is skipped unless you ask for a new pull anyway.
@@ -2119,6 +2153,12 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       day; a change or an undo counts only when it reaches LedgerSync, and the undo's first call is not counted. A
       preview's confirmation works for 30 minutes, a change's answer is kept for 24 hours, and an undo check works for
       15 minutes.
+    - Client groups: one preview takes up to 1000 lines. Per connected AI app: 60 previews an hour, 30 changes a day
+      and 10 undos a day; a change or an undo counts only when it reaches LedgerSync, and the undo's first call is
+      not counted. LedgerSync sends a few changes at a time, shared by every firm: one past that is refused as busy
+      (`rate_limit_exceeded`, "Other client group changes are being made; try again in a minute."), is not counted,
+      and can be sent again a minute later with the same `confirmation_id`. A preview's confirmation and an undo
+      check work for 30 minutes, and a change's answer is kept for 24 hours.
   </Accordion>
 
   <Accordion title="Tool updates: Claude and ChatGPT keep a copy of the tool list, and Grok may too">

@@ -4,6 +4,21 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-12-10" tags={["AI connector"]}>
+  ## Put clients in groups from your AI
+
+  Your AI can now put clients into your firm's client groups, move them between groups or take them out, from a few
+  names or a pasted list. It shows every move first, changes nothing until you say yes, and can undo the change. Only
+  the firm's owner and administrators can change groups; employees can ask which of their clients are in a group. See
+  [Put clients in groups](/ai/client-groups).
+
+  - New tools: `ledgersync_list_client_groups`, `ledgersync_preview_client_groups`, `ledgersync_apply_client_groups`
+    and `ledgersync_undo_client_groups`. See [For developers](/ai/developers) for their fields and limits.
+  - Each change and each undo shows on the [AI changes page](/ai/ai-changes).
+  - Your AI app offers the new tools once it loads the tool list again (see Tool updates on
+    [For developers](/ai/developers)).
+</Update>
+
+<Update label="2026-12-10" tags={["AI connector"]}>
   ## Approve the lines LedgerSync drafted about a client, in your AI
 
   When LedgerSync has drafted profile lines about a client from its data, your AI now says so, shows them when you
