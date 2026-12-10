@@ -83,6 +83,12 @@
             ]
           },
           {
+            "group": "Ledgersync AI in the app",
+            "pages": [
+              "ai/app-chat"
+            ]
+          },
+          {
             "group": "Developers",
             "pages": [
               "ai/developers"

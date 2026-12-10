@@ -1,0 +1,146 @@
+---
+title: "Ask Ledgersync AI about your clients"
+sidebarTitle: "Ask Ledgersync AI"
+description: "Ledgersync AI is the chat in the LedgerSync app. Ask it about your clients' bank connections, statements and For review transactions, in plain words."
+mode: "frame"
+---
+
+import { AiPage, AiStep, AiNote, AiBox, AiStuck } from "/snippets/ai-ui.jsx";
+
+<AiPage title="Ask Ledgersync AI about your clients" subtitle="Ledgersync AI is the chat in the LedgerSync app. Ask it about your clients in plain words. It answers from their data in LedgerSync.">
+
+<AiNote tone="green">
+
+**Your firm's owner turns it on first.** Until then, the chat only answers questions about how to use LedgerSync.
+Are you the owner? Go to [Turn it on](#turn-on).
+
+</AiNote>
+
+## Ask
+
+<AiStep id="open" n={1} total={4} title="Open the chat">
+
+In the LedgerSync app, click **Ledgersync AI** in the menu on the left.
+
+</AiStep>
+
+<AiStep id="ask-question" n={2} total={4} title="Ask your question">
+
+Type your question, for example *"Which bank connections need attention?"*, and press **Ctrl + Enter** (**Cmd +
+Enter** on a Mac). You can also click one of the questions on the chat's first screen.
+
+</AiStep>
+
+<AiStep id="read" n={3} total={4} title="Read the answer">
+
+The AI answers in plain words. For bank connections, statements and transactions, it also shows a table, with the
+time LedgerSync read it.
+
+</AiStep>
+
+<AiStep id="open-page" n={4} total={4} title="Open it in LedgerSync">
+
+Click the button under the table or beside a row: **Open in For review**, **Open in Categorized**, **Open connection**
+or **Open statements**. LedgerSync opens that page for the same client. **Open in For review** and **Open in
+Categorized** also keep the same dates.
+
+</AiStep>
+
+## What you can ask
+
+- Which of your clients' bank connections need attention.
+- A client's bank connections, with each one's status and last refresh.
+- Which of a month's statements are in, and which are not in yet, late or missing.
+- A client's For review and categorized transactions, and the ones no rule has categorized yet. Not yet for clients
+  whose books are in QuickBooks.
+- The texts and emails LedgerSync sent a client to fix a bank connection, and what happened next.
+- What was deleted from your account: clients, bank connections and accounts.
+- How to do something in LedgerSync.
+
+<AiNote tone="gray">
+
+**The chat only reads.** It doesn't change anything in LedgerSync.
+
+</AiNote>
+
+## Who sees what
+
+- Each person sees only the clients they see in LedgerSync. An employee sees only the clients assigned to them.
+- Only the firm's owner sees what the AI costs. The owner sees this month's charges at the top of the chat.
+- The owner can turn the AI off for one person. That person then gets no answers about clients, in this chat or in
+  an AI assistant connected to LedgerSync.
+
+## Turn it on
+
+For the firm's owner.
+
+<AiStep id="turn-on" n={1} total={5} title="Open the AI settings">
+
+Click your name at the bottom left, then **Settings**, then **Ledgersync AI**.
+
+</AiStep>
+
+<AiStep id="pricing" n={2} total={5} title="Read the pricing">
+
+The **Pricing** box says what the AI costs. Turning it on is your yes to that pricing.
+
+</AiStep>
+
+<AiStep id="switch" n={3} total={5} title="Turn on answers about your clients">
+
+Click the switch beside **Answer questions about your clients**.
+
+</AiStep>
+
+<AiStep id="limit" n={4} total={5} title="Set your firm's monthly limit">
+
+Type an amount in **Monthly limit for your firm**. **Daily limit for each person** can stay empty: each person then
+gets $4.00 a day.
+
+</AiStep>
+
+<AiStep id="agree" n={5} total={5} title="Click Agree and turn on">
+
+From now on, the chat answers questions about your clients for everyone in your firm.
+
+</AiStep>
+
+<AiNote tone="gray">
+
+**LedgerSync says AI can't be turned on for your firm yet?** Please contact us.
+
+</AiNote>
+
+<AiBox id="teammates" title="Turn it off for one person">
+
+On the same page, under **Teammates**, click the switch beside the person. It saves right away.
+
+</AiBox>
+
+## Limits
+
+- When your firm reaches its monthly limit, answers about clients stop until next month, or until you raise the
+  limit.
+- When a person reaches the daily limit, their answers about clients stop until the next day.
+- We email you when your firm has used 80% of its monthly limit, and again when it reaches it.
+- Questions about how to use LedgerSync keep working.
+
+## What it costs
+
+- Each of your clients gets a free $3 AI credit every month. What isn't used doesn't carry over to the next month.
+- An answer about a client is paid from that client's credit first. An answer about several clients is shared evenly
+  between their credits. An answer that names no client is shared evenly between the credits of all your clients.
+- Once a client's credit is used up, each answer about them costs what the AI costs us, plus 50%.
+- Answers about how to use LedgerSync are free.
+- Your limits count only the charges, not what the free credit pays.
+
+## On your bill
+
+- Each month's charges go on your first LedgerSync invoice after that month ends, as their own line,
+  **Ledgersync AI**, with the month they cover.
+- To see this month's charges, click your name at the bottom left, then **Billing**. The **Ledgersync AI** card
+  shows what your firm was charged this month, your limits, and what each person was charged.
+
+<AiStuck />
+
+</AiPage>
