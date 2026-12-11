@@ -3,6 +3,19 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-11" tags={["Connections", "Webhooks"]}>
+  ## MX connection maintenance reads failed
+
+  An MX connection under MX's connection maintenance (MX member status `DISCONNECTED`, which MX is working on and a
+  new sign-in does not fix) now reads `failed` with `last_error.code` `institution_unavailable` and
+  `is_user_actionable: false`, on `GET /v3/connections/{id}` and in the `connection.*` webhooks, which send
+  `connection.failed` for it. It used to read `disconnected` with `reauthorization_required`. MX `CLOSED` still
+  reads `disconnected` with `reauthorization_required`.
+  See [Errors](/guides/errors) for the MX codes behind each error.
+
+  - Expect MX connections under maintenance to move from `disconnected` to `failed`.
+</Update>
+
 <Update label="2026-12-10" tags={["AI connector"]}>
   ## Put clients in groups from your AI
 
