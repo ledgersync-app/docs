@@ -973,10 +973,17 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       (for example, moved back to For review or posted since) is refused with its reason.
     - `ledgersync_get_operation_status` with the `client_id`, `client_name` and the `push_id` says `in_progress`,
       `finished` or `failed`, with counts and, for each transaction, `synced` (with its QuickBooks id), `failed`
-      (with the reason), `skipped_possible_duplicate`, `skipped_not_posted`, `pending` or `not_pushed`, a page at
-      a time, for either kind of push. Rows left behind stay on Categorized: once their reason is fixed, the AI can
+      (with the reason), `skipped_possible_duplicate`, `skipped_not_posted`, `pending`, `not_pushed` or
+      `unconfirmed` (with the reason), a page at a time, for either kind of push; the counts include `unconfirmed`.
+      Rows left behind stay on Categorized: once their reason is fixed, the AI can
       preview them again with `categorized`, or the user syncs them in the LedgerSync app. For a possible duplicate,
       the user checks QuickBooks first, then syncs it from the app: the connector never forces one.
+    - An `unconfirmed` transaction is one QuickBooks did not confirm saving, so it may already be in QuickBooks: it
+      is not left behind, and the AI does not push it again right away. LedgerSync checks QuickBooks for it by
+      itself and links it when it finds it there, and the status then shows it as `synced`; a push sends it again
+      only after that check finds it is not there. One still `unconfirmed` later can be previewed again with
+      `categorized` and pushed after a yes: a push still holds back one LedgerSync could not clear, and its status
+      says why.
     - The instructions on [Bookkeeping into QuickBooks](/ai/quickbooks-bookkeeping) are also an MCP prompt,
       `quickbooks_bookkeeping` ("Bookkeeping into QuickBooks"), with optional `client` and `period` arguments.
       Claude Code lists it as a command.
