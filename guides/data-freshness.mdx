@@ -102,11 +102,20 @@ matters for how you read the verdict:
   per account.
 - **`failed` with `refresh_timed_out`** - nothing reported in time. The refresh may
   still have run; check `last_refreshed_at`.
-- **`failed` straight away, FDE only** - the bank answered the refresh with a security
-  question (`mfa_required`: send the user a fix link from
-  `POST /connections/{id}/reauthorize`), or refused it (`source_internal_error`, with
-  the FDE status in `source_diagnostic_code`). No run will report, so no webhook fires
-  and nothing more arrives: read the operation.
+- **`failed` straight away** - no run will report, so no webhook fires and nothing
+  more arrives: read the operation.
+  - FDE: the bank answered the refresh with a security question (`mfa_required`:
+    send the user a fix link from `POST /connections/{id}/reauthorize`), or refused
+    it (`source_internal_error`, with the FDE status in `source_diagnostic_code`).
+  - MX: the connection is waiting on the account holder (a security code, a new
+    sign-in, or something to do at the bank) or is under MX's connection
+    maintenance. LedgerSync starts no MX job, which could only send the account
+    holder another code, and the operation carries the error a connection in that
+    MX status reads in `last_error` (for example `mfa_required`,
+    `credentials_invalid`, `reauthorization_required` or `institution_unavailable`),
+    with the MX status in `source_diagnostic_code`. LedgerSync asks MX first, so a
+    connection MX now reads as healthy refreshes as usual. A refresh stopped this
+    way does not count against the daily refresh budget.
 
 Expect a couple of minutes end to end, not seconds: the bank aggregation alone
 typically runs about a minute, the per-account transaction pull follows it, and the

@@ -156,6 +156,15 @@ When it does, `error.accounts[]` lists each account with its own `status`
   to find.
 </Note>
 
+Some refreshes fail **at once**, with no run started and no webhook to follow. A refresh
+of an MX connection that is waiting on the account holder or under MX's connection
+maintenance carries the bank-side code a connection in that MX status reads in
+`last_error` (see Connection & source errors below, for example `mfa_required` or
+`institution_unavailable`), with `MX-<STATUS>` in `source_diagnostic_code`. LedgerSync
+asks MX first, so a connection MX now reads as healthy refreshes as usual, and a refresh
+stopped this way does not count against the daily refresh budget. The FDE desktop-app
+codes below work the same way.
+
 ### Server
 
 | Code | HTTP | When it fires | What to do |

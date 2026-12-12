@@ -2098,6 +2098,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - A refresh stopped by the desktop app (`desktop_app_required` or `desktop_app_route_choice`) never
       reached the bank. It counts against neither daily refresh limit, and the 30-minute skip does not block
       trying again.
+    - A refresh of an MX connection that is waiting on the account holder or under MX's connection maintenance
+      never reaches the bank either: it comes back at once with the error for its MX status and counts against
+      neither daily refresh limit.
     - Linking the desktop app: 10 tries an hour and 20 a day per LedgerSync account (UTC hours and days),
       whether the code works or not. A code that is not 7 letters or digits is refused without counting.
     - QuickBooks bookkeeping: one preview or push of For review transactions (`rows`) takes up to 100 transactions,

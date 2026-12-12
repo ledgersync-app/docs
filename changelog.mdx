@@ -3,6 +3,20 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-12" tags={["Connections", "AI connector"]}>
+  ## MX refreshes that cannot help no longer start
+
+  `POST /v3/connections/{id}/refresh` on an MX connection that is waiting on the account holder (a security code, a
+  new sign-in or something to do at the bank) or is under MX's connection maintenance no longer starts an MX job,
+  which could only send the account holder another code. The operation fails at once with the error a connection in
+  that MX status reads in `last_error` (for example `mfa_required`, `credentials_invalid` or
+  `institution_unavailable`), with the MX status in `source_diagnostic_code`, and no webhook follows. LedgerSync asks
+  MX first, so a connection MX now reads as healthy refreshes as before. A refresh stopped this way does not count
+  against the daily refresh budget. See [Data freshness](/guides/data-freshness) and [Errors](/guides/errors).
+
+  - The AI connector's `ledgersync_refresh_connection` says so at once and does not count the call either.
+</Update>
+
 <Update label="2026-12-11" tags={["Connections", "Webhooks"]}>
   ## MX connection maintenance reads failed
 
