@@ -3,6 +3,20 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-14" tags={["Connections", "Institutions", "AI connector"]}>
+  ## Sandbox keys connect test banks only
+
+  A sandbox key (`sk_test_...`) now starts connections to test banks only. `POST /v3/clients/{id}/connections`
+  answers `400` `invalid_request` with `param` `institution_id` for a real bank that routes to Finicity or FDE,
+  before LedgerSync asks the bank's provider for a Connect page. The hosted bank picker and the AI connector's
+  connect link refuse the same banks. Real banks that route to MX are not checked, and live keys are not affected.
+  See [Testing in sandbox](/guides/testing#sandbox-connects-test-banks-only).
+
+  - Institution rows (`GET /v3/institutions`, `GET /v3/institutions/{id}`) carry a new `test_institution` field, `true` on the test banks.
+  - `GET /v3/sandbox/institutions` now lists the sandbox catalog's test banks, in the same shape as `GET /v3/institutions`, so each `id` works as `institution_id`. It used to list two placeholder banks, `ins_sandbox_001` and `ins_sandbox_002`.
+  - The Finicity Connect page is no longer listed as one you can put in your own iframe: open it with a redirect, a new tab or Mastercard's Connect Web SDK. See [Connect a bank](/guides/connect-a-bank#opening-the-finicity-widget).
+</Update>
+
 <Update label="2026-12-12" tags={["Connections", "AI connector"]}>
   ## MX refreshes that cannot help no longer start
 

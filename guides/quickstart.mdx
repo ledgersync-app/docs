@@ -269,7 +269,7 @@ Two things to internalize now, because they save debugging later:
 </Step>
 
 <Step title="Hand off the widget">
-  Open `widget_url` in the user's browser — redirect, iframe, or webview, whatever fits your app. The user searches for their bank, signs in (credentials or the bank's own OAuth), picks accounts, and closes it. **Credentials go to the bank, never through you.**
+  Open `widget_url` in the user's browser — redirect, iframe, or webview, whatever fits your app. The user searches for their bank, signs in (credentials or the bank's own OAuth), picks accounts, and closes it. **Credentials go to the bank, never through you.** The one exception to the iframe: a Finicity `widget_url` opens with a redirect, a new tab or Mastercard's Connect Web SDK ([Opening the Finicity widget](/guides/connect-a-bank#opening-the-finicity-widget)).
 
   A small nuance by source: Finicity and MX show an aggregator widget with a bank search; FDE shows a LedgerSync-hosted connect page with the bank already chosen (no search, since `institution_id` fixed it).
 

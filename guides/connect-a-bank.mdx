@@ -186,7 +186,7 @@ sequenceDiagram
       https://api-sandbox.ledgersyncappv2.com/v3/clients/cli_123/connections \
       -H "Authorization: Bearer sk_test_..." \
       -H "Content-Type: application/json" \
-      -d '{"institution_id":"ins_01HZX9CHASE","redirect_url":"https://app.acme.com/ledgersync/callback"}'
+      -d '{"institution_id":"ins_3c97c5da90335a04","redirect_url":"https://app.acme.com/ledgersync/callback"}'
     ```
   </Step>
 
@@ -361,7 +361,29 @@ member finished.
 | --- | --- | --- |
 | MX Connect wrapper (`widget_url`) | Yes | Passive; posts a completion signal, navigates its own window |
 | Hosted pick-and-connect (`/v3/connect-session`) | **No** | Served with `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'` — it's a credential-adjacent action surface |
-| Finicity Connect (`widget_url`) | Yes | Same passive redirect contract as the MX wrapper |
+| Finicity Connect (`widget_url`) | **No** | Mastercard does not support its Connect page inside your own iframe by default. It keeps the same passive redirect contract as the MX wrapper: open it with a redirect, in a new tab, or with Mastercard's Connect Web SDK ([below](#opening-the-finicity-widget)) |
 
 For the hosted `connect-session` page, use a redirect or open it in a new tab —
 framing it will be blocked by the browser.
+
+### Opening the Finicity widget
+
+A Finicity `widget_url` opens Mastercard's Connect page. Mastercard's guide to
+[integrating without its SDK](https://developer.mastercard.com/open-finance-us/documentation/connect/integrating/non-sdk/)
+says support for showing Connect in your own iframe "is not available by
+default". Open it one of these ways instead:
+
+- **A full-page redirect or a new tab.** The simplest path. With a
+  `redirect_url`, the member comes back to it with `ls_token`, as in the
+  [redirect flow](#redirect-flow).
+- **Mastercard's [Connect Web SDK](https://developer.mastercard.com/open-finance-us/documentation/connect/integrating/sdk/web-sdk/).**
+  To keep the member on your page, give the SDK the same `widget_url`. The SDK
+  shows Connect in its own modal or in a popup window, and opens an OAuth
+  bank's sign-in in a popup.
+
+<Warning>
+  With the Web SDK, learn the result from the `connection.active` webhook, not
+  from the `ls_token` redirect: the SDK reports what happened through its own
+  event handlers. The connection goes `active` from Mastercard's own
+  notification to LedgerSync, however you opened the page.
+</Warning>

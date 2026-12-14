@@ -128,7 +128,7 @@ You never poll the connection directly during setup. You read the **operation** 
   </Step>
 
   <Step title="Hand off the widget">
-    Open `widget_url` in the user's browser (redirect, iframe, or webview). They pick their bank, sign in, pick accounts, and close it. You never see or transmit credentials. See [Connect a bank](/guides/connect-a-bank) for widget details.
+    Open `widget_url` in the user's browser (redirect, iframe, or webview). They pick their bank, sign in, pick accounts, and close it. You never see or transmit credentials. See [Connect a bank](/guides/connect-a-bank) for widget details. A Finicity `widget_url` does not go in your own iframe: open it with a redirect, a new tab or Mastercard's Connect Web SDK ([why](/guides/connect-a-bank#opening-the-finicity-widget)).
   </Step>
 
   <Step title="Wait for connection.active">
@@ -184,7 +184,7 @@ The `action` object on a `requires_action` connection is a tagged union — read
 
 | `action.kind` | Fields | Status |
 | --- | --- | --- |
-| `widget_url` | `widget_url`, `expires_at` | **The only kind emitted on a `requires_action` connection.** Open the URL in a browser, iframe, or webview. |
+| `widget_url` | `widget_url`, `expires_at` | **The only kind emitted on a `requires_action` connection.** Open the URL in a browser, iframe, or webview (a Finicity URL not in your own iframe: see [Opening the Finicity widget](/guides/connect-a-bank#opening-the-finicity-widget)). |
 | `reauthorize` | `reauth_url`, `expires_at` | Returned on demand by [`POST /connections/{id}/reauthorize`](#handling-failed-and-disconnected) to repair an existing connection. Not gated on status, but Finicity Connect Fix may report "No action required" on a healthy connection. Use [Full Connect to add Finicity accounts](/guides/adding-accounts#finicity-open-full-connect-for-the-existing-client). Not emitted on a `requires_action` connection's own `action`. |
 | `mfa_challenge` | `challenge_id`, `questions[]` | Reserved for a future release — not emitted today. There is intentionally no inline MFA-answer flow. |
 

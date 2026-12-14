@@ -30,7 +30,7 @@ resolves the source from the catalog row, you don't pass a `source` field.
   <Card title="FinBank (Finicity)" icon="building-columns">
     `ins_3c97c5da90335a04`
 
-    Finicity's sandbox bank. Widget renders on `connect2.finicity.com` (Finicity institutionId 8906).
+    Finicity's sandbox bank. Widget renders on `connect2.finicity.com` (Mastercard institution id `101732`).
   </Card>
   <Card title="MX Bank (MX)" icon="building-columns">
     `ins_73df5077e90a1b63`
@@ -52,6 +52,28 @@ the widget, sign in `customer1` / `go`, (5) confirm `connection.active` lands,
 then `GET /v3/accounts` (Checking 1111 + Savings 2222), (6) repeat step 4 with
 `ins_73df5077e90a1b63` and `mxuser` / `correct` to prove the MX path.
 </Tip>
+
+## Sandbox connects test banks only
+
+A sandbox key starts connections to test banks only: the FinBank rows, Finbank
+OAuth, MX Bank and Ledgersync Bank (Statements & Images). Every institution row
+from `GET /v3/institutions` and `GET /v3/institutions/{id}` carries
+`test_institution`: `true` on a test bank, `false` on a real one.
+`GET /v3/sandbox/institutions` lists the sandbox's test banks in the same shape,
+so each `id` works as `institution_id`.
+
+When a sandbox key asks for a real bank that routes to Finicity or FDE,
+`POST /v3/clients/{id}/connections` answers `400` with `error.code`
+`invalid_request`, `error.param` `institution_id` and this `message`:
+
+```text
+Field 'institution_id': a sandbox key connects only test banks, and this is a real bank. Use FinBank, Finbank OAuth, MX Bank or Ledgersync Bank (Statements & Images), or connect real banks with a live key
+```
+
+The hosted bank picker and the AI connector's connect link refuse the same
+banks. Only banks that route to Finicity or FDE are checked, so a real bank that
+routes to MX still starts in sandbox. To connect a real bank, use a live key
+(`sk_live_...`).
 
 ## The 60-second smoke test (FinBank)
 
@@ -166,7 +188,7 @@ test. Search for each by name and initiate exactly as above.
 | **FinBank O** | Alternate-aggregation variant. Use when you need a non-default Finicity routing for parsing or fixture-level regression coverage. |
 | **FinBank C** | Captcha-flavoured variant. Pair with the `tfa_captcha` username to drive the captcha-MFA path in the widget. |
 | **FinBank P** | Personal-banking variant. Use it to keep a consumer-shaped connection isolated from your business test connections. |
-| **FinBank OAuth** | OAuth sign-in flow. The widget redirects to a Finicity-hosted bank sign-in instead of taking credentials inline. The catalog row has `oauth_supported = true`. |
+| **FinBank OAuth** | OAuth sign-in flow. The widget redirects to a Finicity-hosted bank sign-in instead of taking credentials inline. The live catalog row has `oauth_supported = true`; the sandbox catalog row reads `false`. The API shows it as `capabilities.oauth`. |
 | **FinBank Decertified** | Decertified-institution failure path, meant to drive `connection.failed` with a decertification-style `last_error`. As of September 2026 it links normally instead: `demo` / `go` goes `active` and sends `connection.active`. |
 | **FinBank Billable** | Billable-statements variant. Verify your code handles the statements path end-to-end, including whatever your billing/usage accounting needs to count. |
 
