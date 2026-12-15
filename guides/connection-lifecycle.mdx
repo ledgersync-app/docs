@@ -300,6 +300,16 @@ This lets you show precise UI, for example "transactions are syncing, but statem
 See the full `connection.capability_changed` payload, statuses, and field-by-field breakdown in the Webhooks guide.
 </Card>
 
+## One account stopped updating
+
+Sometimes a single account stops while the rest of its connection keeps working, for example a loan the bank no longer returns. The connection stays `active`, because most of its data is flowing and the user has nothing to fix. The account itself tells you: `not_updating_since` on the Account object is the time its balances are from, or when the account was added if it never had a balance. `last_refreshed_at` does not show it, since that date keeps moving with every refresh.
+
+- **What to show:** its balance, if it has one, with the date, for example "as of April 21". Newer transactions are normally missing too.
+- **What not to do:** don't send the user to reauthorize. LedgerSync handles the account with the data provider.
+- **When it clears:** the field goes back to null once the account updates again.
+
+It is null on every other account, also when the whole connection has a problem: read the connection's `status` and `last_error` then. Only `FINICITY` accounts report it today.
+
 ## Data freshness and refresh
 
 Once a connection is `active`, LedgerSync keeps its data fresh in the background. You do not poll for new data — you listen for refresh events:

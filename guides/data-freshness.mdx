@@ -17,6 +17,10 @@ Every Account carries a **`last_refreshed_at`** timestamp — the moment its dat
   For most use cases you do **not** need to call `/refresh`. The daily auto-refresh keeps active connections current, and `GET /accounts` always returns the latest snapshot. Reach for `/refresh` only when you need fresher-than-daily data.
 </Info>
 
+<Note>
+  One account can stop while the rest of its connection keeps working. Its `last_refreshed_at` still advances, so check **`not_updating_since`** too: when it is set, any balance the account shows is from that time. LedgerSync handles these accounts with the data provider, so you don't need to force a refresh or ask the user to sign in again. See [One account stopped updating](/guides/connection-lifecycle#one-account-stopped-updating).
+</Note>
+
 ## How far back does the history go?
 
 Freshness is one axis; depth is the other. Every Account carries an **`oldest_transaction_date`**: the oldest transaction we actually hold for it.

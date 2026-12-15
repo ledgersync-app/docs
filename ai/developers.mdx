@@ -105,7 +105,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_list_connections` | A client's bank connections and last refresh | No |
 | `ledgersync_get_connection` | Checks one bank connection | No |
 | `ledgersync_list_connections_needing_attention` | Broken connections across all clients, and the firm's own | No |
-| `ledgersync_list_accounts` | A client's accounts with balances | No |
+| `ledgersync_list_accounts` | A client's accounts with balances, and since when an account has stopped updating while the rest of its connection works | No |
 | `ledgersync_list_transactions` | An account's transactions (last 30 days by default), leaving out the ones on LedgerSync's Excluded list unless the user asks for them (`include_excluded`, which marks each one `excluded`); for a Manual or QuickBooks Online client, how many of its transactions have no rule yet, leaving out accounts hidden in LedgerSync | No |
 | `ledgersync_list_statements` | An account's statements | No |
 | `ledgersync_get_statement_download_link` | One-time link to a statement PDF | No |

@@ -3,6 +3,20 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-15" tags={["Accounts", "AI connector"]}>
+  ## An account that stops on its own says since when
+
+  Sometimes one account of a connection stops updating while the others keep working, for example a loan the bank no
+  longer returns. The connection stays `active`, and the account now says so itself: `not_updating_since` on the
+  Account object is the time its balances are from, or when the account was added if it never had a balance.
+  LedgerSync handles these accounts with the data provider, so there is nothing for the account holder to fix. The
+  field is null on every other account. See
+  [One account stopped updating](/guides/connection-lifecycle#one-account-stopped-updating).
+
+  - The AI connector's `ledgersync_list_accounts` gives the same date, so your AI no longer reads that account's old
+    balance as today's.
+</Update>
+
 <Update label="2026-12-15" tags={["AI connector"]}>
   ## Find a client by its QuickBooks company name
 
