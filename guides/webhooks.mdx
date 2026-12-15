@@ -342,6 +342,8 @@ Both fields are **omitted entirely** rather than sent as `null` when there is no
 
 An active connection isn't all-or-nothing. A bank might keep serving transactions while its statements feed breaks for a week. `connection.capability_changed` tells you when one **individual capability** flips between working and not-working — so you can, say, warn a user that statements are temporarily unavailable without tearing down the whole connection.
 
+Working means LedgerSync logged the capability as succeeded, for example because its connection reported `active` with no error. It is not proof that data arrived: on an active FDE connection, `transactions` counts as working although FDE accounts return no transactions.
+
 **Capabilities that can change:**
 
 | Capability | Covers |
@@ -473,6 +475,12 @@ Which of them show up depends on the source:
 | `current_balance` | Finicity and MX. Never on FDE. |
 | `available_balance` | MX only. |
 | `realized_capabilities` | All three sources. |
+
+`realized_capabilities` records how each data type's part of this refresh went,
+as LedgerSync logged it. It is not proof that data arrived: an FDE event reads
+`transactions` `succeeded` although FDE accounts return no transactions, and
+`statements` can read `succeeded` when no statement came. Re-read the account's
+transactions, statements or [checks](/guides/checks) to see what arrived.
 
 `current_balance` is normalized exactly as it is on `GET /accounts`: positive is
 value the client holds, negative is value they owe. The two surfaces agree, so a

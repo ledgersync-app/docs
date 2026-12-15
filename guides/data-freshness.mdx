@@ -5,7 +5,7 @@ description: "How current the balances and transactions from GET /accounts are, 
 
 Each Account exposes a `current_balance`, plus its transactions through `GET /accounts/{id}/transactions`. This guide explains how fresh that data is, how to tell, and how to pull fresher data on demand. For what `current_balance` means and how it is signed, see [Asset vs liability](/guides/connection-lifecycle#asset-vs-liability).
 
-`available_balance` is reported by MX only, and only for some accounts: it is common on checking and rare on credit cards. Read `realized_capabilities.available_balance` rather than assuming it is present.
+`available_balance` is reported by MX only, and only for some accounts: it is common on checking and rare on credit cards. Check for the account's `available_balance` itself rather than assuming it is present: `realized_capabilities` records how the last refresh went, as LedgerSync logged it, and is not proof that a value arrived.
 
 ## How fresh is `GET /accounts`?
 

@@ -166,7 +166,13 @@ the connect session. If no return address is needed, omit that field.
    `from` and `to` both include their day (`to` runs through the end of
    it); FDE accounts ignore both, and today they return no transactions.
    Most recently recorded first, not strictly by date. Pending rows
-   are always included, so branch on the `pending` field.
+   are always included, so branch on the `pending` field. A pending
+   charge posts either under the same `id` (`pending` turns `false`) or as
+   a new transaction with a new `id`, and LedgerSync later removes the
+   stale pending one unless someone already worked on it in LedgerSync.
+   No webhook names the removed id. Upsert on `id`,
+   and delete stored transactions that stop coming back when you re-read
+   a recent window.
 `GET /accounts/{account_id}/statements?client_id=...`
    At most the account's 50 most recent statements, not sorted by date
    (sort on `statement_date` yourself).

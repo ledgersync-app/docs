@@ -21,6 +21,8 @@ key. Live traffic never touches sandbox and vice-versa. See
 - **Real widgets.** Finicity and MX open their own aggregator sandbox widgets. FDE opens the LedgerSync-hosted connect page. You still never see or transmit credentials.
 - **Real webhooks.** Every state transition publishes a real Kafka event and fires the matching webhook, HMAC-signed exactly like production.
 
+One difference from live: when a Finicity pending charge posts as a new transaction with a new `id`, the sandbox does not remove the stale pending one, so both stay listed. For MX it does, as on live.
+
 ## Sandbox institution IDs
 
 Pass one of these as `institution_id` on `POST /v3/clients/{id}/connections`. v3
@@ -238,8 +240,17 @@ re-linking.
 
 ## FDE — Ledgersync Bank
 
-FDE is LedgerSync's proprietary, credential-based extraction path, used for
-banks neither aggregator covers. It connects through a **LedgerSync-hosted
+FDE is LedgerSync's proprietary, credential-based extraction path from the
+bank's website. It covers banks neither aggregator covers, and also brings
+statements and check images for some banks the aggregators do cover, as
+separate catalog entries whose names include **(Statements & Images)**,
+**(Statements)** for statements alone, or **(Images)** for check images
+alone. In the live catalog, for example,
+**Chase Bank (Statements & Images)** and
+**PNC Online Banking (Statements & Images)** connect through FDE, while the
+regular Chase and PNC Bank entries connect through Finicity or MX, so
+transactions and check images from the same bank take two connections. It
+connects through a **LedgerSync-hosted
 page** (not an aggregator widget). The sandbox Ledgersync Bank
 (`ins_a7397a8d0656e1b7`) accepts **any** username and password:
 

@@ -15,9 +15,10 @@ This is the end-to-end path: mint a key, register a webhook, create a Client, fi
 
 ## Prefer Postman?
 
-Import our collection and run the whole flow without leaving Postman. The
-**Quickstart** folder chains every step below and captures ids for you, so you
-can run it top-to-bottom.
+Import our collection to make these calls from Postman. The **Quickstart**
+folder holds seven requests in the order of the steps below and captures the
+ids they return for you. It cannot run top-to-bottom as it ships: the
+**Run the Quickstart folder** step below lists what to change first.
 
 <Steps>
   <Step title="Import the collection">
@@ -38,7 +39,11 @@ can run it top-to-bottom.
     | `base_url` | `https://api-sandbox.ledgersyncappv2.com/v3` | `https://api.ledgersyncappv2.com/v3` |
   </Step>
   <Step title="Run the Quickstart folder">
-    Run it top-to-bottom — it creates a Client, discovers an institution, initiates a connection, and captures each returned id into the collection variables for the next request.
+    Its seven requests, in order: (1) register a webhook subscription, (2) create a Client, (3) initiate a connection, (4) poll the operation, which stores `connection_id`, (5) list the accounts filtered by that `connection_id`, (6) list transactions and (7) list statements. Each request captures the ids it returns into the collection variables for the next request. It cannot run top-to-bottom as it ships, so change these first:
+
+    - **Request 1** lists `connection.initiated` in `event_types`, which the API refuses (`400 validation_failed`, unknown event type). Remove that entry.
+    - **Request 3** does not discover an institution: it uses the `institution_id` collection variable. Set it to your bank's `id` from `GET /v3/institutions?q=`, as in **Discover the institution** below.
+    - **Before request 5**, the user must finish connecting the bank: open `result.connection.action.widget_url` from request 4's response, as in **Hand off the widget** below. For a new Finicity or MX connection, request 4 stores the temporary placeholder id (`con_` followed by a UUID), which matches no account in request 5. Set `connection_id` to the real `con_<SOURCE>_<number>` id first, from the `connection.active` webhook or `GET /v3/clients/{client_id}/connections`.
   </Step>
 </Steps>
 
@@ -73,7 +78,7 @@ Two things to internalize now, because they save debugging later:
     Alternate aggregator. Catches banks Finicity misses.
   </Card>
   <Card title="FDE" icon="file-lock">
-    LedgerSync's proprietary extraction for banks neither aggregator covers.
+    LedgerSync's proprietary, credential-based extraction from the bank's website. It reaches banks neither aggregator covers, and also brings statements and check images for some banks they do cover, as separate catalog entries whose names include "(Statements & Images)", "(Statements)" or "(Images)", for example Chase Bank (Statements & Images). Transactions and check images from one bank therefore take two connections.
   </Card>
 </CardGroup>
 
@@ -264,7 +269,7 @@ Two things to internalize now, because they save debugging later:
   <Warning>
     **`status: "succeeded"` here means the widget URL was issued, not that the bank is linked.** The operation's `result` is a snapshot written once, at that moment, and it is never rewritten — so the `con_<uuid>` **placeholder** above stays the placeholder no matter how many times you re-poll.
 
-    Take `action.widget_url` from this response and nothing else. Judge any connection id by its shape: `con_<SOURCE>_<number>` is canonical and safe to store, `con_` plus a UUID is not and returns `400 missing source separator` on `/accounts`, `/transactions`, and `/statements`. The canonical id arrives from the `connection.active` webhook, or from `GET /clients/{client_id}/connections`.
+    Take `action.widget_url` from this response and nothing else. Judge any connection id by its shape: `con_<SOURCE>_<number>` is canonical and safe to store, `con_` plus a UUID is not. The `/connections/{connection_id}` routes answer `400 missing source separator` for it, and as the `connection_id` filter on `/accounts` it matches nothing, so that list comes back empty. The canonical id arrives from the `connection.active` webhook, or from `GET /clients/{client_id}/connections`.
   </Warning>
 </Step>
 
@@ -366,9 +371,9 @@ Every row in a `/transactions` response has the same shape, whatever aggregator 
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `id` | string | Stable v3 id, `txn_<SOURCE>_<n>`. Use it as your idempotency key — see dedupe below. |
+| `id` | string | Stable v3 id, `txn_<SOURCE>_<n>`. Use it as your idempotency key: see dedupe below, which also covers a pending charge that posts under a new `id`. |
 | `account_id` | string | The owning account, `acc_<SOURCE>_<n>`. |
-| `external_id` | string \| null | The upstream aggregator's own transaction id (Finicity, MX, …), when it exposes one. |
+| `external_id` | string \| null | LedgerSync's own id for the transaction: `id` without the `txn_` prefix, for example `FINICITY_36960054` on `txn_FINICITY_36960054` and `MX_121619` on `txn_MX_121619`. It is not the bank's or the aggregator's transaction id. |
 | `amount` | number | Signed decimal in the account's currency. Sign convention below. |
 | `iso_currency_code` | string | ISO-4217, e.g. `USD`. Defaults to `USD` when the source omits it. |
 | `date` | string (`YYYY-MM-DD`) | Posted date: when the transaction cleared. Rows from MX and from uploaded statements (PDF) currently come back as `MM/DD/YYYY` instead, for example `12/15/2026`, so parse both forms. |
@@ -379,7 +384,7 @@ Every row in a `/transactions` response has the same shape, whatever aggregator 
 | `payment_meta` | object | Always present. The ACH, wire and check details, and who started an ACH payment out of the account: every field is `null` unless the row is an ACH, a wire or a check LedgerSync can read. Details in [How the payment was made](#how-the-payment-was-made). |
 | `check_number` | string \| null | The check number as the bank reports it, leading zeros kept. Set only when `payment_meta.payment_method` is `CHECK`, so it is `null` on every other row, and on a check the bank reports with no number. |
 | `category` | string \| null | LedgerSync's normalized category (best-effort across sources). |
-| `pending` | boolean | `true` while the charge is still pending, `false` once posted. |
+| `pending` | boolean | `true` while the charge is still pending, `false` once posted. A pending charge posts one of two ways: the bank updates the same transaction (same `id`, `pending` turns `false`), or it drops the pending one and issues the posted charge as a new transaction with a new `id`, and LedgerSync later removes the stale pending one, unless someone already worked on it in LedgerSync. See dedupe below. |
 
 That's the complete set. `counterparties` and `payment_meta` are always present, even when they hold nothing. There is no top-level `subcategory`, `type`, or `location` field: the `type` inside a `counterparties` entry is the kind of party, not of transaction.
 
@@ -524,7 +529,7 @@ A paid check, and an insurer's ACH debit authorized on its website, both read fr
 </Note>
 
 <Tip>
-  **Dedupe on `id`.** The `txn_<SOURCE>_<n>` id is stable across refreshes, so use it as your upsert/idempotency key. Re-pulling a date range that overlaps a previous pull returns the same ids — key on `id` and you'll never double-count a transaction.
+  **Dedupe on `id`.** The `txn_<SOURCE>_<n>` id is stable across refreshes, so use it as your upsert/idempotency key. Re-pulling a date range that overlaps a previous pull returns the same ids for the same transactions, so keying on `id` never stores one twice. One case needs more: a pending charge that posts. At Finicity and MX alike, the bank either updates the same transaction in place (same `id`, `pending` turns `false`), or drops the pending one and issues the posted charge as a new transaction with a new `id`. In the second case LedgerSync later removes the stale pending one. On Finicity-connected banks that happens at the next complete refresh that covers its dates. On MX-connected banks it happens at once when the posted charge arrives in the same refresh, otherwise once the pending row is about two weeks old (16 days). It keeps a stale pending one that someone already worked on in LedgerSync, for example edited, exported or sent to QuickBooks. Nothing announces either change, and no webhook names the removed id. So keep upserting on `id`, and also delete stored transactions that stop coming back when you re-read a recent window.
 </Tip>
 
 ## Testing with FinBank

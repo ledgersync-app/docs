@@ -117,7 +117,8 @@ total.
 | Requests / day | 10,000 | 50,000 |
 | Burst | none | none |
 
-Every response, success or error, carries these headers:
+Every response to a request whose API key was accepted carries these headers,
+success or error, `429` included:
 
 | Header | Meaning |
 | --- | --- |
@@ -125,6 +126,13 @@ Every response, success or error, carries these headers:
 | `X-RateLimit-Remaining` | Lowest remaining count across all active windows |
 | `X-RateLimit-Reset` | Unix seconds when the per-minute window resets |
 | `X-RateLimit-Policy` | Every enforced window, e.g. `60;w=60, 50000;w=86400` |
+
+Responses that refuse the request at the key check carry none of them: `401`
+`missing_auth_headers`, `401` `unknown_api_key` (a revoked key gets this too),
+and the `403` a live key gets while its live access is not approved
+(`access_request_not_approved`) or has no active billing
+(`billing_not_configured`). Routes that take no key carry none either, for
+example `GET /v3/openapi.yaml` and `POST /v3/connections/redirect-token/verify`.
 
 Read `X-RateLimit-Remaining` and back off *before* you hit zero rather than
 waiting for the `429`. Neither tier has a burst allowance: the minute window

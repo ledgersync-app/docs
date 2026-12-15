@@ -74,7 +74,7 @@ and each `error.doc_url` deep-links to one entry.
 | --- | --- | --- | --- |
 | `missing_auth_headers` | 401 | No `Authorization` header. | Add `Authorization: Bearer sk_...`. |
 | `unknown_api_key` | 401 | Bearer token matches no key (typo, wrong env, revoked). | Check the value and that the key matches the base URL. |
-| `revoked_api_key` | 401 | Key was valid but has been revoked/rotated. | Mint a new key in the portal, update config. |
+| `revoked_api_key` | 401 | Key was valid but has been revoked/rotated. Not sent today: a revoked key currently gets `unknown_api_key`. | Mint a new key in the portal, update config. |
 | `invalid_signature` | 401 | HMAC signature didn't match the computed one. | Sign over the **raw** bytes you send; confirm the current secret. Prefer our signing helper. |
 | `invalid_timestamp` | 401 | `X-LS-Timestamp` is more than 5 min off our clock. | Fix the machine's clock (NTP), resend. |
 | `replayed_nonce` | 401 | `X-LS-Nonce` was already used. | Generate a fresh 16+ byte random nonce per request. |

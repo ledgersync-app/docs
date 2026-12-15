@@ -128,13 +128,22 @@ the same widget hand-off for credentials and the same `connection.active`
 webhook, you just own the search box.
 
 <Note>
-  Search only returns institutions LedgerSync can currently get data from: at
-  least one of `transactions`, `statements` or `check_images` is `true`. An
+  Search returns the institutions that match your query and offer at least one
+  data type: at least one of `transactions`, `statements` or `check_images` is
+  `true`. An
   institution with none of them (for example a bank its provider has taken
   offline) is left out of search, the hosted page's bank search and the
   LedgerSync MCP's bank search. It comes back on its own once the nightly catalog
   refresh sees a provider support it again. `GET /institutions/{id}` still
   resolves every `ins_...` id.
+
+  A few institutions that search returns cannot be connected yet, because no
+  source is assigned to them. The hosted page's bank search leaves them out,
+  and `POST /clients/{id}/connections` answers `400` with `error.code`
+  `invalid_request`, `error.param` `institution_id` and the message
+  `Field 'institution_id': institution has no routable source`. No field in
+  the institution response tells them apart, so be ready for that `400` when a
+  user picks one.
 </Note>
 
 ## Redirect flow

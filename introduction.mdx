@@ -19,7 +19,7 @@ Under the hood we pull from three connectable sources and route between them for
     An alternate aggregator that catches banks Finicity misses.
   </Card>
   <Card title="FDE" icon="file-lines">
-    LedgerSync's proprietary credential-based extraction, for banks neither aggregator covers. It brings in statements and check images, not transactions: an FDE account returns an empty transaction list.
+    LedgerSync's proprietary credential-based extraction from the bank's website. It covers banks neither aggregator covers, and also brings statements and check images for some banks the aggregators do cover, as separate catalog entries whose names include **(Statements & Images)**, such as **Chase Bank (Statements & Images)**, **(Statements)** for statements alone, or **(Images)** for check images alone. It brings in statements and check images, not transactions: an FDE account returns an empty transaction list, so transactions and check images from the same bank take two connections.
   </Card>
 </CardGroup>
 
