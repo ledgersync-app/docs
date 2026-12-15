@@ -247,9 +247,11 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       assigned to them, and the firm's own accounts entry is never among them. The `next_step` then tells the AI to
       show them to the user and ask which one they mean, or search again with part of the name or the QuickBooks
       company name, not to read this client's books from another connector or an uploaded file instead, and to add a
-      new client with `ledgersync_create_client`. LedgerSync's instructions say "When ledgersync_find_clients finds
-      no match, show the user the clients it lists and ask which one they mean.", and step 1 of the new-client
-      check's playbook (`prospect_diagnostic`) says the same. When there is no client to list, or LedgerSync cannot
+      new client with `ledgersync_create_client`. LedgerSync's instructions, and the `next_step` of
+      `ledgersync_get_account_status` for an active account, say "When ledgersync_find_clients finds no match, show
+      the user the clients it lists and ask which one they mean.", and step 1 of each of LedgerSync's own playbooks
+      says the same (`run_checklist` in short: "if none or more than one client matches, ask which"). Your firm's
+      own versions of a playbook keep their own words. When there is no client to list, or LedgerSync cannot
       list them just then, the answer is the one a search that matched nothing gave before, with no
       `recent_clients`.
     - `ledgersync_find_clients` also returns the firm's own accounts: the banks connected on the firm owner's

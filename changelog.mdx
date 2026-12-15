@@ -3,6 +3,21 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-15" tags={["AI connector"]}>
+  ## Find a client by its QuickBooks company name
+
+  `ledgersync_find_clients` now also matches each client's QuickBooks company name, with capitals and punctuation
+  ignored, so a client set up under its owner's name is found by its company's name too. Each client shows it as
+  `quickbooks_company`. A search that matches no client also returns `recent_clients`, the newest clients the person
+  sees, up to 10, so your AI shows them and asks which one you mean. See [For developers](/ai/developers).
+
+  - LedgerSync reads the company name when a client connects QuickBooks and again each night while that connection
+    works, so clients already connected are found by company name after the next nightly update.
+  - Step 1 of each of LedgerSync's own playbooks, and the answer of `ledgersync_get_account_status`, now tell your
+    AI to ask which client you mean when the search finds no match. See [New client check](/ai/new-client-check).
+  - `client_name` stays the client's name as listed in `name`, never its `quickbooks_company`.
+</Update>
+
 <Update label="2026-12-14" tags={["Connections", "Institutions", "AI connector"]}>
   ## Sandbox keys connect test banks only
 
