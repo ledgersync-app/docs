@@ -77,7 +77,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | Tool | What it does | Changes data |
 | --- | --- | --- |
 | `ledgersync_get_account_status` | Which firm and login it is connected as; is the connection ready; sandbox or live; refreshes left | No |
-| `ledgersync_find_clients` | Finds clients by name or email, and the firm's own accounts, each with the id and the name the other client tools take together; says how many clients match in all and, with no search, how many have banks connected and how many need attention | No |
+| `ledgersync_find_clients` | Finds clients by name, email or QuickBooks company name, and the firm's own accounts, each with the id and the name the other client tools take together; says how many clients match in all and, with no search, how many have banks connected and how many need attention; when a search matches nothing, also lists the newest clients the person sees, up to 10, so the AI asks the user which one they mean | No |
 | `ledgersync_get_client_snapshot` | One call to start work on a client: its accounting ledger, whether QuickBooks is connected and the date its books are closed through, its first accounts with each one's latest statement, how many entries each review check flagged today, less the ones you decided on, the facts your firm saved about the client, how many lines LedgerSync drafted about it wait for your approval (and those lines, when asked), the client's own versions of playbooks, and the playbooks that fit, and its open W-9 requests | No |
 | `ledgersync_save_client_fact` | Saves, changes or removes one fact about a client that LedgerSync keeps for every chat, every staff member and every AI app, such as "uses Stripe for card payments" or "year ends in June", after you confirm the exact words. It also approves, fixes or removes the lines LedgerSync drafted about a client, after you say yes | Yes |
 | `ledgersync_get_playbook` | The step-by-step instructions of a playbook, such as `run_checklist`: your firm's own version when it has one (a client's own first, for a client's task), else LedgerSync's, the same steps its prompt gives. With no name, lists every playbook, your firm's included | No |
@@ -157,7 +157,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_pair_desktop_app` | Links the desktop app with its 7-character code (live only) | Yes |
 
 <AccordionGroup>
-  <Accordion title="Tool details: each client named with its id, ids sealed to their client, refreshes left, which firm and login, counting clients, the firm's own accounts, duplicates, reading and changing a client's details, client messages, invitations and clarification requests, the desktop app, statement conversions, the client snapshot, client facts, the history of AI changes, QuickBooks bookkeeping, rules setup, categorized export, the 1099 list and marking vendors for 1099, W-9 requests, accepting For review transactions, checking rules against them and setting their payees and categories">
+  <Accordion title="Tool details: each client named with its id, ids sealed to their client, refreshes left, which firm and login, counting clients, finding a client by its QuickBooks company name, the firm's own accounts, duplicates, reading and changing a client's details, client messages, invitations and clarification requests, the desktop app, statement conversions, the client snapshot, client facts, the history of AI changes, QuickBooks bookkeeping, rules setup, categorized export, the 1099 list and marking vendors for 1099, W-9 requests, accepting For review transactions, checking rules against them and setting their payees and categories">
     - Every tool that works on a client names it twice: by its id and by its name. `client_name` goes right after
       `client_id`, and `client_names` after `client_ids`, one name for each id in the same order, as
       `ledgersync_find_clients` lists them in the same chat. The name is the client's name, not its email or id.
@@ -236,6 +236,22 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `ledgersync_list_connections_needing_attention` judges it. An employee's numbers cover the clients assigned
       to them. `cursor` is a new input, so an AI app that kept an older copy of the tools reloads them before it can
       page (see Tool updates below); `total` and the counts reach every app at once.
+    - `ledgersync_find_clients` also matches the search against each client's QuickBooks company name, when
+      LedgerSync has it, with capitals and punctuation ignored: "Harbor Lights", "harbor lights llc" and "Harbor
+      Lights, LLC" all find a client whose QuickBooks company is "Harbor Lights, LLC". Each client shows it as
+      `quickbooks_company`, left out when LedgerSync does not have it and on the firm's own accounts entry.
+      `client_name` is always the client's name as listed, never `quickbooks_company`.
+    - A search with a `query` that matches no client (`total` 0, and the firm's own accounts entry not listed) also
+      returns `recent_clients`: the newest clients the person sees (the ones added to LedgerSync last), up to 10,
+      newest first, each with its id and name as `clients` lists them. An employee's are the newest of the clients
+      assigned to them, and the firm's own accounts entry is never among them. The `next_step` then tells the AI to
+      show them to the user and ask which one they mean, or search again with part of the name or the QuickBooks
+      company name, not to read this client's books from another connector or an uploaded file instead, and to add a
+      new client with `ledgersync_create_client`. LedgerSync's instructions say "When ledgersync_find_clients finds
+      no match, show the user the clients it lists and ask which one they mean.", and step 1 of the new-client
+      check's playbook (`prospect_diagnostic`) says the same. When there is no client to list, or LedgerSync cannot
+      list them just then, the answer is the one a search that matched nothing gave before, with no
+      `recent_clients`.
     - `ledgersync_find_clients` also returns the firm's own accounts: the banks connected on the firm owner's
       own LedgerSync login rather than for a client, as the LedgerSync app's client list shows them. They come
       back as one entry, first in the list, whose name ends in "(the firm's own accounts)", marked
