@@ -183,7 +183,9 @@ tags:
       Posted transactions and pending charges for an account. New
       transactions are surfaced by a future push-delivery event for
       transactions after each refresh; you can also list/page them
-      directly.
+      directly. A pending charge either settles in place, keeping its
+      `id`, or is dropped and reissued as a new transaction with a new
+      `id`; see the `pending` field on `Transaction`.
   - name: Statements
     description: |
       Period statements (usually monthly PDFs) the bank publishes.
@@ -1342,12 +1344,19 @@ paths:
         since the last reconciliation) may appear; the catalog
         converges within 24h.
 
-        Only institutions LedgerSync can currently get data from are
-        returned: at least one of `transactions`, `statements` or
-        `check_images` is `true`. An institution with none of them (for
-        example one its provider has taken offline) is left out until a
-        provider supports it again. `GET /institutions/{id}` still
-        resolves every catalog id.
+        Search returns every catalog entry that offers at least one data
+        type (at least one of `transactions`, `statements` or
+        `check_images` is `true`) and matches `q` when you send one. An
+        institution with none of them (for example one its provider has
+        taken offline) is left out until a provider supports it again.
+        A few of the entries returned cannot be connected yet, because
+        no source is assigned to them: the hosted pick-and-connect page
+        (`POST /clients/{client_id}/connect-session`) leaves them out,
+        and `POST /clients/{client_id}/connections` refuses them with
+        `400 invalid_request` on `institution_id` (message
+        `Field 'institution_id': institution has no routable source`).
+        No field in this response tells them apart.
+        `GET /institutions/{id}` still resolves every catalog id.
       parameters:
         - in: query
           name: q
@@ -1487,6 +1496,17 @@ paths:
         refresh (auto-daily or your manual `POST /refresh` call);
         a future push-delivery event for transactions will be offered
         for push consumers.
+
+        A pending charge settles one of two ways, at Finicity and MX
+        alike: the bank updates the same transaction in place (same
+        `id`, `pending` turns `false`), or it drops the pending one and
+        issues the posted charge as a new transaction with a new `id`.
+        In the second case LedgerSync later removes the stale pending
+        one, unless someone already worked on it in LedgerSync (see
+        `pending` on `Transaction`). Nothing announces either change, and no webhook names the
+        removed id. So keep upserting and deduping on `id`, and also
+        delete the stored transactions that stop coming back when you
+        re-read a recent window.
       parameters:
         - $ref: '#/components/parameters/ClientId'
         - $ref: '#/components/parameters/Cursor'
@@ -1559,9 +1579,12 @@ paths:
       summary: List an account's statements
       description: |
         Period statements (usually monthly) the bank publishes. For
-        FDE connections, statements come from the document the user
-        uploaded; for Finicity/MX they come from the bank's statement
-        feed when available.
+        FDE connections, statements are the bank's own PDFs, which
+        LedgerSync downloads from the bank's website during its FDE run;
+        nobody uploads them. For Finicity/MX they come from the bank's
+        statement feed when available. Uploaded PDFs are a different
+        source (`PDF` accounts), and those accounts list no statements:
+        their list comes back empty.
 
         The list holds at most the account's 50 most recent statements
         (by statement date): a larger `limit` or a `cursor` does not
@@ -1611,13 +1634,17 @@ paths:
         it to the API host and send your `Authorization` header. It
         carries no signature and does not expire, so handing it to a
         browser tab on its own returns `401`. For FDE connections this
-        is the document the user uploaded; for bank-sourced statements
-        it's the bank's published file.
+        is the bank's own PDF, which LedgerSync downloads from the bank's
+        website during its FDE run (nobody uploads it); for bank-sourced
+        statements it's the bank's published file.
       parameters:
         - $ref: '#/components/parameters/ClientId'
       responses:
         '200':
-          description: The Statement, with a signed download URL when one exists.
+          description: >-
+            The Statement, with its `download_url` when one exists: a plain
+            relative `/v3` path with no signature, which does not expire and
+            always needs your API key.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Statement' }
@@ -2845,6 +2872,16 @@ components:
         Connection-initiation concurrency (sandbox 10 / live 50) and
         webhook-event/day budgets (sandbox 5k / live 25k) are enforced
         at the service layer and are NOT counted in these headers.
+
+        The `X-RateLimit-*` headers come on every response to a request
+        whose API key was accepted, success or error, 429 included. A
+        response that refuses the key itself carries none: 401
+        `missing_auth_headers`, 401 `unknown_api_key` (a revoked key gets
+        this too), and 403 `access_request_not_approved` or
+        `billing_not_configured` (a live key with no approved live
+        access, or with no active billing). Routes that take no key
+        carry none either, for example `GET /v3/openapi.yaml` and
+        `POST /v3/connections/redirect-token/verify`.
       schema: { type: integer }
     X-RateLimit-Remaining:
       description: Lowest remaining count across all active windows.
@@ -3542,27 +3579,31 @@ components:
     CapabilityPromise:
       type: string
       description: |
-        Plaid-style 4-tier promise tier for a single capability.
-        `always` — source guarantees delivery (e.g. Finicity
-        transactions on a known-good FI). `usually` — supported,
-        historical success rate is high. `sometimes` — supported but
-        reliability is variable or unknown. `never` — source
-        structurally cannot deliver this capability.
+        Plaid-style 4-tier promise tier for a single capability, set by
+        the connection's source. `always`: source guarantees delivery
+        (e.g. Finicity transactions). `usually`: supported, historical
+        success rate is high. `sometimes`: supported but reliability is
+        variable or unknown. `never`: source structurally cannot deliver
+        this capability. LedgerSync emits `always`, `sometimes` or
+        `never` today.
       enum: [always, usually, sometimes, never]
 
     CapabilityRealizedStatus:
       type: string
       description: |
-        Observed outcome of the most recent attempt at a capability.
-        `succeeded` — last attempt delivered data; `last_success_at` is
-        populated. `failed` — last attempt errored; `last_error` carries
-        the source-translated diagnostic. `skipped` — capability not
-        attempted this cycle (catch-up exhausted, integrator opt-out).
-        `unsupported` — matching `expected_capabilities` promise is
-        `never`; entry is still emitted so integrators don't have to
-        disambiguate "missing means unsupported" from "not yet
-        attempted". `pending` — initial sync running or attempt
-        in flight.
+        How the most recent refresh of a capability went, as LedgerSync
+        logged it. It is not proof that data arrived (see
+        `realized_capabilities` on `Connection` and `Account`).
+        `succeeded`: LedgerSync logged the last refresh as successful;
+        `last_success_at` is populated. `failed`: last attempt errored;
+        `last_error` carries the source-translated diagnostic.
+        `skipped`: capability not attempted this cycle (catch-up
+        exhausted, integrator opt-out). `unsupported`: matching
+        `expected_capabilities` promise is `never`; entry is still
+        emitted so integrators don't have to disambiguate "missing means
+        unsupported" from "not yet attempted". `pending`: initial sync
+        running or attempt in flight; on FDE, `check_images` can also
+        read `pending` while check images are already listed.
       enum: [succeeded, failed, skipped, unsupported, pending]
 
     ExpectedCapability:
@@ -3574,8 +3615,9 @@ components:
     ExpectedCapabilities:
       type: object
       description: |
-        Catalog-derived promise for each capability we may deliver on a
-        connection. Exhaustive — every capability key is always present
+        Promise for each capability we may deliver on a connection, set
+        by the connection's source (its route), not read from the bank's
+        catalog entry. Exhaustive: every capability key is always present
         so integrators don't need to branch on key existence.
       required: [transactions, balance, available_balance, statements, check_images]
       properties:
@@ -3593,7 +3635,7 @@ components:
         last_success_at:
           type: [string, 'null']
           format: date-time
-          description: Timestamp of the most recent successful delivery, when known.
+          description: Timestamp of the most recent refresh LedgerSync logged as successful, when known. Not proof that data arrived.
         next_refresh_after:
           type: [string, 'null']
           format: date-time
@@ -3612,9 +3654,11 @@ components:
     RealizedCapabilities:
       type: object
       description: |
-        Observed per-capability outcomes. Exhaustive — every capability
-        key is always present. Rolled-up across accounts at the
-        Connection level; per-account ground truth at the Account level.
+        How the last refresh of each capability went, as LedgerSync
+        logged it. It is not proof that data arrived; confirm with the
+        data itself. Exhaustive: every capability key is always present.
+        Rolled-up across accounts at the Connection level; at the
+        Account level each account repeats its connection's values.
       required: [transactions, balance, available_balance, statements, check_images]
       properties:
         transactions:      { $ref: '#/components/schemas/RealizedCapability' }
@@ -3678,21 +3722,50 @@ components:
             - type: 'null'
         expected_capabilities:
           description: |
-            Catalog-derived promise for each capability we may deliver
-            on this connection. Plaid-style 4-tier:
-            `always`/`usually`/`sometimes`/`never`. Set when the
-            connection enters `active` and refreshed when the underlying
-            catalog row changes. Phase 1 emits only `always`/`never`
-            (per-FI tiering uses a profile catalog scheduled for Phase 2).
+            Promise for each capability we may deliver on this
+            connection, set by the connection's source (its route) and
+            the same for every bank on that route. It is not read from
+            the bank's catalog entry. Plaid-style 4-tier:
+            `always`/`usually`/`sometimes`/`never`; LedgerSync emits
+            `always`, `sometimes` or `never` today. Present on every read
+            of the connection (`GET /v3/clients/{client_id}/connections`
+            and `GET /v3/connections/{connection_id}`), whatever its
+            status.
+
+            Per source today:
+
+            - `FINICITY`: `transactions` always, `balance` always,
+              `available_balance` never, `statements` sometimes,
+              `check_images` never.
+            - `MX`: `transactions` always, `balance` always,
+              `available_balance` sometimes, `statements` sometimes,
+              `check_images` never.
+            - `FDE`: `transactions` sometimes, `balance` sometimes,
+              `available_balance` never, `statements` always,
+              `check_images` always.
+
+            To know what one bank offers, read `capabilities` on its
+            `GET /v3/institutions` entry. Those flags combine every source
+            the bank is linked to, so an entry that connects through
+            Finicity or MX can still show `check_images: true`; only FDE
+            connections bring check images.
           oneOf:
             - $ref: '#/components/schemas/ExpectedCapabilities'
             - type: 'null'
         realized_capabilities:
           description: |
-            Observed outcome of the most recent attempt at each
-            capability. Rolled-up across the connection's accounts —
+            How the last refresh of each capability went, as LedgerSync
+            logged it. Rolled-up across the connection's accounts:
             worst-status-wins per capability. See
             `RealizedCapabilities` for the per-capability shape.
+
+            It is not proof that data arrived. On FDE connections and
+            accounts, `transactions` can read `succeeded` although FDE
+            accounts return no transactions, and `statements` can read
+            `succeeded` with no statement. In the other direction,
+            `check_images` can read `pending` while check images are
+            already listed. Confirm with the data itself: list the
+            transactions, statements or checks.
           oneOf:
             - $ref: '#/components/schemas/RealizedCapabilities'
             - type: 'null'
@@ -4085,8 +4158,10 @@ components:
             `current_balance` is and is normally positive. MX is the only
             source that reports it, and only for some accounts (common on
             checking, rare on cards), so it is null far more often than not.
-            Check `realized_capabilities.available_balance` rather than
-            assuming it is present.
+            Check for the value itself rather than assuming it is present:
+            `realized_capabilities.available_balance` records how the last
+            refresh went, as LedgerSync logged it, and is not proof that a
+            value arrived.
         last_refreshed_at: { type: [string, 'null'], format: date-time }
         oldest_transaction_date:
           type: [string, 'null']
@@ -4123,12 +4198,20 @@ components:
             - type: 'null'
         realized_capabilities:
           description: |
-            Per-account observed outcome of the most recent attempt at
-            each capability. Today the backend tracks status at the
+            How the last refresh of each capability went, as LedgerSync
+            logged it. Today the backend tracks status at the
             bank level — accounts within the same connection share this
             snapshot. Per-account divergence (one account in a
             connection failed but others succeeded) requires a backend
             extension and is deferred.
+
+            It is not proof that data arrived. On FDE connections and
+            accounts, `transactions` can read `succeeded` although FDE
+            accounts return no transactions, and `statements` can read
+            `succeeded` with no statement. In the other direction,
+            `check_images` can read `pending` while check images are
+            already listed. Confirm with the data itself: list the
+            transactions, statements or checks.
           oneOf:
             - $ref: '#/components/schemas/RealizedCapabilities'
             - type: 'null'
@@ -4153,7 +4236,11 @@ components:
         account_id: { type: string }
         external_id:
           type: [string, 'null']
-          description: Upstream aggregator's transaction ID (Finicity, MX, etc.) if available.
+          description: >-
+            LedgerSync's own id for this transaction without the `txn_`
+            prefix, for example `FINICITY_36960054` on `txn_FINICITY_36960054`
+            and `MX_121619` on `txn_MX_121619`. It is not the bank's or the
+            aggregator's transaction id.
         amount:
           type: number
           description: >-
@@ -4174,7 +4261,9 @@ components:
             Posted date, the date the transaction cleared (Plaid-style `date`).
             A pending charge has not cleared and so has no posted date yet; for
             those this falls back to the date the bank recorded the charge, and
-            it can change when the charge settles. Banks connected through MX,
+            it can change when the charge settles in place; a charge the bank
+            drops and reissues comes back as a new transaction, with a new `id`
+            and its own `date` (see `pending`). Banks connected through MX,
             and uploaded-statement (`PDF`) accounts, currently return it as
             `MM/DD/YYYY` (for example `12/15/2026`) rather than `YYYY-MM-DD`;
             Finicity returns `YYYY-MM-DD`. Accept both shapes when you parse it.
@@ -4244,6 +4333,22 @@ components:
             reissue the settled charge as a new transaction with a different
             `id`. So do not assume a pending charge you saw earlier will still
             be there, or will still carry the same id, on your next call.
+
+            In the second case LedgerSync later removes the stale pending one:
+            on banks connected through Finicity at the next complete refresh
+            that covers its dates; on banks connected through MX at once when
+            the posted charge arrives in the same refresh, otherwise once the
+            pending one is about two weeks old (16 days). It keeps a stale
+            pending one that someone already worked on in LedgerSync, for
+            example edited, exported or sent to QuickBooks. Nothing announces
+            either change, and no webhook names the removed id. So keep
+            upserting and deduping on `id`, and also delete the stored
+            transactions that stop coming back when you re-read a recent
+            window.
+
+            In the sandbox, LedgerSync removes stale MX pending transactions
+            this way but not Finicity ones: there a Finicity charge that
+            posts under a new `id` stays listed twice, pending and posted.
 
             LedgerSync withholds pending charges from its own rules engine and
             from accounting exports until they settle, so a charge returned
