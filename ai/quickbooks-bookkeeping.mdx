@@ -79,7 +79,9 @@ transactions to QuickBooks."* See [Post Categorized transactions](#post-categori
 2. It asks you to confirm that those QuickBooks accounts have no bank feed.
 3. It reads the client's transactions waiting in LedgerSync. It shows you a table with a category (the QuickBooks
    account a transaction goes to, such as Office Supplies) and a payee (the vendor, customer or employee) for
-   each one, and how sure it is. It keeps what your rules already chose, unless you change it. It asks you only
+   each one, and how sure it is. It keeps what your rules already chose, unless you change it. When the bank text
+   does not say who the vendor is, it looks the business up online: see
+   [Vendors your AI looks up online](/ai/rules-setup#vendors-looked-up-online). It asks you only
    about the ones it is not sure of.
 4. It shows you a preview: what would be posted, the totals, any new payees, and anything LedgerSync refused, with
    the reason. Nothing has changed yet.

@@ -100,7 +100,9 @@ bank download or, at a Manual client, a run of your global rules can file these 
 1. The AI finds your client. It works on one client at a time.
 2. It reads the client's transactions on **For review** in the Rules Engine, and the client's categories and vendors.
 3. For each transaction no rule filed, it picks a vendor and a category from the client's own, or uses the ones you
-   name. A vendor the client does not have yet is a new vendor.
+   name. A vendor the client does not have yet is a new vendor. When the bank text does not say who the vendor is,
+   it offers to look the business up online: see
+   [Vendors your AI looks up online](/ai/rules-setup#vendors-looked-up-online).
 4. The AI shows you a preview: each transaction with its vendor and category now and after, the new vendors it would
    add, and what LedgerSync would leave as it is, and why. Nothing has changed yet.
 5. You say yes. Claude and ChatGPT also ask you to allow it: allow it if the preview looked right.

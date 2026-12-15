@@ -94,7 +94,9 @@ Categorized."* The AI shows you a preview first. See [Accept For review transact
    largest groups first.
 3. For each group, it proposes a rule: the words to look for in the bank text, a category and a vendor. It uses the
    categories and vendors you have, or proposes new ones and tells you they are new. It names the rules like your
-   existing ones. When it is not sure, it asks you. For transactions that look like they should be left out of the
+   existing ones. When it is not sure, it asks you. When the bank text does not say who the vendor is, it looks the
+   business up online: see [Vendors your AI looks up online](#vendors-looked-up-online).
+   For transactions that look like they should be left out of the
    books, such as transfers between the client's own accounts, it proposes an exclusion rule instead: the words and a
    category, with no vendor needed.
 4. It proposes each rule to you by name, saying what it does and whether it is for this client only or for every
@@ -180,6 +182,34 @@ global rules, it proposes client rules only. You decide: say yes, or ask for the
   rather than one client's, it lists them for both apps at once, each with the app it is for, with no client
   needed. A global rule files the transactions of your clients on its app only, so when the AI proposes one, it
   says so, for example "for all your QuickBooks Online clients".
+
+</Accordion>
+
+<Accordion title="Vendors your AI looks up online" id="vendors-looked-up-online">
+
+Sometimes the bank text does not say who the vendor is. Your AI then looks the business up online, so you don't
+have to.
+
+1. The AI shows you the business it found, its web page, and how sure it is that this is the vendor. For example:
+   *Blue Hen Cafe, 85% sure*.
+2. When it is less than 70% sure, it asks you who the vendor is. LedgerSync does not save a rule like this until you
+   answer.
+3. It proposes a rule for that vendor, for this client or for every client, so its transactions file themselves next
+   time. You say yes or no, as for any rule.
+
+- **For every client: the owner or an administrator.** When your AI found the vendor online, only the firm owner or
+  an administrator can save the rule for every client. Everyone else can save it for one client.
+- **What LedgerSync checks.** LedgerSync does not see the search. It checks the 70%, and who can save the rule for
+  every client, only on a rule your AI marks as found online. It tells your AI to mark every one.
+- **When you look at a client's For review transactions.** If some have no vendor and no rule, and the bank text does
+  not say who the vendor is, the AI offers to look the business up.
+- **How sure it is.** The percent is your AI's own estimate. To check it, open the web page.
+- **What it searches for.** Only the words that name the business and its town. LedgerSync tells your AI never to
+  search with a person's name, an account or card number, or your client's name.
+- **Your AI app does the search, so it needs web search.** In Claude, click **+** by the message box, then **Web
+  search**, if it is there. On a Claude Team or Enterprise plan, an owner first turns it on for everyone:
+  **Organization settings**, then **Capabilities**. ChatGPT searches by itself: if it does not, ask your workspace
+  admin. With no web search, the AI asks you who the vendor is.
 
 </Accordion>
 
@@ -422,6 +452,7 @@ Acme's card 4712 in Draw*.
   in [Changing your rules](#changing-your-rules).
 - Links between one of the client's categories and a global category, where the client has no link for either one
   yet.
+- For a new rule whose vendor your AI looked up online: the business it found, its web page and how sure it was.
 - The category on each waiting transaction the rules fill and, when the rule has a vendor, that vendor as its payee.
   The transactions stay on **For review**, as when your own rules fill them.
 - For an exclusion rule, the waiting transactions it fills are also marked for exclusion, and stay on **For review**.
@@ -540,6 +571,8 @@ finishes. Undoing global rules, global categories, global vendors or changes to 
 - **Global rules need permission.** To make or change a global rule, your LedgerSync login needs
   **Manage Global Rules**. The firm owner and administrators always have it. Employees have it unless the owner or
   an administrator turned it off. They do that in the LedgerSync app: they click their name at the top, then **Permissions**.
+  A global rule whose vendor your AI looked up online is only for the firm owner and administrators: see
+  [Vendors your AI looks up online](#vendors-looked-up-online).
 
 </Accordion>
 
@@ -553,7 +586,8 @@ rules. It keeps the chat under your AI account's settings. Check that account's 
 your other clients, it sees counts, such as how many transactions a global rule would fill. For a QuickBooks client,
 it also sees the names of your other QuickBooks clients that still need a link, only the ones you can see in
 LedgerSync. To link a global category at every client, it sees the names of those clients and of their categories,
-only the ones you can see in LedgerSync. To suggest a QuickBooks client's links, LedgerSync reads the client's
+only the ones you can see in LedgerSync. To look a vendor up online, your AI app searches the web with the words of
+the bank text that name the business and its town. To suggest a QuickBooks client's links, LedgerSync reads the client's
 expenses and deposits of the last 12 months in QuickBooks. The AI sees how many were booked to each category and up
 to 3 examples (date, amount and description). LedgerSync keeps that read in memory for an hour, not in its database.
 
@@ -573,7 +607,7 @@ them, give it these instructions.
 3. Link the firm's categories. ledgersync_list_setup_categories (kind firm) lists first the ones this client does not link yet, the ones its waiting transactions wait on (waiting_on_link) ahead of the rest, each with a link_suggestion. Level a: the client's own transactions decide it (in LedgerSync, or how its QuickBooks booked them), so propose its first candidate. Level b: propose the first candidate as your best guess and show the user the other candidates. Level c: ask the user which of the client's categories to link; for a QuickBooks client only when waiting_on_link is above 0, and say in one line how many others can wait. Put all these links in one preview (mappings); if there are more than one preview takes, start with the ones transactions wait on, then the ones the firm's global rules use, and ask before the rest. For a QuickBooks client a link is what lets the firm's global rules file its transactions at all; for a Manual client it sets the GL code they use. To link one firm category at every client of the firm that lacks it, not only this one, use ledgersync_preview_category_links: one preview for all of those clients, a page at a time. Show the totals and the clients that need a decision, call it again with overrides and skip_client_ids for the clients the user changes, each with the client's name next to its id as that preview lists it, and apply its confirmation_id after the user's yes.
 4. Call ledgersync_list_uncategorized_transactions and work through the groups, largest first. A group with waiting_on_link needs the link from step 3, not a new rule.
 5. For each group choose the category from the client's own categories or, for a global rule, from the firm's categories. Use names that exist, or propose new ones and say they are new. Never guess: ask the user when you are not sure. When a group looks like money that should be left out of the books (for example transfers between the client's own accounts), propose an exclusion rule (rule_type exclusion) for it: it still files to a category, and LedgerSync marks the transactions it matches for exclusion instead of categorizing them.
-6. Give every rule a payee the same way: one of the client's vendors (for a QuickBooks client, also one of its customers) for a client rule, one of the firm's vendors for a global rule, or a new vendor you say is new. The rule puts it on each transaction it fills as the payee, and the firm can accept a transaction only when it has a payee. An exclusion rule needs no payee: accepting its transactions moves them to Excluded.
+6. Give every rule a payee the same way: one of the client's vendors (for a QuickBooks client, also one of its customers) for a client rule, one of the firm's vendors for a global rule, or a new vendor you say is new. When the bank text does not say who the vendor is, look the business up online if you can search the web, and ask the user who it is if you cannot. Search only with the words that name the business and its town: never with a person's name, an account or card number or the client's name, and never for a payment to a person. Show the user the business you found, its web page and how sure you are, in percent, that it is this vendor; under 70%, ask the user who the vendor is. On a rule whose vendor you found this way, fill looked_up as ledgersync_get_rules_setup says. The rule puts it on each transaction it fills as the payee, and the firm can accept a transaction only when it has a payee. An exclusion rule needs no payee: accepting its transactions moves them to Excluded.
 7. Pick the kind of each rule yourself: a global rule (every client of the firm on this client's accounting platform: Manual and QuickBooks Online clients each have their own global rules) for vendors that mean the same for every client, such as bank fees, software or fuel, otherwise a client rule (this client only). Then propose each rule to the user by its name, saying what it does and for whom, and ask yes or no, for example: "Can I create a global rule 'Square' that leaves Square deposits out of the books for all your QuickBooks Online clients?", or "all your Manual clients" for a Manual client. The user answers yes, no or what to change, so they never have to ask for a client or global rule.
 8. Follow the firm's naming pattern for rule names; you can see it in the existing rules.
 9. To change a rule that exists, read it first with ledgersync_list_rules and its rule_id, then put the change in the preview's changes, one per rule: edit (its name, money in or out, conditions, category, payee or the accounts it files), turn_off, turn_on, move (before or after another rule of its list, or first or last) or delete. A change keeps the rule's type: an exclusion rule stays an exclusion rule. A change to a global rule applies at every client of the firm on the same accounting platform: say so when you propose it. Conditions, in new rules and edits, can also test the amount (equals, doesnt_equal, is_greater_than, is_less_than) with a plain amount such as 1200.50. When the same vendor goes to another category on one card or account (account_name on ledgersync_list_review_transactions), propose a client rule limited to that account with account_ids, the card in its name: it wins there over the client's rules for every account and takes the waiting transactions there that they filed.
@@ -618,6 +652,9 @@ says **(MCP)** next to it) and press **Enter**. Then tell it the client.
 | The client uses another accounting app, such as Zoho Books | Not yet. Set up its rules in the LedgerSync app. |
 | It cannot find the client | Ask "Find my client ..." first. Not the firm owner or an administrator? You see only the clients assigned to you in LedgerSync. |
 | You cannot make or change global rules | Your LedgerSync login needs **Manage Global Rules**. Make it a client rule, or ask your firm owner. |
+| The online search is under 70% sure of a vendor | Tell the AI who the vendor is, or say that the one it found is right. Then it previews the rule again. |
+| Only the owner or an admin can save a rule for every client when its vendor was looked up online | Make it a rule for this client only. Or ask your firm owner or an administrator to make it. |
+| It cannot look a vendor up online | Web search is off in your AI app: see [Vendors your AI looks up online](#vendors-looked-up-online). Or tell the AI who the vendor is. |
 | Some items were refused in the preview | The AI says why for each one. Answer its questions, or leave them out, and ask it to preview again. Nothing has changed yet. |
 | Some items failed | The AI says which ones and why. The rest was saved. Fix the reason, then ask the AI to preview the missing ones again. |
 | QuickBooks did not answer while the setup ran, or its connection stopped working | The setup keeps running, and LedgerSync tries again every few minutes, 5 tries in all. If the connection stopped working, reconnect it. After the last try, what still needs QuickBooks fails, and the rest of the setup is saved: ask the AI to preview the failed items again. |
@@ -698,7 +735,7 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
     | `ledgersync_list_setup_vendors` | The client's vendors (and, for a QuickBooks client, its customers) or the firm's global vendors, with the LS-AI mark | No |
     | `ledgersync_list_rules` | The client's rules or the firm's global rules, with conditions, category, payee, rule type (`rule_type`: inclusion or exclusion), the LS-AI mark and, for a rule limited to some accounts, those `accounts` (a hidden or gone one flagged); with a `rule_id`, one rule in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it; with no client and `scope: "global"`, the firm's global rules for both platforms, each with its platform | No |
     | `ledgersync_list_uncategorized_transactions` | The client's waiting transactions that no rule fills, grouped by bank text, largest groups first, and, at a QuickBooks client, the groups a global rule would file once a category is linked. Accounts hidden in LedgerSync are left out | No |
-    | `ledgersync_preview_rules_setup` | Checks up to 100 rules (inclusion or exclusion rules, `rule_type`; a Manual client rule may be limited to some of the client's accounts, `account_ids`) with their new categories, links and vendors, and up to 50 changes to existing rules, and counts what each rule would fill (for an exclusion rule, what it would mark for exclusion), what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, here and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
+    | `ledgersync_preview_rules_setup` | Checks up to 100 rules (inclusion or exclusion rules, `rule_type`; a Manual client rule may be limited to some of the client's accounts, `account_ids`; a rule whose vendor the AI looked up online says what it found, `looked_up`) with their new categories, links and vendors, and up to 50 changes to existing rules, and counts what each rule would fill (for an exclusion rule, what it would mark for exclusion), what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, here and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
     | `ledgersync_preview_category_links` | For one global category, proposes the category to link at every client that has none linked to it yet (only the clients you can see), with the totals, a summary by category and, at QuickBooks clients, how many waiting transactions the firm's global rules would file once it is linked; a page at a time | No |
     | `ledgersync_apply_rules_setup` | Saves a previewed setup, makes its changes to existing rules and fills the waiting transactions, in the background; for a QuickBooks client, it first creates the new categories and vendors in the client's QuickBooks; it also saves the links `ledgersync_preview_category_links` previewed, client by client | Yes |
     | `ledgersync_get_operation_status` | With the `setup_id` the apply returned: how the setup is going; what it created (in QuickBooks too), changed and filled, never counting an account hidden in LedgerSync; what failed and why | No |
@@ -739,6 +776,12 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
       transactions on them that another rule filed, never one a person filed or changed (`takes_here`,
       `takes_from`), and the undo gives them back. See
       [Rules for one card or account](#rules-for-one-card-or-account).
+    - A rule whose vendor the AI found with its own web search says so in `looked_up`: the `business`, the web `page`
+      that shows it, how `sure` the AI is (0 to 100) and, once the user said it is the right vendor,
+      `confirmed: true`. Under 70, the preview refuses the rule as `lookup_not_sure` until it is confirmed. A
+      global rule with it is refused as `lookup_global_not_allowed`, confirmed or not, unless the person is the firm's
+      owner or an administrator. LedgerSync searches nothing itself, so it makes both checks only on a rule that has
+      `looked_up`.
     - The client's own category, vendor and customer ids (`cat_c_...`, `ven_c_...`, `cus_c_...`) are sealed to the
       client: the id, a dot and 8 more characters. A preview takes each one back only for that client: one from
       another client's list, or one with no seal (as LedgerSync gave ids before), is refused with `invalid_request`,

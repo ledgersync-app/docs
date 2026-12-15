@@ -3,6 +3,23 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-15" tags={["AI connector"]}>
+  ## Your AI looks up the vendors your bank text does not name
+
+  When the bank text does not say who a vendor is, your AI now looks the business up online. It shows you the
+  business, its web page and how sure it is, and asks you who the vendor is when it is less than 70% sure. Then it
+  proposes a rule for that vendor, for this client or for every client. See
+  [Vendors your AI looks up online](/ai/rules-setup#vendors-looked-up-online).
+
+  - Only the firm owner and administrators can save a rule for every client when its vendor was looked up online.
+    LedgerSync does not see the search: it checks this, and the 70%, on the rules your AI marks as found online.
+  - A rule in `ledgersync_preview_rules_setup`, and one in `additions.rules_to_create` of `ledgersync_show_checklist`,
+    takes the new optional `looked_up`: `business`, `page`, `sure` and `confirmed`. The preview can refuse it with
+    `lookup_not_sure` or `lookup_global_not_allowed`. See [For developers](/ai/developers).
+  - Your AI app does the search with its own web search, and LedgerSync searches nothing itself. With no web search,
+    your AI asks you who the vendor is.
+</Update>
+
 <Update label="2026-12-15" tags={["Accounts", "AI connector"]}>
   ## An account that stops on its own says since when
 

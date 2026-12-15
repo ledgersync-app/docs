@@ -917,7 +917,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       flagged it as possibly in QuickBooks already, and, on Finicity accounts, `possible_transfer`. A row one of the
       firm's global rules matched but could not file, because the client has no QuickBooks category mapped to the
       rule's global category, carries `pending_global_rule` (`rule_name`, `global_category`). The tool's
-      `next_step` tells the AI to keep LedgerSync's suggestions and to ask the user about those rows.
+      `next_step` tells the AI to keep LedgerSync's suggestions and to ask the user about those rows. When a row has no
+      suggested payee, it also tells the AI to look the business up online where the bank text does not say who the
+      vendor is, and to ask the user when it is under 70% sure.
     - `ledgersync_list_quickbooks_categories` lists the client's active QuickBooks categories from LedgerSync's
       copy of the client's chart of accounts, a page at a time, narrowed by `query`.
       `ledgersync_search_quickbooks_payees` finds active vendors (from LedgerSync's copy), customers and
@@ -1065,7 +1067,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       is required (an empty list when the AI proposes no rule; a call without it answers `invalid_request` on it, with
       the way to send it) and holds each rule the AI proposes, written in full (`scope`, a `name` in the firm's pattern, `direction`, `match`,
       `conditions`, the `category` and `payee` ids as `ledgersync_list_setup_categories` and
-      `ledgersync_list_setup_vendors` gave them, the month's `transaction_ids` it files, `why`); a row the run does not
+      `ledgersync_list_setup_vendors` gave them, the month's `transaction_ids` it files, `why`, and `looked_up` when the
+      vendor came from an online search, as `ledgersync_preview_rules_setup` takes it: the page shows it with the rule
+      and sends it to Apply); a row the run does not
       hold, an id sealed to another client, or a rule the rules setup preview would refuse at Apply (a `key` not in
       lower case, an amount that is not plain, a category or vendor that is not an id of the rule's scope, a category
       without its `name`) answers `invalid_request` on it, since one rule refused there would leave every rule out.
@@ -1150,7 +1154,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       `supported` for it, `counts` (the client's and the firm's categories and how many have a GL code, their
       vendors and rules, and the client's waiting transactions: all of them, the ones no rule holds, and the ones
       an existing rule matches), `can_create_global_rules`, the `limits` and the client's last setups (`setup_id`,
-      `status`, `created_at`). Its `next_step` gives the AI the next steps, or says why the client is not
+      `status`, `created_at`). Its `next_step` gives the AI the next steps, with how to look up online a vendor the
+      bank text does not name, or says why the client is not
       supported. `counts` also says how many global categories the client does not link
       (`firm_categories_not_linked`) and how many waiting transactions a global rule matches but cannot file for
       lack of a link (`waiting_on_link`, always 0 for a Manual client). For a QuickBooks client,
@@ -1284,7 +1289,13 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       files every account, as before. A rule may also have a `rule_type`: `inclusion` (the default) or `exclusion`. An
       exclusion rule marks the transactions it matches for exclusion instead of filing them: they wait on For review
       and move to Excluded when the user accepts them. It still needs a `category`, and its `payee` is optional. Any
-      other `rule_type` is refused with `invalid_request` on `rules[i].rule_type`. A new client category has a
+      other `rule_type` is refused with `invalid_request` on `rules[i].rule_type`. A rule whose vendor the AI found
+      with its own web search says what it found in `looked_up` (optional): the `business` (up to 200 characters), the
+      address of the web `page` that shows it (`http` or `https`, up to 500), how `sure` the AI is that it is this
+      vendor (0 to 100) and, once the user said it is the right vendor, `confirmed: true`. LedgerSync searches nothing
+      itself, so it makes the next two checks only on a rule that has `looked_up`. With `sure` under 70 and no `confirmed`, the rule is refused with the code `lookup_not_sure`. With
+      `scope` global, it is refused with `lookup_global_not_allowed`, confirmed or not, unless the person is the firm's
+      owner or an administrator. A rule whose vendor the user named has no `looked_up` and is checked as before. A new client category has a
       `ref`, a `name` (its own name, without its parent's), an `account_type` (required at a QuickBooks client unless
       it has a `parent`, optional at a Manual one), a `gl_code` (Manual clients only) and an optional `firm_category`
       to link it to. At a QuickBooks client it may also have a `parent`, the existing client category it goes under,
@@ -1295,7 +1306,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       category to a client category: up to 100 in one preview, so all of a client's missing links can go in one. A
       vendor has a `scope` too.
     - The preview writes nothing. It returns the client's `platform` (`manual` or `quickbooks`). For each rule it
-      returns whether it is OK or refused, its `rule_type` (`inclusion` or `exclusion`), how many waiting
+      returns whether it is OK or refused, its `rule_type` (`inclusion` or `exclusion`), its `looked_up` when it is OK
+      and has one (LedgerSync keeps it with the setup), how many waiting
       transactions it fills for this client (`fills_here`, with `examples`) and at the firm's other clients on the
       same platform, Manual or QuickBooks
       (`fills_other_clients`, at `other_clients` clients), and its `warnings` (`code`, `message`). It also returns
@@ -1838,6 +1850,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       the client does not have, read as `ledgersync_list_rules` reads it for a `rule_id`, answers `not_found` instead
       of an empty list. A QuickBooks client's Categorized transactions that are not `synced` can be posted with
       `ledgersync_preview_quickbooks_push` and `categorized`.
+    - When a For review transaction it lists has no rule and no payee, its `next_step` tells the AI to offer to look
+      the business up online, where the bank text does not say who the vendor is, and then to offer a rule for that
+      vendor (no rule on a read-only connection).
     - Its `next_step` also tells the AI how to check rules against the transactions they filed: read each rule with
       `ledgersync_list_rules` and its `rule_id`, compare its conditions on the bank text and the amount, its category and its payee with
       each transaction, tell the user about every mismatch, and propose a fix with `ledgersync_preview_rules_setup`
