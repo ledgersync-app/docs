@@ -21,7 +21,7 @@ Every Account carries a **`last_refreshed_at`** timestamp — the moment its dat
 
 Freshness is one axis; depth is the other. Every Account carries an **`oldest_transaction_date`**: the oldest transaction we actually hold for it.
 
-It is measured from the transactions themselves, not copied from what the bank or the aggregator says it has. So it is exactly the minimum `date` you get if you page that account's full history, and the two can never disagree.
+It is measured from the transactions themselves, not copied from what the bank or the aggregator says it has. So, as a calendar day, it is exactly the minimum `date` you get if you page that account's full history, and the two can never disagree.
 
 ```json
 {
@@ -39,7 +39,7 @@ It is measured from the transactions themselves, not copied from what the bank o
 | --- | --- |
 | Finicity | The last **90 days** |
 | MX | The last **730 days**. MX returns what it holds, which is often less |
-| Portal connections (FDE) | Not windowed. You get what the extraction run returns |
+| Portal connections (FDE) | Not windowed. You get what the extraction run returns. FDE accounts return an empty transaction list, so their `oldest_transaction_date` is `null` |
 | Uploaded statements | Exactly the statements that were uploaded |
 
 After that first pull, history grows **forward** with each refresh. It does not reach further back, so an account linked a year ago holds about a year.
@@ -50,7 +50,7 @@ What actually arrives inside the requested window is up to the institution, and 
   `oldest_transaction_date` can move **backwards**. It is a fact about what we hold right now, and a backfill landing earlier transactions lowers it. Re-read it rather than caching it as a fixed property of the account.
 </Note>
 
-Like `Transaction.date`, it is a calendar day (`YYYY-MM-DD`) with no time component, and it is truncated by the same code, so comparing the two is safe.
+It is a calendar day (`YYYY-MM-DD`) with no time component, truncated by the same code as `Transaction.date`. Today, though, `Transaction.date` arrives as `MM/DD/YYYY` (for example `12/15/2026`) on accounts connected through MX and on accounts from uploaded statements, while `oldest_transaction_date` is always `YYYY-MM-DD`, so parse both as dates before you compare them. On Finicity accounts both are `YYYY-MM-DD`.
 
 ## Forcing a refresh
 

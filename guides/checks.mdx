@@ -32,7 +32,9 @@ PATCH /v3/accounts/{account_id}/checks/{check_id}           # correct the OCR re
 
 Your API key needs the **`read:checks`** scope. A key minted before check support
 shipped won't have it, and every check route will answer `403 insufficient_scope`.
-Tick the scope on a new key in the developer portal, or widen the key you
+A new key from the developer portal already has it: the portal has no scope
+picker, and every key it creates gets a fixed list of scopes that includes
+`read:checks` and `write:checks`. Or widen the key you
 already have — the
 calling key needs `write:api-keys`, and `{id}` is the key's `id` from
 `GET /v3/api-keys` (not the `sk_test_...` secret):
@@ -256,6 +258,13 @@ has none" from "you asked wrong":
 </Note>
 
 ## Try it in sandbox
+
+<Warning>
+  At the moment new sandbox connections to Ledgersync Bank do not complete:
+  the bank requires LedgerSync's desktop app (`GET /v3/institutions` shows
+  `requires_desktop_app: true` for it), and the sandbox cannot pair the desktop
+  app. See [Testing in sandbox](/guides/testing) for details.
+</Warning>
 
 The sandbox **Ledgersync Bank** (`ins_a7397a8d0656e1b7`) returns real check
 images, so you can exercise all four routes end-to-end without a live bank:

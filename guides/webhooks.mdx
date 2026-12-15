@@ -235,9 +235,9 @@ Use a constant-time comparison — `hmac.compare_digest` in Python, `crypto.timi
 
 ## Retries and idempotency
 
-If your endpoint doesn't return a `2xx` quickly, we retry with **exponential backoff for up to 24 hours**. That means:
+If your endpoint doesn't return a `2xx` quickly, we retry with **exponential backoff: 12 attempts in all, over about 28 hours**. That means:
 
-- **Return `2xx` within 30 seconds.** Do the minimum — verify, enqueue, respond. Push slow work (DB writes, downstream calls) onto a background queue. A slow handler looks like a failure and gets retried.
+- **Return `2xx` within 10 seconds.** We give your endpoint 5 seconds to accept the connection and 10 seconds to answer. Do the minimum: verify, enqueue, respond. Push slow work (DB writes, downstream calls) onto a background queue. A slow handler looks like a failure and gets retried.
 - **Deliveries can repeat.** A retry after a network blip — or a delivery you already processed but responded to slowly — means the same event can arrive more than once. **Dedupe on `event_id`.** Treat it as an idempotency key: if you've seen it, ack and move on.
 - **Treat `event_id` as an opaque string.** Compare the exact value you received; don't parse it, and don't validate a prefix or a length. Most events carry an `evt_` prefix, while `account.refresh.completed`, `account.refresh.failed` and `statement.available` currently arrive as a bare UUID. An event's id never changes between retries, so exact-string comparison is always the right check.
 
@@ -335,7 +335,7 @@ A subscription stays `active` no matter how badly delivery is going, because we 
 </Warning>
 
 <Info>
-Both fields are **omitted entirely** rather than sent as `null` when there is nothing to report, so check whether the key is present rather than comparing to `null`. Failures are stamped on every failed attempt, including retries that will be tried again, so `last_failure_at` moves during a retry storm instead of waiting for the 24-hour budget to run out. Test fires count toward `last_success_at`: they are real signed deliveries to the same URL.
+Both fields are **omitted entirely** rather than sent as `null` when there is nothing to report, so check whether the key is present rather than comparing to `null`. Failures are stamped on every failed attempt, including retries that will be tried again, so `last_failure_at` moves during a retry storm instead of waiting for the last of the 12 attempts, about 28 hours later. Test fires count toward `last_success_at`: they are real signed deliveries to the same URL.
 </Info>
 
 ## `connection.capability_changed` in depth
@@ -449,7 +449,7 @@ every other connection event:
       "connection_id": "con_FINICITY_41294",
       "source": "FINICITY",
       "refreshed_at": "2026-07-07T14:22:05Z",
-      "new_transaction_count": 12,
+      "new_transaction_count": 0,
       "current_balance": { "amount": 4210.55, "iso_currency_code": "USD" },
       "available_balance": { "amount": 3980.10, "iso_currency_code": "USD" }
     }
@@ -457,8 +457,10 @@ every other connection event:
 }
 ```
 
-Treat `new_transaction_count > 0` as your cue to re-read
-`/accounts/{id}/transactions` for that connection.
+Re-read `/accounts/{id}/transactions` for that account on every
+`account.refresh.completed`, whatever `new_transaction_count` says. Only
+accounts from uploaded statements (`source: PDF`) send a real count; Finicity,
+MX and FDE events always carry `0`.
 
 Optional fields on this payload are **omitted entirely rather than sent as
 `null`** — check for a key's presence, don't compare it to `null`. That applies

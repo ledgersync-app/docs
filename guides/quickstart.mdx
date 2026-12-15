@@ -27,7 +27,7 @@ can run it top-to-bottom.
     https://portal.ledgersyncappv2.com/ledgersync-v3.postman_collection.json
     ```
 
-    It ships folders for every resource — Clients, Connections, Accounts, Transactions, Statements, Operations, Webhooks, Institutions, and more — plus the chained **Quickstart** folder.
+    It ships folders for most resources (Clients, Connections, Accounts, Transactions, Statements, Operations, Webhooks, Institutions, and more) plus the chained **Quickstart** folder. It does not hold every operation: it has no requests for check images (none of the four check routes), for creating or revoking a hosted connect link, for reauthorizing a connection, or for changing a key's scopes. To call those from Postman, import the OpenAPI spec as the tip below shows.
   </Step>
   <Step title="Set two variables">
     On the collection, set `api_key` to your key and point `base_url` at the environment you're testing:
@@ -144,7 +144,7 @@ Two things to internalize now, because they save debugging later:
     Subscription ids start with `whk_` followed by 32 hex characters. Anything else is rejected as unparseable and comes back `404`.
   </Note>
 
-  Verify signatures constant-time and dedupe on `event_id`. The full recipe (headers, HMAC, retries, the 30-second ack window) is in the [Webhooks guide](/guides/webhooks). Want to see a payload land right away? Fire a test:
+  Verify signatures constant-time and dedupe on `event_id`. The full recipe (headers, HMAC, retries, the 10-second ack window) is in the [Webhooks guide](/guides/webhooks). Want to see a payload land right away? Fire a test:
 
   ```bash
   curl -X POST "$LS_BASE/webhooks/subscriptions/whk_7c1e4a9b83d24f6ab05e2f8c91d3a640/test" \
@@ -177,7 +177,7 @@ Two things to internalize now, because they save debugging later:
   Hold onto `cli_9f2a4c1b8e07d3a5f6b20c14` — every read later is scoped to it. `phone` is optional; add `"sms_invitation": true` alongside a non-blank `phone` to have LedgerSync text the client a login invitation on creation.
 
   <Warning>
-    **`external_id` and `metadata` do not persist yet.** They are accepted and echoed back on create, as above, but `GET /clients/{id}` and `GET /clients` return them as `null`, and `PATCH` silently drops them. Store your own mapping from your user id to the `cli_...` id on your side, and key everything off the `cli_...` id. Do not build a lookup that reads `external_id` back from us.
+    **`external_id` and `metadata` are kept, and `PATCH` replaces `metadata` whole.** Both are echoed back on create, as above, and returned by `GET /clients/{id}` and `GET /clients`. `GET /clients?external_id=user_4820` finds the client by your own id (an exact match, case included). On `PATCH`, sending `external_id` or `metadata` replaces the stored value, sending `null` clears it, and leaving it out keeps it. `metadata` is not merged key by key, so send every key you want to keep.
   </Warning>
 </Step>
 
@@ -274,9 +274,9 @@ Two things to internalize now, because they save debugging later:
   A small nuance by source: Finicity and MX show an aggregator widget with a bank search; FDE shows a LedgerSync-hosted connect page with the bank already chosen (no search, since `institution_id` fixed it).
 
   <Note>
-    **Don't want to build a picker at all?** Use the hosted link instead: `POST /v3/clients/{id}/connect-session` returns `{ url, expires_at }` — a LedgerSync-hosted page you email the member. They search, pick, and connect their own bank. See [Connect a bank](/guides/connect-a-bank) for both flows side by side.
+    **Don't want to build a picker at all?** Use the hosted link instead: `POST /v3/clients/{id}/connect-session` returns `{ sid, url, expires_at }`: a LedgerSync-hosted page you email the member. They search, pick, and connect their own bank. See [Connect a bank](/guides/connect-a-bank) for both flows side by side.
 
-    A hosted link cannot be revoked through the API today: the create call returns only `url` and `expires_at`, there is no endpoint that lists sessions, and `DELETE /v3/clients/{id}/connect-session/{sid}` needs an `sid` you are never given. Treat `expires_at` as the only expiry.
+    To revoke a hosted link before `expires_at`, keep the `sid` the create call returns and send `DELETE /v3/clients/{id}/connect-session/{sid}`. It answers `204`, or `404` when the `sid` is unknown, already revoked or minted for another client. There is no endpoint that lists sessions, so an `sid` you did not keep cannot be found again.
   </Note>
 </Step>
 
@@ -354,7 +354,7 @@ Two things to internalize now, because they save debugging later:
   ```
 
   <Check>
-    That's the full loop — Client → Connection → Account → Transactions. The ids encode their source (`acc_FINICITY_...`, `txn_MX_...`, `txn_FDE_...`), but the shapes are identical no matter which aggregator served them.
+    That's the full loop: Client → Connection → Account → Transactions. The ids encode their source (`acc_FINICITY_...`, `txn_MX_...`), but the shapes are identical no matter which aggregator served them. An FDE account returns an empty transaction list, so you never get a `txn_FDE_...` id.
   </Check>
 </Step>
 
@@ -371,7 +371,7 @@ Every row in a `/transactions` response has the same shape, whatever aggregator 
 | `external_id` | string \| null | The upstream aggregator's own transaction id (Finicity, MX, …), when it exposes one. |
 | `amount` | number | Signed decimal in the account's currency. Sign convention below. |
 | `iso_currency_code` | string | ISO-4217, e.g. `USD`. Defaults to `USD` when the source omits it. |
-| `date` | string (`YYYY-MM-DD`) | Posted date — when the transaction cleared. |
+| `date` | string (`YYYY-MM-DD`) | Posted date: when the transaction cleared. Rows from MX and from uploaded statements (PDF) currently come back as `MM/DD/YYYY` instead, for example `12/15/2026`, so parse both forms. |
 | `description` | string | Raw bank description, e.g. `STARBUCKS #1234 SEATTLE WA`. |
 | `merchant_name` | string \| null | The other party's name: the merchant on a purchase, or the company or person paid or paying on an ACH or wire. Never a transaction-type label. `null` when the bank text names no outside party. Details in [Who the transaction was with](#who-the-transaction-was-with). |
 | `merchant_entity_id` | string \| null | MX's merchant ID (`MCH-...`), the same across banks and accounts. |
@@ -530,7 +530,7 @@ A paid check, and an insurer's ACH debit authorized on its website, both read fr
 ## Testing with FinBank
 
 <Note>
-  **The no-MFA happy path.** Search `?q=FinBank` and pick the row named exactly **FinBank**. In the widget, sign in with **Banking Userid `demo`** / **Banking Password `go`**. It flips to `active` immediately — no MFA, no OAuth round-trip — and auto-populates accounts, transactions, and statements. To exercise FDE instead, use **"Ledgersync Bank"** (`ins_a7397a8d0656e1b7`). The full bank list, plus MFA and OAuth variants and their credentials, lives in the portal Testing playbook.
+  **The no-MFA happy path.** Search `?q=FinBank` and pick the row named exactly **FinBank**. In the widget, sign in with **Banking Userid `demo`** / **Banking Password `go`**. It flips to `active` immediately (no MFA, no OAuth round-trip) and auto-populates accounts, transactions, and statements. To exercise FDE instead, use **"Ledgersync Bank"** (`ins_a7397a8d0656e1b7`). At the moment new sandbox connections to it do not complete: it requires LedgerSync's desktop app, which the sandbox cannot pair (see [Testing in sandbox](/guides/testing)). The full bank list, plus MFA and OAuth variants and their credentials, lives in the portal Testing playbook.
 </Note>
 
 ## Handling errors

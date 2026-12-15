@@ -32,13 +32,15 @@ swapping the key. Walk this checklist before your first real user.
   </Step>
 
   <Step title="Dedupe on event_id">
-    We retry failed deliveries with exponential backoff for **24 hours**, so
-    the same event can land more than once. Keep a short-lived set of seen
-    `event_id`s and short-circuit duplicates. Your handler must be idempotent.
+    We retry failed deliveries with exponential backoff, **12 attempts in all,
+    over about 28 hours**, so the same event can land more than once. Keep a
+    short-lived set of seen `event_id`s and short-circuit duplicates. Your
+    handler must be idempotent.
   </Step>
 
   <Step title="Return 2xx fast">
-    Acknowledge each delivery within **30 seconds**. If your work is slow (DB
+    Acknowledge each delivery within **10 seconds** (we allow 5 seconds to
+    connect, then 10 seconds for your answer). If your work is slow (DB
     writes, notifications, downstream calls), enqueue it and return `200`
     immediately, anything else looks like a failure and triggers a retry.
   </Step>
@@ -105,7 +107,7 @@ swapping the key. Walk this checklist before your first real user.
 ## Rate limits
 
 Every API key is rate-limited per environment. The **live** tier trades a lower
-sustained rate for a much larger daily budget and a short burst allowance; the
+sustained rate for a much larger daily budget; the
 **sandbox** tier lets you hammer it faster while you build but caps the daily
 total.
 
@@ -113,7 +115,7 @@ total.
 | --- | --- | --- |
 | Requests / minute | 120 | 60 |
 | Requests / day | 10,000 | 50,000 |
-| Burst | none | 2× over 60s |
+| Burst | none | none |
 
 Every response, success or error, carries these headers:
 
@@ -125,8 +127,9 @@ Every response, success or error, carries these headers:
 | `X-RateLimit-Policy` | Every enforced window, e.g. `60;w=60, 50000;w=86400` |
 
 Read `X-RateLimit-Remaining` and back off *before* you hit zero rather than
-waiting for the `429`. Because live gets a 2× burst, a single spike can pass
-while the minute window is technically full, then the next request trips.
+waiting for the `429`. Neither tier has a burst allowance: the minute window
+is the clock minute, so once it is full every request gets a `429` until the
+next minute starts, at the time in `X-RateLimit-Reset`.
 
 ### When you get throttled
 
@@ -149,22 +152,36 @@ Retry-After: 60
 X-RateLimit-Policy: 60;w=60, 50000;w=86400
 ```
 
-Honor `Retry-After` exactly: on a per-minute trip it's the seconds to the next
-minute boundary; on a daily-budget trip it's the seconds until the day rolls
-over, which can be hours.
+Honor `Retry-After` exactly: on a per-minute trip it is always `60`
+(`X-RateLimit-Reset` has the exact second the minute window resets); on a
+daily-budget trip it's the seconds until the day rolls over, which can be hours;
+and when requests arrive faster than your key's rate around the turn of a
+minute, it can be `1`.
 
 ### Service-layer caps
 
 Some limits are enforced deeper in the stack and are **not** reflected in the
 `X-RateLimit-*` headers. You'll still see a `429` (`rate_limit_exceeded`) when
-you cross them:
+you cross the connection or statement-extraction caps, with no `Retry-After`
+header, so back off with jitter. The webhook cap works differently: see the
+warning below the table.
 
 | Cap | Sandbox | Live |
 | --- | --- | --- |
-| Concurrent open connection flows | 10 | 50 |
+| Connection-start requests in flight at once (`POST /clients/{id}/connections` and hosted links) | 10 | 50 |
 | Webhook events / day | 5,000 | 25,000 |
 | Statement extractions / day | 50 | 500 |
 | Concurrent statement extractions | 2 | 3 |
+
+<Warning>
+  Nothing answers `429` for the webhook cap, because deliveries go out from
+  LedgerSync. Each first delivery attempt to each subscription counts, test
+  fires included; retries don't, and they go on after the cap. Today, once the
+  day's cap is reached, each new delivery is skipped with no error and no
+  `last_failure_at` stamp, and it is never sent later, even after the count
+  resets at midnight UTC. If you might cross it, read state from the API rather
+  than counting on every event.
+</Warning>
 
 <Info>
   Statement extractions are capped separately because each one burns a real

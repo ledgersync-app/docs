@@ -79,6 +79,7 @@ sequenceDiagram
 
     ```json Response
     {
+      "sid": "9f2c4b7e1a8d6350f4e2c9b7a1d83e56",
       "url": "https://api-sandbox.ledgersyncappv2.com/v3/connect-session?token=...",
       "expires_at": "2026-07-10T12:00:00Z"
     }
@@ -109,12 +110,13 @@ sequenceDiagram
 </Steps>
 
 <Warning>
-  **A link you already emailed cannot be revoked through the API today.** The
-  reference documents `DELETE /clients/{id}/connect-session/{sid}`, but the
-  create call returns only `url` and `expires_at`, and there is no endpoint that
-  lists sessions, so there is no supported way to obtain the `sid` it needs.
-  Treat `expires_at` as the only expiry, and keep the window short if that
-  matters to you.
+  **To revoke a link you already emailed, keep its `sid`.** The create call
+  returns `sid` with `url` and `expires_at`. Call
+  `DELETE /v3/clients/{client_id}/connect-session/{sid}` with the same
+  `client_id` to stop the link before `expires_at`: it returns `204`, and the
+  link then opens an error page. An unknown or already revoked `sid`, or one
+  created for another client, returns `404`. There is no endpoint that lists
+  sessions, so store the `sid` when you create the link.
 </Warning>
 
 ## Prefer to build your own picker?
@@ -139,8 +141,21 @@ webhook, you just own the search box.
 
 When a member finishes on the aggregator widget (FINICITY / MX), the browser
 needs somewhere to land back in *your* app. Pass a `redirect_url` when you start
-the connection and we bounce the member back to it with a short-lived
-`ls_token`. Exchange that token server-side for the canonical connection id.
+the connection and we bounce the member back to it. What arrives there depends
+on the bank's source:
+
+- **MX:** a short-lived `ls_token`. Exchange that token server-side for the
+  connection id. The diagram and steps below show this path.
+- **Finicity:** the member passes through LedgerSync's own return page, which
+  uses up the token and sends the browser on to your `redirect_url` with
+  `status` and `connection_id`. There is no `ls_token` to verify.
+- **FDE:** `redirect_url` is ignored. The member signs in on a LedgerSync-hosted
+  page, and nothing sends them back to your app.
+
+For a new connection, the `connection_id` you get this way is the placeholder
+`con_<uuid>` from the initiate operation, not the canonical
+`con_<SOURCE>_<id>`. Take the canonical id from the `connection.active` webhook
+or `GET /v3/clients/{client_id}/connections`.
 
 ```mermaid
 sequenceDiagram
@@ -191,11 +206,20 @@ sequenceDiagram
   </Step>
 
   <Step title="Member lands back on your callback with an ls_token">
-    After the widget completes, the browser is redirected to your
+    After the MX widget completes, the browser is redirected to your
     `redirect_url` with an `ls_token` query parameter:
 
     ```
     https://app.acme.com/ledgersync/callback?ls_token=eyJhbGciOiJIUzI1NiJ9...
+    ```
+
+    A Finicity bank lands with `status` and `connection_id` instead, and no
+    `ls_token`. `status` is `connected` when the bank was linked, `failed` when
+    Finicity's page reported an error, or else the reason Finicity's page gave
+    (`unknown` when it gave none):
+
+    ```
+    https://app.acme.com/ledgersync/callback?status=connected&connection_id=con_9f1c2b7a-3e4d-4a11-8c2f-77e9b0d15a42
     ```
   </Step>
 
@@ -214,14 +238,19 @@ sequenceDiagram
     ```json Response
     {
       "redirect_url": "https://app.acme.com/ledgersync/callback",
-      "connection_id": "con_FINICITY_41294",
+      "connection_id": "con_9f1c2b7a-3e4d-4a11-8c2f-77e9b0d15a42",
       "client_id": "cli_123",
       "flow": "connect"
     }
     ```
 
-    `connection_id` is the canonical `con_SOURCE_id` you use everywhere else
-    (accounts, transactions, statements). `flow` names the call that made the
+    For a new connection, `connection_id` is the placeholder `con_<uuid>` from
+    the initiate operation, not the canonical `con_SOURCE_id` you use everywhere
+    else (accounts, transactions, statements): `GET /v3/connections/{connection_id}`
+    refuses it with `400`. Take the canonical id from the `connection.active`
+    webhook or `GET /v3/clients/{client_id}/connections`, as in
+    [The two id formats](/guides/connection-lifecycle#the-two-id-formats).
+    `flow` names the call that made the
     token: `connect` here. A token from
     `POST /v3/connections/{connection_id}/reauthorize` says `reauthorize`, and
     LedgerSync's own return page reads those, so your callback gets `connect`.
@@ -261,14 +290,17 @@ open the URL as a full-page redirect (web) or in a system/webview (mobile).
 Don't try to frame it.
 
 When you set a `redirect_url`, the member lands back on it after a successful
-connect with a single-use `ls_token` appended:
+connect to an MX bank with a single-use `ls_token` appended:
 
 ```
 https://yourapp.com/return?ls_token=eyJhbGci...
 ```
 
 Verify it server-side with `POST /v3/connections/redirect-token/verify` to read
-the resulting `connection_id`.
+the resulting `connection_id`. A Finicity bank lands with `status` and
+`connection_id` instead, and an FDE bank does not come back to your app (see the
+[redirect flow](#redirect-flow)). For a new connection that `connection_id` is
+the placeholder `con_<uuid>`: take the canonical id from `connection.active`.
 
 <Warning>
   `ls_token` arrives **only** on your `redirect_url` query string — never through
@@ -283,7 +315,7 @@ The MX Connect wrapper page (the `widget_url` returned for MX connections) is th
 
 ```js
 window.parent.postMessage(
-  { ls: true, type: "ls/mx/memberConnected", connection_id: "con_MX_..." },
+  { ls: true, type: "ls/mx/memberConnected", connection_id: "con_9f1c2b7a-3e4d-4a11-8c2f-77e9b0d15a42" },
   "*"
 );
 ```
@@ -295,7 +327,8 @@ window.addEventListener("message", (event) => {
   if (event.origin !== "https://api.ledgersyncappv2.com") return; // ALWAYS check
   if (!event.data || event.data.ls !== true) return;
   if (event.data.type === "ls/mx/memberConnected") {
-    // event.data.connection_id is live — now fetch its data
+    // The member finished. event.data.connection_id is the placeholder con_<uuid>
+    // from initiate: take the canonical id from connection.active, then fetch data
   }
 });
 ```
@@ -351,9 +384,10 @@ and opens OAuth in a new tab:
 </Warning>
 
 Detecting completion **without a redirect** is exactly what the `postMessage` is
-for: after the origin check, listen for `type === "ls/mx/memberConnected"` and
-use `event.data.connection_id`. You never need a `redirect_url` to know the
-member finished.
+for: after the origin check, listen for `type === "ls/mx/memberConnected"`. Its
+`event.data.connection_id` is the placeholder `con_<uuid>` the initiate
+operation returned, not the canonical id: take that from `connection.active`.
+You never need a `redirect_url` to know the member finished.
 
 ### What you cannot iframe
 
@@ -361,7 +395,7 @@ member finished.
 | --- | --- | --- |
 | MX Connect wrapper (`widget_url`) | Yes | Passive; posts a completion signal, navigates its own window |
 | Hosted pick-and-connect (`/v3/connect-session`) | **No** | Served with `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'` — it's a credential-adjacent action surface |
-| Finicity Connect (`widget_url`) | **No** | Mastercard does not support its Connect page inside your own iframe by default. It keeps the same passive redirect contract as the MX wrapper: open it with a redirect, in a new tab, or with Mastercard's Connect Web SDK ([below](#opening-the-finicity-widget)) |
+| Finicity Connect (`widget_url`) | **No** | Mastercard does not support its Connect page inside your own iframe by default. It sends the member back to your `redirect_url` with `status` and `connection_id`, not `ls_token` ([Redirect flow](#redirect-flow)). Open it with a redirect, in a new tab, or with Mastercard's Connect Web SDK ([below](#opening-the-finicity-widget)) |
 
 For the hosted `connect-session` page, use a redirect or open it in a new tab —
 framing it will be blocked by the browser.
@@ -374,8 +408,8 @@ says support for showing Connect in your own iframe "is not available by
 default". Open it one of these ways instead:
 
 - **A full-page redirect or a new tab.** The simplest path. With a
-  `redirect_url`, the member comes back to it with `ls_token`, as in the
-  [redirect flow](#redirect-flow).
+  `redirect_url`, the member comes back to it with `status` and
+  `connection_id` (no `ls_token`), as in the [redirect flow](#redirect-flow).
 - **Mastercard's [Connect Web SDK](https://developer.mastercard.com/open-finance-us/documentation/connect/integrating/sdk/web-sdk/).**
   To keep the member on your page, give the SDK the same `widget_url`. The SDK
   shows Connect in its own modal or in a popup window, and opens an OAuth
@@ -383,7 +417,7 @@ default". Open it one of these ways instead:
 
 <Warning>
   With the Web SDK, learn the result from the `connection.active` webhook, not
-  from the `ls_token` redirect: the SDK reports what happened through its own
+  from the redirect to your `redirect_url`: the SDK reports what happened through its own
   event handlers. The connection goes `active` from Mastercard's own
   notification to LedgerSync, however you opened the page.
 </Warning>

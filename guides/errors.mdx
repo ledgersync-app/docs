@@ -59,7 +59,7 @@ every error. The rest appear only when they apply.
 | `405` | Right route, wrong HTTP method | Use the method the API reference documents. |
 | `409` | Conflict: a reused `Idempotency-Key`, or a stale `row_version` | For a stale `row_version`, re-fetch then retry. For an idempotency conflict see the note below — when `Retry-After` is present, retry with the **same** key. |
 | `422` | Accepted but couldn't be processed (statement extraction) | Read the operation's `error.message`; fix the input. |
-| `429` | Rate limit against **your** quota | Back off with jitter; honor `Retry-After`. |
+| `429` | Rate limit against **your** quota | Back off with jitter; honor `Retry-After` when present. |
 | `5xx` | Our side or the bank's side | Retry with backoff; escalate with the trace id. On a `POST`, retry with the **same** `Idempotency-Key` — see the note below. |
 
 ## Error-code catalog
@@ -128,7 +128,7 @@ the [desktop app linking](#desktop-app-linking-ledgersync-mcp-only) errors.
 
 | Code | HTTP | When it fires | What to do |
 | --- | --- | --- | --- |
-| `rate_limit_exceeded` | 429 | More requests than the per-key limit. `X-RateLimit-Reset` / `Retry-After` describe the window. Also returned by `POST /connections/{id}/refresh` when the customer's **daily refresh budget** is spent - a separate budget from the request-rate limit, because every refresh is a real aggregation at the bank. | Back off and retry after `Retry-After`. For refresh specifically, spread refreshes out rather than retrying straight away; active connections already refresh once a day on their own. |
+| `rate_limit_exceeded` | 429 | More requests than the per-key limit. `X-RateLimit-Reset` / `Retry-After` describe the window. Also returned by `POST /connections/{id}/refresh` when the customer's **daily refresh budget** is spent - a separate budget from the request-rate limit, because every refresh is a real aggregation at the bank. Only the per-key limit sends `Retry-After`: the refresh budget and the other [service-layer caps](/guides/going-live#service-layer-caps) send none. | Back off and retry after `Retry-After` when it is present, otherwise with exponential backoff and jitter. For refresh specifically, spread refreshes out rather than retrying straight away; active connections already refresh once a day on their own. |
 
 ### Connection refresh
 

@@ -31,9 +31,13 @@ curl https://api-sandbox.ledgersyncappv2.com/v3/clients \
 
 ## End-user tokens
 
-A few flows act on behalf of one specific end-user (for example, submitting an
-MFA answer mid-connection). Those use a separate, short-lived token you mint
-with your API key and hand to client-side code, never your `sk_` key itself.
+`POST /v3/clients/{client_id}/end-user-token` mints a separate, short-lived
+token with your API key: it is bound to one Client and expires after 5 minutes.
+It is meant for flows that act on behalf of one specific end-user from
+client-side code, so you never hand out your `sk_` key itself. No endpoint
+accepts this token yet. MFA is answered inside the widget, not through the
+API (see
+[MFA and reauthorization](/guides/connection-lifecycle#mfa-and-reauthorization)).
 
 ## Getting a trace id
 

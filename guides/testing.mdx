@@ -40,7 +40,7 @@ resolves the source from the catalog row, you don't pass a `source` field.
   <Card title="Ledgersync Bank (FDE)" icon="building-columns">
     `ins_a7397a8d0656e1b7`
 
-    FDE's credential-based extractor. Returns a LedgerSync-hosted connect page (not an aggregator widget); accepts any login, offers one account. The only sandbox bank that returns **check images**.
+    FDE's credential-based extractor. Returns a LedgerSync-hosted connect page (not an aggregator widget); accepts any login, offers one account. The only sandbox bank that returns **check images**. New connections to it do not complete at the moment (see FDE below).
   </Card>
 </CardGroup>
 
@@ -129,7 +129,7 @@ fastest way to prove your integration works end-to-end.
       -H "Authorization: Bearer sk_test_..."
     ```
 
-    Transaction ids follow the same shape: `txn_FINICITY_...`, `txn_MX_...`, or `txn_FDE_...`.
+    Transaction ids follow the same shape: `txn_FINICITY_...` or `txn_MX_...`. An FDE account returns an empty transaction list, so no `txn_FDE_...` id comes back.
   </Step>
 </Steps>
 
@@ -250,6 +250,15 @@ curl -X POST "https://api-sandbox.ledgersyncappv2.com/v3/clients/cli_.../connect
   -d '{"institution_id":"ins_a7397a8d0656e1b7"}'
 ```
 
+<Warning>
+At the moment new sandbox connections to Ledgersync Bank do not complete. The
+bank requires LedgerSync's desktop app (`GET /v3/institutions` shows
+`requires_desktop_app: true` for `ins_a7397a8d0656e1b7`), and the sandbox
+cannot pair the desktop app. FDE stops with "Desktop App Not Connected" and no
+account is created, so the steps below and the check routes cannot be run end to
+end in sandbox for now.
+</Warning>
+
 Open the returned `widget_url` and:
 
 <Steps>
@@ -260,7 +269,7 @@ Open the returned `widget_url` and:
     An account-selection form appears (one account is offered) → **Submit** to keep it.
   </Step>
   <Step title="Watch it finish">
-    FDE downloads the statements and check images, then fires `connection.active`. The connection id is `con_FDE_...` and transactions come back as `txn_FDE_...`.
+    FDE downloads the statements and check images, then fires `connection.active`. The connection id is `con_FDE_...`, and its accounts return an empty transaction list.
   </Step>
 </Steps>
 
@@ -316,7 +325,7 @@ curl -X POST "https://api-sandbox.ledgersyncappv2.com/v3/webhooks/subscriptions/
 The test delivery is signed with your **real** signing secret and bypasses the
 `event_types` filter, so it reaches your handler even for events you didn't
 subscribe to. It arrives as a `webhook.test` event, a safe way to confirm
-signature verification, your 2xx-within-30s response, and your `event_id` dedupe
+signature verification, your 2xx-within-10s response, and your `event_id` dedupe
 logic before real events flow.
 
 <Warning>
