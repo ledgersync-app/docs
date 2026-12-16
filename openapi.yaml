@@ -3564,7 +3564,7 @@ components:
 
         - `initiated`: Connection started, waiting for end-user or upstream to complete
         - `requires_action`: The end user has to act: answer MFA, re-enter credentials or reauthorize. `last_error` says which. When `last_error.is_user_actionable` is false (the institution locked the account) the action is at the bank itself, not in the widget
-        - `active`: Healthy, refreshing on schedule
+        - `active`: Healthy, refreshing on schedule. One of its accounts may still have stopped updating: that account's `not_updating_since` says since when
         - `failed`: The source or institution failed in a way the end user cannot fix; review `last_error`
         - `disconnected`: The connection no longer refreshes: the source stopped aggregating it (reconnect through reauthorization), LedgerSync could not refresh it, or it was deleted
       enum: [initiated, requires_action, active, failed, disconnected]
@@ -4163,6 +4163,22 @@ components:
             refresh went, as LedgerSync logged it, and is not proof that a
             value arrived.
         last_refreshed_at: { type: [string, 'null'], format: date-time }
+        not_updating_since:
+          type: [string, 'null']
+          format: date-time
+          description: >-
+            Set when this account has stopped updating while the rest of its
+            connection keeps working. The connection stays `active` and
+            `last_refreshed_at` keeps moving, so this field is how you tell:
+            the balances above are from this time, and newer transactions
+            are normally missing too. For an account that never had a
+            balance it is when the account was added. LedgerSync handles it
+            with the data provider, so there is nothing for the account
+            holder to fix and no reconnect link to send. Null again once the
+            account updates, and null on every other account, also when the
+            whole connection has a problem: its `status` and `last_error` say
+            so then. Only `FINICITY` accounts report it today.
+          example: "2026-04-21T05:10:30Z"
         oldest_transaction_date:
           type: [string, 'null']
           format: date
@@ -4201,9 +4217,8 @@ components:
             How the last refresh of each capability went, as LedgerSync
             logged it. Today the backend tracks status at the
             bank level — accounts within the same connection share this
-            snapshot. Per-account divergence (one account in a
-            connection failed but others succeeded) requires a backend
-            extension and is deferred.
+            snapshot. It does not show one account that stopped while the
+            others kept updating: read `not_updating_since` for that.
 
             It is not proof that data arrived. On FDE connections and
             accounts, `transactions` can read `succeeded` although FDE
