@@ -3,6 +3,18 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-16" tags={["AI connector"]}>
+  ## List a client's vendors without its customers
+
+  `ledgersync_list_setup_vendors` has a new `vendors_only`. With `kind: "client"` and `vendors_only: true`, a
+  QuickBooks client's customers are left out of the list, and nothing is read from QuickBooks for them. Use it before
+  `ledgersync_preview_categorize_transactions`, which takes vendors only. Without it, the list is the same as before.
+  See [For developers](/ai/developers).
+
+  - `ledgersync_list_audit_log` now also shows `ledgersync` as the AI app of a change your staff made in the LedgerSync
+    app's own AI chat. Until now it only meant work LedgerSync did on its own after an AI request.
+</Update>
+
 <Update label="2026-12-15" tags={["AI connector"]}>
   ## Your AI looks up the vendors your bank text does not name
 

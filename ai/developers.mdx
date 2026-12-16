@@ -129,7 +129,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_push_to_quickbooks` | Posts a previewed set of transactions into the client's QuickBooks | Yes |
 | `ledgersync_get_rules_setup` | Can a client's rules be set up (Manual and QuickBooks Online clients); counts of its categories, vendors, rules and waiting transactions (accounts hidden in LedgerSync left out); for a QuickBooks client, its QuickBooks connection and the transactions waiting for a link; can you make global rules; the limits; the client's last setups; how many global rules the firm keeps for clients on its other platform (Manual or QuickBooks Online), each with a client to read them through | No |
 | `ledgersync_list_setup_categories` | A client's categories or the firm's global categories, with GL codes (Manual), links, a suggested link for each global category the client does not link, and the LS-AI mark | No |
-| `ledgersync_list_setup_vendors` | A client's vendors (and, for a QuickBooks client, its customers) or the firm's global vendors, with the LS-AI mark | No |
+| `ledgersync_list_setup_vendors` | A client's vendors (and, for a QuickBooks client, its customers unless `vendors_only` is true) or the firm's global vendors, with the LS-AI mark | No |
 | `ledgersync_list_rules` | A client's rules or the firm's global rules, with conditions, category, payee, the LS-AI mark and, for a Manual client rule limited to some accounts, those accounts (a hidden or gone one flagged); with a `rule_id`, one of them in full: every condition, every category line of a client rule, its payee, whether it is on, and the rules just before and after it; the client's platform and, for the firm's global rules, which hold only the ones for clients on that platform, how many the firm keeps for clients on its other platform, with a client to list them through; with no client and `scope: "global"`, the firm's global rules for both platforms (Manual and QuickBooks Online), each with its platform, and each platform's count with a client to read them through | No |
 | `ledgersync_list_uncategorized_transactions` | A client's waiting transactions that no rule fills, grouped by bank text, largest groups first, and, at a QuickBooks client, the groups a global rule would file once a category is linked. Accounts hidden in LedgerSync are left out | No |
 | `ledgersync_preview_rules_setup` | Checks up to 100 rules with their new categories, links and vendors, and up to 50 changes to existing rules (edit, turn off, turn on, move, delete), a Manual client rule optionally limited to some of the client's accounts, and counts what each rule would fill, what a rule limited to accounts would take from other rules, and what each change would put back, keep or fill, for the client and at the firm's other clients (never counting an account hidden in LedgerSync); at a QuickBooks client, also what waits for a link and which other clients need one | No |
@@ -622,7 +622,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       clients added or edited, message templates saved, messages sent to clients, W-9 requests sent, reminded or
       cancelled, W-9s saved to QuickBooks, client facts saved, changed or removed, review decisions recorded or reopened, your firm's playbooks saved or removed, and every undo. Each entry says
       when, the client, who approved it, from which AI app (`claude`, `chatgpt`, `grok`, `cursor`, `other`, or
-      `ledgersync` for work LedgerSync did on its own after an AI request), what was done and, for work that runs in
+      `ledgersync` for a change made in the LedgerSync app's own AI chat and for work LedgerSync did on its own after
+      an AI request), what was done and, for work that runs in
       the background, its status now: `in_progress`, `done`, `partly_done`, `failed` or `undone`. A change made
       through `ledgersync_apply_ledger_changes`, and its undo, also carry `source`: the report or playbook the
       preview named, when the AI named one.
@@ -1208,7 +1209,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
     - `ledgersync_list_setup_vendors` lists the client's vendors (`kind: "client"`, ids `ven_c_...`) or the firm's
       global vendors (`kind: "firm"`, ids `ven_f_...`, with their `aliases`), narrowed by `query`, a page at a
       time. For a QuickBooks client, `kind: "client"` also lists its QuickBooks customers (ids `cus_c_...`), read
-      live from QuickBooks. Each row has a `type`: `vendor` or `customer`. When QuickBooks cannot be read, for
+      live from QuickBooks, unless `vendors_only` is `true`: then only the vendors are listed and counted, and nothing
+      is read from QuickBooks. Each row has a `type`: `vendor` or `customer`. When QuickBooks cannot be read, for
       example because the connection is broken, the answer says the customers are missing
       (`customers_unavailable: true`). Its `next_step` then says to reconnect QuickBooks only when
       `quickbooks_connection` is broken, and otherwise to list them again in a few minutes.

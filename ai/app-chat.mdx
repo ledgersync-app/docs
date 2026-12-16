@@ -1,7 +1,7 @@
 ---
 title: "Ask Ledgersync AI about your clients"
 sidebarTitle: "Ask Ledgersync AI"
-description: "Ledgersync AI is the chat in the LedgerSync app. Ask it about your clients' bank connections, statements and For review transactions, in plain words."
+description: "Ledgersync AI is the chat in the LedgerSync app. Ask it about your clients' bank connections, statements and For review transactions, in plain words. It can also accept transactions and set their payee and category, after your yes."
 mode: "frame"
 ---
 
@@ -57,9 +57,61 @@ Categorized** also keep the same dates.
 - What was deleted from your account: clients, bank connections and accounts.
 - How to do something in LedgerSync.
 
+## Make a change
+
+Ledgersync AI can also do the work for you. It shows you what would change first, and changes nothing until you say
+yes.
+
+<AiStep id="ask-change" n={1} total={4} title="Ask for the change">
+
+Say what you want, and for which client. For example: *"Accept the transactions a rule filed for Acme."*
+
+</AiStep>
+
+<AiStep id="check-change" n={2} total={4} title="Check what would change">
+
+The chat shows the transactions in a table. It also shows the ones it can't change, and why.
+
+</AiStep>
+
+<AiStep id="say-yes" n={3} total={4} title="Type yes">
+
+Type **yes** and press **Ctrl + Enter** (**Cmd + Enter** on a Mac). LedgerSync makes the change and shows you what
+changed. Type **no** to cancel.
+
+</AiStep>
+
+<AiStep id="undo-change" n={4} total={4} title="Changed your mind? Type undo">
+
+Type **undo** right after the change. The chat shows what would go back, and waits for your yes again.
+
+</AiStep>
+
 <AiNote tone="gray">
 
-**The chat only reads.** It doesn't change anything in LedgerSync.
+**Not yet for clients whose books are in QuickBooks.** For them, use the LedgerSync app, or an AI assistant connected
+to LedgerSync.
+
+</AiNote>
+
+<AiBox id="change-examples" title="What you can ask for">
+
+- **Accept transactions.** They move from For review to Categorized. For example: *"Accept the transactions a rule
+  filed for Acme in November, except the ones coded to 8001."*
+- **Set payees and categories.** For transactions no rule filed. They stay in For review until you accept them. For
+  example: *"Set the payees and categories of the uncategorized transactions for Acme."*
+- **Undo** either one, in the same chat.
+
+</AiBox>
+
+<AiNote tone="gray">
+
+**Good to know.**
+
+- A change waits 30 minutes for your yes, an undo 15 minutes. After that, ask again.
+- Only the person who asked for a change can say yes to it.
+- The chat does one change at a time. A new one replaces the one that waits.
+- Every change shows on the **AI changes** page, with who said yes. See [What the AI changed](/ai/ai-changes).
 
 </AiNote>
 
@@ -131,7 +183,8 @@ On the same page, under **Teammates**, click the switch beside the person. It sa
 - An answer about a client is paid from that client's credit first. An answer about several clients is shared evenly
   between their credits. An answer that names no client is shared evenly between the credits of all your clients.
 - Once a client's credit is used up, each answer about them costs what the AI costs us, plus 50%.
-- Answers about how to use LedgerSync are free.
+- Answers about how to use LedgerSync are free. So is typing **yes** or **no** to a change the chat just showed you,
+  or **undo** right after it.
 - Your limits count only the charges, not what the free credit pays.
 
 ## On your bill
