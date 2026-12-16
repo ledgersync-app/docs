@@ -476,7 +476,7 @@
         },
         "responses": {
           "200": {
-            "description": "Statements were successfully refreshed",
+            "description": "Statements were successfully refreshed, with an empty body. When one of them failed, the body is the reason as text",
             "content": {
               "application/json": {
                 "schema": {
@@ -487,6 +487,16 @@
           },
           "203": {
             "description": "Some statements require MFA. Need to call */api/v2/statements/refresh/mfa* with the answer to the MFA challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementRefreshResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Every statement was skipped. The body is the reason as text, for example that the monthly refresh limit has been reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -514,7 +524,7 @@
           "statement-api"
         ],
         "summary": "Refresh bank statements with MFA",
-        "description": "## Refresh account statements with MFA (Multi Factor Authentication)\n\nThis API should be called only when the call to **/api/v2/statements/refresh** returns a MFA challenge, Http code: **203** or when the call to this API returns another MFA challenge.\n\n## Params\n\n**bankAccountId**: Id of the bank account to be refreshed.\n**accountId**: Id of the account to be refreshed.\n**pullIndex**: Represents the month to be refreshed. Please use the same value provided during the call to **/api/v2/statements/refresh**.\n**mfaRequest**: MFA challenge that could be a simple question, an image, a multiple choice question or multiple images.\n- **mfaSession**: Provided in the response of **/api/v2/statements/refresh**\n - **mfaBody**: Wrapper for questions.\n    - **questions**: Represents different types of challenges.\n        - **text**: Challenge text. E.g *Enter name of your first pet*.\n        - **image**: Not required.\n        - **choices**: Not required.\n        - **imageChoices**: Not required.\n        - **answer**: Answer to the question in text format.",
+        "description": "## Refresh account statements with MFA (Multi Factor Authentication)\n\nThis API should be called only when the call to **/api/v2/statements/refresh** returns a MFA challenge, Http code: **203** or when the call to this API returns another MFA challenge.\n\nOnce the bank takes the answer, the same call refreshes the statements that were still waiting behind the question, up to the next question. There is no need to call **/api/v2/statements/refresh** again for them.\n\n## Params\n\n**bankAccountId**: Id of the bank account to be refreshed.\n**accountId**: Id of the account to be refreshed.\n**pullIndex**: Represents the month to be refreshed. Please use the same value provided during the call to **/api/v2/statements/refresh**.\n**mfaRequest**: MFA challenge that could be a simple question, an image, a multiple choice question or multiple images.\n- **mfaSession**: Provided in the response of **/api/v2/statements/refresh**\n - **mfaBody**: Wrapper for questions.\n    - **questions**: Represents different types of challenges.\n        - **text**: Challenge text. E.g *Enter name of your first pet*.\n        - **image**: Not required.\n        - **choices**: Not required.\n        - **imageChoices**: Not required.\n        - **answer**: Answer to the question in text format.",
         "operationId": "mfaRefreshStatements",
         "parameters": [
           {
@@ -538,7 +548,7 @@
         },
         "responses": {
           "200": {
-            "description": "Statements were successfully refreshed",
+            "description": "Statements were successfully refreshed, with an empty body. When the statement that asked failed, for example because the bank refused the answer, the body is the reason as text. When that statement was refreshed and something failed after it, the body lists every part, the failed ones with their reason",
             "content": {
               "*/*": {
                 "schema": {
@@ -3427,7 +3437,10 @@
               "MFA",
               "ERROR",
               "FAILED",
-              "STMT_NOT_AVAILABLE"
+              "STMT_NOT_AVAILABLE",
+              "NOT_EXECUTED",
+              "ACCOUNT_CLOSED",
+              "IN_PROGRESS"
             ]
           },
           "bankAccountId": {
