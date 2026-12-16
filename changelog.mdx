@@ -4,6 +4,20 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-12-16" tags={["AI connector"]}>
+  ## Your firm decides which employees use the AI
+
+  A firm's owner and administrators can now turn the AI off for all employees at once, new ones included: in the
+  LedgerSync app, open **Permissions** and untick **Employees** beside **Use Ledgersync AI**. Employees then can't use
+  LedgerSync in an AI app, and the app's own chat stops answering them about a client's transactions and making changes.
+  The owner can still turn the AI on or off for one person. See [Choose who uses it](/ai/app-chat#teammates).
+
+  - A second new permission, **Save vendor lookup rules for every client**, lets employees save a rule for every client
+    when its vendor was looked up online. Until a firm ticks it, only the owner and administrators can, as before, and
+    an employee's rule is refused with `lookup_global_not_allowed`.
+  - Nothing changes for a firm that leaves both boxes as they are.
+</Update>
+
+<Update label="2026-12-16" tags={["AI connector"]}>
   ## List a client's vendors without its customers
 
   `ledgersync_list_setup_vendors` has a new `vendors_only`. With `kind: "client"` and `vendors_only: true`, a

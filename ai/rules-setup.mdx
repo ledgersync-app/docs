@@ -197,8 +197,10 @@ have to.
 3. It proposes a rule for that vendor, for this client or for every client, so its transactions file themselves next
    time. You say yes or no, as for any rule.
 
-- **For every client: the owner or an administrator.** When your AI found the vendor online, only the firm owner or
-  an administrator can save the rule for every client. Everyone else can save it for one client.
+- **Who can save it for every client.** When your AI found the vendor online, only the firm owner or an administrator
+  can save the rule for every client. Everyone else can save it for one client. To let your employees save it for
+  every client too, the owner or an administrator opens **Permissions** in the LedgerSync app and ticks **Employees**
+  beside **Save vendor lookup rules for every client**. An employee also needs **Manage Global Rules** for it.
 - **What LedgerSync checks.** LedgerSync does not see the search. It checks the 70%, and who can save the rule for
   every client, only on a rule your AI marks as found online. It tells your AI to mark every one.
 - **When you look at a client's For review transactions.** If some have no vendor and no rule, and the bank text does
@@ -571,8 +573,9 @@ finishes. Undoing global rules, global categories, global vendors or changes to 
 - **Global rules need permission.** To make or change a global rule, your LedgerSync login needs
   **Manage Global Rules**. The firm owner and administrators always have it. Employees have it unless the owner or
   an administrator turned it off. They do that in the LedgerSync app: they click their name at the top, then **Permissions**.
-  A global rule whose vendor your AI looked up online is only for the firm owner and administrators: see
-  [Vendors your AI looks up online](#vendors-looked-up-online).
+  The same permission covers the vendors, categories and aliases that all your clients share.
+  A global rule whose vendor your AI looked up online is only for the firm owner and administrators, unless your firm
+  lets its employees save one too: see [Vendors your AI looks up online](#vendors-looked-up-online).
 
 </Accordion>
 
@@ -653,7 +656,7 @@ says **(MCP)** next to it) and press **Enter**. Then tell it the client.
 | It cannot find the client | Ask "Find my client ..." first. Not the firm owner or an administrator? You see only the clients assigned to you in LedgerSync. |
 | You cannot make or change global rules | Your LedgerSync login needs **Manage Global Rules**. Make it a client rule, or ask your firm owner. |
 | The online search is under 70% sure of a vendor | Tell the AI who the vendor is, or say that the one it found is right. Then it previews the rule again. |
-| Only the owner or an admin can save a rule for every client when its vendor was looked up online | Make it a rule for this client only. Or ask your firm owner or an administrator to make it. |
+| You need the permission **Save vendor lookup rules for every client** | Make it a rule for this client only. Or ask your firm owner or an administrator to make it. They can also give your firm's employees the permission: see [Vendors your AI looks up online](#vendors-looked-up-online). |
 | It cannot look a vendor up online | Web search is off in your AI app: see [Vendors your AI looks up online](#vendors-looked-up-online). Or tell the AI who the vendor is. |
 | Some items were refused in the preview | The AI says why for each one. Answer its questions, or leave them out, and ask it to preview again. Nothing has changed yet. |
 | Some items failed | The AI says which ones and why. The rest was saved. Fix the reason, then ask the AI to preview the missing ones again. |
@@ -780,7 +783,8 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
       that shows it, how `sure` the AI is (0 to 100) and, once the user said it is the right vendor,
       `confirmed: true`. Under 70, the preview refuses the rule as `lookup_not_sure` until it is confirmed. A
       global rule with it is refused as `lookup_global_not_allowed`, confirmed or not, unless the person is the firm's
-      owner or an administrator. LedgerSync searches nothing itself, so it makes both checks only on a rule that has
+      owner, an administrator, or an employee whose firm ticked **Save vendor lookup rules for every client** on its
+      **Permissions** page. LedgerSync searches nothing itself, so it makes both checks only on a rule that has
       `looked_up`.
     - The client's own category, vendor and customer ids (`cat_c_...`, `ven_c_...`, `cus_c_...`) are sealed to the
       client: the id, a dot and 8 more characters. A preview takes each one back only for that client: one from
