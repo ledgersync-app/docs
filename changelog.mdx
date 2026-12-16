@@ -4,6 +4,18 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-12-16" tags={["AI connector"]}>
+  ## Your AI sees who is assigned to each client
+
+  `ledgersync_find_clients` now lists, on each client, `staff`: the people assigned to that client in LedgerSync, by
+  name. Ask your AI which clients a staff member has, or to group your clients by staff. Its new `staff` input lists
+  only one person's clients. See [For developers](/ai/developers).
+
+  - An employee sees staff only on the clients assigned to them, as in the LedgerSync app.
+  - `staff` is a new input: reconnect in Claude, or click **Refresh** in ChatGPT on a copy added by hand, then start a
+    new chat, before your AI can use it. The staff on each client reaches every app at once.
+</Update>
+
+<Update label="2026-12-16" tags={["AI connector"]}>
   ## Your firm decides which employees use the AI
 
   A firm's owner and administrators can now turn the AI off for all employees at once, new ones included: in the

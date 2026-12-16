@@ -77,7 +77,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | Tool | What it does | Changes data |
 | --- | --- | --- |
 | `ledgersync_get_account_status` | Which firm and login it is connected as; is the connection ready; sandbox or live; refreshes left | No |
-| `ledgersync_find_clients` | Finds clients by name, email or QuickBooks company name, and the firm's own accounts, each with the id and the name the other client tools take together; says how many clients match in all and, with no search, how many have banks connected and how many need attention; when a search matches nothing, also lists the newest clients the person sees, up to 10, so the AI asks the user which one they mean | No |
+| `ledgersync_find_clients` | Finds clients by name, email or QuickBooks company name, and the firm's own accounts, each with the id and the name the other client tools take together; says how many clients match in all and, with no search, how many have banks connected and how many need attention; when a search matches nothing, also lists the newest clients the person sees, up to 10, so the AI asks the user which one they mean; each client lists the staff assigned to it, and a staff member's name lists only that person's clients | No |
 | `ledgersync_get_client_snapshot` | One call to start work on a client: its accounting ledger, whether QuickBooks is connected and the date its books are closed through, its first accounts with each one's latest statement, how many entries each review check flagged today, less the ones you decided on, the facts your firm saved about the client, how many lines LedgerSync drafted about it wait for your approval (and those lines, when asked), the client's own versions of playbooks, and the playbooks that fit, and its open W-9 requests | No |
 | `ledgersync_save_client_fact` | Saves, changes or removes one fact about a client that LedgerSync keeps for every chat, every staff member and every AI app, such as "uses Stripe for card payments" or "year ends in June", after you confirm the exact words. It also approves, fixes or removes the lines LedgerSync drafted about a client, after you say yes | Yes |
 | `ledgersync_get_playbook` | The step-by-step instructions of a playbook, such as `run_checklist`: your firm's own version when it has one (a client's own first, for a client's task), else LedgerSync's, the same steps its prompt gives. With no name, lists every playbook, your firm's included | No |
@@ -241,6 +241,22 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       Lights, LLC" all find a client whose QuickBooks company is "Harbor Lights, LLC". Each client shows it as
       `quickbooks_company`, left out when LedgerSync does not have it and on the firm's own accounts entry.
       `client_name` is always the client's name as listed, never `quickbooks_company`.
+    - `ledgersync_find_clients` also lists, on each client, `staff`: the names of the people assigned to that client
+      in LedgerSync, in alphabetical order, each name once, and an empty list when nobody is assigned. Names only,
+      never emails, and never on the firm's own accounts entry. An employee who sees only the clients assigned to them
+      sees staff on those clients only, each with everyone assigned to it. `staff` reaches every app at once.
+    - With `staff` as input, a person's name as listed in `staff` (up to 200 characters), the answer lists only the
+      clients assigned to that person, among the clients the person asking sees, and `staff_member` is the name it
+      matched. A whole name matches first, with capitals and extra spaces ignored; failing that, part of a name
+      ("Jane" for "Jane Roe") matches when it is part of exactly one name. Two people with the same name count as
+      one, and their clients are listed together. When the name is part of several names, or of none, no client is
+      listed: `staff_names` has the names to ask the user about (the names it is part of, or else every name the
+      person may ask about, up to 250) and `next_step` says to ask which one they mean. An owner or administrator may
+      name any of the firm's staff; an employee, the staff of the clients assigned to them, and gets only the clients
+      both are assigned to. With `staff`, the firm's own accounts entry and the bank counts are left out, a search
+      that matches nothing lists no `recent_clients`, and `next_cursor` pages through the same person's clients only.
+      `staff` is a new input, so an AI app that kept an older copy of the tools reloads them before it can use it (see
+      Tool updates below).
     - A search with a `query` that matches no client (`total` 0, and the firm's own accounts entry not listed) also
       returns `recent_clients`: the newest clients the person sees (the ones added to LedgerSync last), up to 10,
       newest first, each with its id and name as `clients` lists them. An employee's are the newest of the clients
