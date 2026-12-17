@@ -3510,9 +3510,9 @@ components:
             every read, so you can join our Clients back to your records
             without keeping a mapping table. Filter on it with
             `GET /v3/clients?external_id=`. Null when you never set one.
-        email: { type: [string, 'null'], format: email }
+        email: { type: [string, 'null'], format: email, description: Null when the client has no email. }
         name: { type: [string, 'null'] }
-        phone: { type: [string, 'null'], description: Contact phone number for the client. }
+        phone: { type: [string, 'null'], description: Contact phone number for the client. Null when it has none. }
         metadata:
           type: [object, 'null']
           additionalProperties: { type: string }
@@ -3546,9 +3546,22 @@ components:
         merged key by key, so send the complete set you want to keep.
       properties:
         external_id: { type: [string, 'null'], maxLength: 255, description: Your own identifier for this user. }
-        email: { type: [string, 'null'], format: email }
+        email:
+          type: [string, 'null']
+          format: email
+          maxLength: 254
+          description: >-
+            Send null or an empty string to remove the client's email; it then
+            reads back null. An address LedgerSync cannot store is refused with
+            400 invalid_request, and nothing is changed.
         name: { type: [string, 'null'] }
-        phone: { type: [string, 'null'], description: Contact phone number for the client. }
+        phone:
+          type: [string, 'null']
+          maxLength: 15
+          description: >-
+            Contact phone number for the client. Send null or an empty string
+            to remove it. A longer number is refused with 400 invalid_request,
+            and nothing is changed.
         metadata:
           type: [object, 'null']
           additionalProperties: { type: string }
