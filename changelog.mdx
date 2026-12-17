@@ -3,6 +3,20 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-17" tags={["Clients"]}>
+  ## Remove a client's email or phone
+
+  `PATCH /v3/clients/{client_id}` with `"email": null` or `"email": ""` now removes the client's email, and
+  `"phone": null` removes its phone, as `"phone": ""` already did. Until now an email sent as null or empty failed with
+  a `502`, and a phone sent as null kept the number.
+
+  - A client with no email now reads back `"email": null`, also one created without an email. Until now it showed an
+    address ending in `@no-reply.v3.ledgersyncappv2.com` that LedgerSync made up for it. A removed phone reads back
+    `"phone": null` instead of `""`.
+  - On `PATCH`, an email LedgerSync cannot store, or a phone longer than 15 characters, is now refused with `400`
+    `invalid_request` and `error.param` naming the field, and nothing is changed. Until now it failed with a `502`.
+</Update>
+
 <Update label="2026-12-16" tags={["AI connector"]}>
   ## Your AI sees who is assigned to each client
 
