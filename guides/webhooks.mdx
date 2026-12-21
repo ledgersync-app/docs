@@ -482,6 +482,12 @@ as LedgerSync logged it. It is not proof that data arrived: an FDE event reads
 `statements` can read `succeeded` when no statement came. Re-read the account's
 transactions, statements or [checks](/guides/checks) to see what arrived.
 
+On live keys, a read of a connection whose bank serves no statements shows
+`statements` as `unsupported` (see
+[Per-capability health](/guides/connection-lifecycle#per-capability-health)).
+Its events keep the source's promise and report each refresh as before, so an
+event can show `statements` differently from a read.
+
 `current_balance` is normalized exactly as it is on `GET /accounts`: positive is
 value the client holds, negative is value they owe. The two surfaces agree, so a
 credit card read from the API and the same card seen on this event carry the

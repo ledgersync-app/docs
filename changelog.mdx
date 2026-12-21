@@ -3,6 +3,21 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-21" tags={["Connections", "Accounts"]}>
+  ## Statements read unsupported on a bank that serves none
+
+  On live keys, a connection whose bank serves no statements now shows `statements` as `never` in its
+  `expected_capabilities`, and as `unsupported` in `realized_capabilities` on the connection and its accounts. Until
+  now it could read `failed`, as if a statement feed had broken. This applies to
+  `GET /v3/clients/{client_id}/connections`, `GET /v3/connections/{connection_id}`, `GET /v3/accounts` and
+  `GET /v3/accounts/{account_id}`.
+
+  - A bank serves no statements when its `GET /v3/institutions` entry says it offers none, the connection never
+    received one, and, for `FINICITY`, no connection at the same bank received one in the last year.
+  - Sandbox connections and webhooks are unchanged: they keep the source's promise. See
+    [Per-capability health](/guides/connection-lifecycle#per-capability-health).
+</Update>
+
 <Update label="2026-12-17" tags={["Clients"]}>
   ## Remove a client's email or phone
 
