@@ -3629,9 +3629,11 @@ components:
       type: object
       description: |
         Promise for each capability we may deliver on a connection, set
-        by the connection's source (its route), not read from the bank's
-        catalog entry. Exhaustive: every capability key is always present
-        so integrators don't need to branch on key existence.
+        by the connection's source (its route), except that `statements`
+        is `never` on a connection whose bank serves no statements (see
+        `expected_capabilities` on `Connection`). Exhaustive: every
+        capability key is always present so integrators don't need to
+        branch on key existence.
       required: [transactions, balance, available_balance, statements, check_images]
       properties:
         transactions:      { $ref: '#/components/schemas/ExpectedCapability' }
@@ -3737,8 +3739,8 @@ components:
           description: |
             Promise for each capability we may deliver on this
             connection, set by the connection's source (its route) and
-            the same for every bank on that route. It is not read from
-            the bank's catalog entry. Plaid-style 4-tier:
+            the same for every bank on that route, except for the
+            statements case below. Plaid-style 4-tier:
             `always`/`usually`/`sometimes`/`never`; LedgerSync emits
             `always`, `sometimes` or `never` today. Present on every read
             of the connection (`GET /v3/clients/{client_id}/connections`
@@ -3756,6 +3758,18 @@ components:
             - `FDE`: `transactions` sometimes, `balance` sometimes,
               `available_balance` never, `statements` always,
               `check_images` always.
+
+            `statements` is `never` on a connection whose bank serves no
+            statements: the bank's `GET /v3/institutions` entry says it
+            offers none, the connection never received one, and, for
+            `FINICITY`, no connection at the same bank received one in
+            the last year. Its `realized_capabilities.statements`, and its
+            accounts', then read `unsupported` instead of the `failed` or
+            `pending` of pulls the bank refuses. Live keys only: sandbox
+            connections keep the source's promise. Webhooks are
+            unchanged: they carry the source's promise, and
+            `account.refresh.completed` and `account.refresh.failed`
+            report each refresh as before.
 
             To know what one bank offers, read `capabilities` on its
             `GET /v3/institutions` entry. Those flags combine every source
