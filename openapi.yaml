@@ -485,9 +485,77 @@ paths:
         old "add/lite" widget for integrators who don't want to build their
         own bank picker.
 
-        Call this with your normal API key. Optionally pass a `redirect_url`
-        (which must be on your environment's allowlist) to send the member
-        back to your app after they finish connecting.
+        Call this with your normal API key. Every body field is optional.
+
+        ### Ask for the data you need
+
+        Send `capabilities` to say what you need: `transactions`,
+        `statements`, `check_images`, or any mix of them. The link then
+        lists only banks that can give all of them. The member only picks
+        the bank: the page asks nothing about data, and LedgerSync picks
+        the connection or connections to make.
+
+        Some banks need two sign-ins to give everything you asked for, for
+        example one for transactions and one for statements. The page tells
+        the member before the first one and brings them back for the next.
+        Each sign-in makes its own connection, with its own
+        `connection.active` webhook. If the member stops after the first,
+        you have only the first connection.
+
+        Without `capabilities` and the option below, the link lists every
+        bank LedgerSync can connect, and the member makes one connection at
+        a time.
+
+        ### Let the member choose the data
+
+        Send `member_chooses_capabilities` as `true` and the page asks. The
+        member picks their bank, then ticks what they want to connect:
+        transactions, statements, check images, or any mix of them.
+        LedgerSync picks the connection or connections to make, and some
+        banks need two sign-ins here too.
+
+        This link lists every bank, also the ones that can't give all the
+        data. When the bank can't give something the member ticked, the
+        page says so, and the member can continue without it or try another
+        bank. So you can get less than you need. When you must have the
+        data, send `capabilities` without this option.
+
+        Send both and `capabilities` is only what is ticked at first. The
+        member can change it.
+
+        What the member ticks decides which connections are made. It
+        doesn't limit what you can read from those connections.
+
+        ### Returning the member to your app
+
+        Send `redirect_url` to have LedgerSync send the member's browser to
+        your app after the last sign-in. It must exactly match one of the
+        redirect URLs allowlisted for this environment (scheme, host, port
+        and path). What is added to it depends on the connection's source:
+
+        - **Finicity and FDE**: `status` and `connection_id` query
+          parameters. `status` is `connected` on success.
+        - **MX**: an `ls_token` query parameter. Verify it at
+          `POST /connections/redirect-token/verify` to read the
+          `connection_id`.
+
+        For Finicity and MX that `connection_id` is the placeholder
+        `con_<uuid>`. For FDE it is the real id (`con_FDE_<id>`). After two
+        sign-ins it names only the last connection, so list them all with
+        `GET /clients/{client_id}/connections`.
+
+        If the member cancels or the sign-in fails, a Finicity bank also
+        sends them to `redirect_url`, with another `status` such as
+        `failed` or `exit`. On MX and FDE the member is not sent back and
+        stays on the sign-in page.
+
+        When the bank needs two sign-ins, the first one never sends the
+        member to your app. It returns them to the link in the same cases:
+        always for Finicity, on success only for MX and FDE.
+
+        `status` and `connection_id` are not signed, and anyone can open
+        your URL with them. Confirm the outcome with the
+        `connection.active` webhook before acting on it.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -501,10 +569,41 @@ paths:
                   type: string
                   format: uri
                   description: |
-                    Where to send the member after a successful connect. Must
-                    exactly match one of your allowlisted redirect URLs for this
-                    environment. Omit to end on the connect widget's own success
-                    screen. A bank served through FDE ignores it.
+                    Where the member lands after the last sign-in, whatever the
+                    bank's source. Must exactly match one of your allowlisted
+                    redirect URLs for this environment. A Finicity or FDE bank
+                    adds `status` and `connection_id` query parameters, an MX
+                    bank adds `ls_token`. A URL too long to carry through the
+                    sign-in is refused with `400`. Omit it and the member ends
+                    on a LedgerSync page that says the bank is connected. That
+                    page never asks for a LedgerSync sign-in.
+                  example: https://partner.example/callback
+                capabilities:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    enum: [transactions, statements, check_images]
+                  description: |
+                    The data you need from the bank. Every value is required:
+                    the link lists only banks that can give all of them, and the
+                    member only picks the bank. Some banks need two sign-ins,
+                    each making its own connection. An empty array or any other
+                    value is refused with `400`. Omit it for a link that lists
+                    every bank LedgerSync can connect. With
+                    `member_chooses_capabilities`, nothing here is required: it
+                    is only what the page has ticked at first.
+                  example: [transactions, statements]
+                member_chooses_capabilities:
+                  type: boolean
+                  default: false
+                  description: |
+                    `true` makes the page ask the member what they want to
+                    connect: transactions, statements, check images, or any mix
+                    of them. The link then lists every bank, and when a bank
+                    can't give something they ticked, the page says so and they
+                    can continue without it. What they tick decides which
+                    connections are made, not what you can read from them.
       responses:
         '201':
           description: A hosted connect link.
@@ -535,7 +634,11 @@ paths:
                       `DELETE /v3/clients/{client_id}/connect-session/{sid}` with the
                       `sid` above.
         '400':
-          description: The request or `redirect_url` was invalid. Body carries the canonical `ErrorEnvelope`.
+          description: |
+            The request, `redirect_url`, `capabilities` or
+            `member_chooses_capabilities` was invalid, and no link was made.
+            `error.param` names the field. Body carries the canonical
+            `ErrorEnvelope`.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorEnvelope' }
@@ -645,8 +748,12 @@ paths:
         - **FDE** — we return a `widget_url` to a LedgerSync-hosted
           connect page where the end user enters their bank
           credentials and answers any security questions in-session.
-          Raw credentials are never sent to the API. This page ignores
-          `redirect_url`.
+          Raw credentials are never sent to the API. When you sent a
+          `redirect_url`, the page sends the user to it on success with
+          `status=connected` and `connection_id` query parameters. That
+          `connection_id` is the real one (`con_FDE_<id>`), not a
+          placeholder. If the user cancels or the sign-in fails, they
+          stay on the page.
 
         **Sandbox keys connect test banks only.** With an `sk_test_` key,
         a real bank that routes to Finicity or FDE is refused with `400
@@ -1133,7 +1240,8 @@ paths:
         sends the user on to your `redirect_url` with `status` and
         `connection_id` query parameters. A
         `POST /connections/{connection_id}/reauthorize` link made with a
-        `redirect_url` returns the same way.
+        `redirect_url` returns the same way, and so does a new FDE
+        connection.
 
         CORS-enabled so a browser-side integrator page can call this
         directly. No API key is required because the token itself is the
@@ -1229,6 +1337,11 @@ paths:
         (Finicity Connect / the MX wrapper page / the FDE connect page) to
         enter credentials. LedgerSync never collects bank credentials on this
         page.
+
+        A link made with `capabilities` lists only banks that can give all of
+        that data. A link made with `member_chooses_capabilities` lists every
+        bank and asks the member what to connect. On both, when the bank needs
+        two sign-ins, the member comes back to this page between them.
 
         No API key is required: the opaque session token in the query string
         is the capability. Tampered, expired, or revoked tokens render a static
@@ -3843,8 +3956,9 @@ components:
             `redirect_url` with an `ls_token` query parameter, while
             Finicity returns through LedgerSync's thank-you page, which
             uses up the token and adds `status` and `connection_id`. For
-            FDE it is LedgerSync's hosted connect page, which ignores
-            `redirect_url`. Same shape either way: open it
+            FDE it is LedgerSync's hosted connect page, which on success
+            also adds `status` and `connection_id`, there the real
+            `con_FDE_<id>`. Same shape either way: open it
             and wait for your redirect/webhook.
         expires_at: { type: string, format: date-time }
 
@@ -3947,7 +4061,13 @@ components:
         redirect_url:
           type: [string, 'null']
           format: uri
-          description: URL the widget redirects to on completion. FDE ignores it.
+          description: |
+            Where the user's browser goes when they finish. Must exactly match
+            one of your allowlisted redirect URLs for this environment. MX adds
+            an `ls_token` query parameter; Finicity and FDE add `status` and
+            `connection_id`. MX and FDE send the user there on success only.
+            For an FDE bank, a URL too long to carry through the sign-in is
+            refused with `400`.
         credentials:
           type: [object, 'null']
           deprecated: true
