@@ -1,22 +1,22 @@
 ---
-title: "Ask Ledgersync AI about your clients"
-sidebarTitle: "Ask Ledgersync AI"
-description: "Ledgersync AI is the chat in the LedgerSync app. Ask it about your clients' bank connections, statements and For review transactions, in plain words. It can also accept transactions and set their payee and category, after your yes."
+title: "Ask Ledgersync Chat AI about your clients"
+sidebarTitle: "Ask Ledgersync Chat AI"
+description: "Ledgersync Chat AI is the chat in the LedgerSync app. Ask it about your clients' bank connections, statements, transactions and rules, in plain words. It can also accept and categorize transactions, set up rules and send transactions to QuickBooks, after your yes."
 mode: "frame"
 ---
 
 import { AiPage, AiStep, AiNote, AiBox, AiStuck } from "/snippets/ai-ui.jsx";
 
-<AiPage title="Ask Ledgersync AI about your clients" subtitle="Ledgersync AI is the chat in the LedgerSync app. Ask it about your clients in plain words. It answers from their data in LedgerSync.">
+<AiPage title="Ask Ledgersync Chat AI about your clients" subtitle="Ledgersync Chat AI is the chat in the LedgerSync app. Ask it about your clients in plain words. It answers from their data in LedgerSync.">
 
 <AiNote tone="green">
 
-**Free until January 1, 2027.** Until then your firm can ask about your clients and make changes in the chat, at no
+**Free until January 11, 2027.** Until then your firm can ask about your clients and make changes in the chat, at no
 charge, with nothing to turn on. If your firm's owner turned it off, it stays off.
 
-**From January 1, your firm's owner turns it on first.** Until they do, the chat answers questions about bank
-connections, statements and how to use LedgerSync, but not about your clients' transactions, and it can't make
-changes. Are you the owner? Go to [Turn it on](#turn-on).
+**From January 11, your firm's owner turns it on first.** Until they do, the chat answers questions about bank
+connections, statements and how to use LedgerSync, but not about your clients' transactions and rules, and it can't
+make changes. Are you the owner? Go to [Turn it on](#turn-on).
 
 </AiNote>
 
@@ -24,7 +24,7 @@ changes. Are you the owner? Go to [Turn it on](#turn-on).
 
 <AiStep id="open" n={1} total={4} title="Open the chat">
 
-In the LedgerSync app, click **Ledgersync AI** in the menu on the left.
+In the LedgerSync app, click **Ledgersync Chat AI** in the menu on the left.
 
 </AiStep>
 
@@ -37,16 +37,16 @@ Enter** on a Mac). You can also click one of the questions on the chat's first s
 
 <AiStep id="read" n={3} total={4} title="Read the answer">
 
-The AI answers in plain words. For bank connections, statements and transactions, it also shows a table, with the
-time LedgerSync read it.
+The AI answers in plain words. For bank connections, statements, transactions and rules, it also shows a table, with
+the time LedgerSync read it.
 
 </AiStep>
 
 <AiStep id="open-page" n={4} total={4} title="Open it in LedgerSync">
 
-Click the button under the table or beside a row: **Open in For review**, **Open in Categorized**, **Open connection**
-or **Open statements**. LedgerSync opens that page for the same client. **Open in For review** and **Open in
-Categorized** also keep the same dates.
+Click the button under the table or beside a row: **Open in For review**, **Open in Categorized**, **Open
+connection**, **Open statements** or **Open rules**. LedgerSync opens that page for the same client. **Open in For
+review** and **Open in Categorized** also keep the same dates.
 
 </AiStep>
 
@@ -55,16 +55,18 @@ Categorized** also keep the same dates.
 - Which of your clients' bank connections need attention.
 - A client's bank connections, with each one's status and last refresh.
 - Which of a month's statements are in, and which are not in yet, late or missing.
-- A client's For review and categorized transactions, and the ones no rule has categorized yet. Not yet for clients
-  whose books are in QuickBooks.
+- A client's For review and categorized transactions.
+- Which of a client's transactions have no rule yet.
+- A client's rules, and your firm's global rules.
+- What the AI changed for your clients, in this chat or in an AI assistant.
 - The texts and emails LedgerSync sent a client to fix a bank connection, and what happened next.
 - What was deleted from your account: clients, bank connections and accounts.
 - How to do something in LedgerSync.
 
 ## Make a change
 
-Ledgersync AI can also do the work for you. It shows you what would change first, and changes nothing until you say
-yes.
+Ledgersync Chat AI can also do the work for you. It shows you what would change first, and changes nothing until you
+say yes.
 
 <AiStep id="ask-change" n={1} total={4} title="Ask for the change">
 
@@ -74,27 +76,30 @@ Say what you want, and for which client. For example: *"Accept the transactions 
 
 <AiStep id="check-change" n={2} total={4} title="Check what would change">
 
-The chat shows the transactions in a table. It also shows the ones it can't change, and why.
+The chat shows the transactions or the rules in a table. It also shows what it can't change, and why.
 
 </AiStep>
 
-<AiStep id="say-yes" n={3} total={4} title="Type yes">
+<AiStep id="say-yes" n={3} total={4} title="Click Yes">
 
-Type **yes** and press **Ctrl + Enter** (**Cmd + Enter** on a Mac). LedgerSync makes the change and shows you what
-changed. Type **no** to cancel.
+Click **Yes**, or type **yes** and press **Ctrl + Enter** (**Cmd + Enter** on a Mac). LedgerSync makes the change and
+shows you what changed. Click **No** to cancel.
+
+Setting up rules can take more than a minute. If the chat says *"LedgerSync is setting up the rules"*, wait a
+little and ask *"Is it done?"* to see the result.
 
 </AiStep>
 
-<AiStep id="undo-change" n={4} total={4} title="Changed your mind? Type undo">
+<AiStep id="undo-change" n={4} total={4} title="Changed your mind? Click Undo">
 
-Type **undo** right after the change. The chat shows what would go back, and waits for your yes again.
+Click **Undo** under the result, or type **undo** right after the change. The chat shows what would go back, and
+waits for your yes again.
 
 </AiStep>
 
 <AiNote tone="gray">
 
-**Not yet for clients whose books are in QuickBooks.** For them, use the LedgerSync app, or an AI assistant connected
-to LedgerSync.
+**Is the client connected to QuickBooks?** Its QuickBooks connection must work. If it is broken, reconnect it first.
 
 </AiNote>
 
@@ -104,7 +109,16 @@ to LedgerSync.
   filed for Acme in November, except the ones coded to 8001."*
 - **Set payees and categories.** For transactions no rule filed. They stay in For review until you accept them. For
   example: *"Set the payees and categories of the uncategorized transactions for Acme."*
-- **Undo** either one, in the same chat.
+- **Set up rules.** The AI suggests rules for transactions that have no rule, and shows what each rule would do. For
+  example: *"Suggest rules for Acme."* A client rule works for one client. A global rule works for every client of
+  your firm with the same accounting app, and needs **Manage Global Rules**. See
+  [Client rules and global rules](/ai/rules-setup#client-rules-and-global-rules).
+- **Change a rule.** Edit it, turn it off, move it or delete it. For example: *"Turn off the Amazon rule for
+  Acme."*
+- **Send to QuickBooks.** Transactions in Categorized go to the client's QuickBooks. For example: *"Send Acme's
+  Categorized transactions to QuickBooks."* A send can't be undone from LedgerSync.
+- **Undo** an accept, a payee and category change, or a rules setup, in the same chat. A vendor or category that a
+  setup added in QuickBooks stays there.
 
 </AiBox>
 
@@ -117,6 +131,9 @@ to LedgerSync.
 - The chat does one change at a time. A new one replaces the one that waits.
 - Payees and categories are set on up to 50 transactions at a time. When there are more, the chat says how many are
   left. Accept the first ones, then ask for the next.
+- Up to 25 rules are set up at a time.
+- Before a send, the chat says which QuickBooks accounts the transactions go to. Your yes confirms those accounts
+  have no bank feed in QuickBooks.
 - Every change shows on the **AI changes** page, with who said yes. See [What the AI changed](/ai/ai-changes).
 
 </AiNote>
@@ -126,7 +143,7 @@ to LedgerSync.
 - Each person sees only the clients they see in LedgerSync. An employee sees only the clients assigned to them.
 - Only the firm's owner sees what the AI costs. The owner sees this month's charges at the top of the chat.
 - The AI can be turned off for all your employees, or for one person: see [Choose who uses it](#teammates). A person
-  without it gets no answers about a client's transactions and can't make changes in this chat, and can't use
+  without it gets no answers about a client's transactions and rules, can't make changes in this chat, and can't use
   LedgerSync in an AI assistant. The chat still answers about bank connections, statements and how to use LedgerSync.
 
 ## Turn it on
@@ -135,7 +152,7 @@ For the firm's owner.
 
 <AiStep id="turn-on" n={1} total={5} title="Open the AI settings">
 
-Click your name at the bottom left, then **Settings**, then **Ledgersync AI**.
+Click your name at the bottom left, then **Settings**, then **Ledgersync Chat AI**.
 
 </AiStep>
 
@@ -175,9 +192,9 @@ From now on, the chat answers questions about your clients for everyone in your 
 - **All your employees.** Click your name at the bottom left, then **Settings**, then **Permissions**. Beside **Use
   Ledgersync AI**, untick **Employees**. Every employee loses the AI, and so does anyone you hire later. Tick the box
   again to give it back. An administrator can do this too.
-- **One person.** On the **Ledgersync AI** page, under **Teammates**, click the switch beside the person. What you set
-  for one person wins over the box: untick **Employees**, then turn on one employee, and that is the only employee
-  with the AI.
+- **One person.** On the **Ledgersync Chat AI** page, under **Teammates**, click the switch beside the person. What
+  you set for one person wins over the box: untick **Employees**, then turn on one employee, and that is the only
+  employee with the AI.
 
 Both save right away. Your firm's owner always has the AI. Administrators have it too, unless the owner turns it off for
 one of them.
@@ -191,25 +208,26 @@ one of them.
 - When a person reaches the daily limit, their answers about clients stop until the next day.
 - We email you when your firm has used 80% of its monthly limit, and again when it reaches it.
 - Questions about how to use LedgerSync keep working.
-- Until January 1, 2027, only the daily limit for each person applies.
+- Until January 11, 2027, only the daily limit for each person applies.
 
 ## What it costs
 
-- Until January 1, 2027, answers about your clients are free. Nothing asked before then is charged.
+- Until January 11, 2027, everything is free. Nothing asked before then is charged.
+- From then on, you pay only when the AI categorizes transactions: when it prepares their payees and categories, or
+  new or changed rules. Looking things up, accepting, sending to QuickBooks and undoing stay free.
 - Each of your clients gets a free $3 AI credit every month. What isn't used doesn't carry over to the next month.
-- An answer about a client is paid from that client's credit first. An answer about several clients is shared evenly
+- That answer is paid from the client's credit first. An answer about several clients is shared evenly
   between their credits. An answer that names no client is shared evenly between the credits of all your clients.
-- Once a client's credit is used up, each answer about them costs what the AI costs us, plus 50%.
-- Answers about how to use LedgerSync are free. So is typing **yes** or **no** to a change the chat just showed you,
-  or **undo** right after it.
+- Once a client's credit is used up, each of those answers costs what the AI costs us, plus 50%.
+- Answers about how to use LedgerSync are free. Clicking **Yes**, **No** or **Undo** is free too.
 - Your limits count only the charges, not what the free credit pays.
 
 ## On your bill
 
 - Each month's charges go on your first LedgerSync invoice after that month ends, as their own line,
   **Ledgersync AI**, with the month they cover.
-- To see this month's charges, click your name at the bottom left, then **Billing**. The **Ledgersync AI** card
-  shows what your firm was charged this month, your limits, and what each person was charged.
+- To see this month's charges, click your name at the bottom left, then **Billing**. The **Ledgersync Chat AI**
+  card shows what your firm was charged this month, your limits, and what each person was charged.
 
 <AiStuck />
 
