@@ -3,6 +3,26 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-22" tags={["Connections", "Clients"]}>
+  ## Hosted links can list only banks that give the data you need
+
+  `POST /v3/clients/{client_id}/connect-session` takes an optional `capabilities`: any of `transactions`, `statements`
+  and `check_images`. The link then lists only banks that can give all of them, and the member only picks the bank. See
+  [Ask for the data you need](/guides/connect-a-bank#ask-for-the-data-you-need).
+
+  - Some banks need two sign-ins to give everything. The page guides the member through both, and each one makes its
+    own connection.
+  - `redirect_url` now works on FDE banks too, on hosted links and on `POST /v3/clients/{client_id}/connections`. The
+    member lands on it with `status` and the real `connection_id` (`con_FDE_<id>`). Until now FDE ignored it.
+  - An FDE bank now checks `redirect_url` like the other sources: one that is not on your allowlist returns
+    `400 invalid_request`.
+  - A member who finishes a hosted link made without a `redirect_url` now ends on a LedgerSync page that says the bank
+    is connected. It never asks for a LedgerSync sign-in. See
+    [Where the member lands](/guides/connect-a-bank#where-the-member-lands).
+  - After a cancelled or failed sign-in, the member can go back to the same link and try again or pick another bank.
+  - Links made without `capabilities` still list every bank LedgerSync can connect.
+</Update>
+
 <Update label="2026-12-21" tags={["Connections", "Accounts"]}>
   ## Statements read unsupported on a bank that serves none
 

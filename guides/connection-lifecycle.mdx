@@ -145,7 +145,7 @@ A connection has **two** id formats over its life. Only one works for reads.
 </Warning>
 
 - **Placeholder** — `con_` followed by a UUID (e.g. `con_9f1c2b7a-3e4d-4a11-8c2f-77e9b0d15a42`). This is what a Finicity or MX initiate returns. It is valid **only** for the widget step.
-  It is also the `connection_id` a new connection brings back to your `redirect_url` (directly, or from `POST /v3/connections/redirect-token/verify`) and the one in the MX wrapper's `postMessage` (see [Connect a bank](/guides/connect-a-bank#redirect-flow)).
+  It is also the `connection_id` a new Finicity or MX connection brings back to your `redirect_url` (directly, or from `POST /v3/connections/redirect-token/verify`) and the one in the MX wrapper's `postMessage` (see [Connect a bank](/guides/connect-a-bank#redirect-flow)). A new FDE connection brings back the canonical id.
 - **Canonical** — `con_<SOURCE>_<bankAccountId>` (e.g. `con_FINICITY_41294`, `con_MX_1224`). This is the **only** id that works on `/accounts`, `/transactions`, and `/statements`.
 
 **Tell them apart by shape, not by where you got them.** The initiate operation writes its result once and never rewrites it, so a placeholder there stays a placeholder however long you poll. (FDE is the exception: it can return the canonical id at initiate. Checking the shape handles both without special-casing the source.)

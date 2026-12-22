@@ -119,6 +119,66 @@ sequenceDiagram
   sessions, so store the `sid` when you create the link.
 </Warning>
 
+### Ask for the data you need
+
+Add `capabilities` when you create the link, and it lists only banks that can
+give you that data. The member only picks their bank.
+
+```bash
+curl -X POST \
+  https://api-sandbox.ledgersyncappv2.com/v3/clients/cli_123/connect-session \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{"capabilities":["transactions","statements"],"redirect_url":"https://app.acme.com/ledgersync/callback"}'
+```
+
+| Value | The bank must give |
+| --- | --- |
+| `transactions` | Transactions |
+| `statements` | Bank statements |
+| `check_images` | Images of checks |
+
+- **Every value is required.** A bank that gives transactions but no statements
+  is not listed on the link above.
+- **Omit it** for a link that lists every bank LedgerSync can connect.
+- An empty array, or any other value, returns `400 invalid_request` with
+  `error.param` `capabilities`, and no link is made.
+- The response is the same with or without it.
+
+**What the member sees.** The page asks them to search for their bank to
+securely share the data you asked for, for example their transactions and
+statements. They pick the bank, and its sign-in opens in the same window.
+
+**Some banks need two sign-ins.** At some banks one connection can't give
+everything, for example when transactions and statements come from different
+sources. The page tells the member before they start, and brings them back for
+the second sign-in after the first. Each sign-in makes its own connection, so
+you get one `connection.active` webhook for each. If the member stops after the
+first, you have only that connection. List them with
+`GET /v3/clients/{client_id}/connections`.
+
+### Where the member lands
+
+Pass `redirect_url` when you create the link to bring the member back to your
+app. It must be on your allowlist, as in the [redirect flow](#redirect-flow).
+This works on every link, with or without `capabilities`.
+
+| | With `redirect_url` | Without it |
+| --- | --- | --- |
+| **The member finishes** | Your `redirect_url`, on every source | A LedgerSync page that says the bank is connected |
+| **They cancel or it fails, Finicity bank** | Your `redirect_url`, with a `status` other than `connected` | Back to your link, to try again or pick another bank |
+| **They cancel or it fails, MX or FDE bank** | They stay on the sign-in page | They stay on the sign-in page |
+
+When the bank needs two sign-ins, only the last one goes to your `redirect_url`.
+After the first, the member goes back to your link for the next. If they don't
+finish the first, a Finicity bank also sends them back to your link, and on MX
+and FDE they stay on the sign-in page. The `connection_id` you get names only
+the last connection.
+
+From a sign-in page, the browser's Back button takes the member back to your
+link, where they can try again or pick another bank. Members never need a
+LedgerSync account: the page they land on when they finish asks for no sign-in.
+
 ## Prefer to build your own picker?
 
 If you already have onboarding UI, skip the hosted page. Call
@@ -148,23 +208,31 @@ webhook, you just own the search box.
 
 ## Redirect flow
 
-When a member finishes on the aggregator widget (FINICITY / MX), the browser
+When a member finishes on the bank's sign-in page, the browser
 needs somewhere to land back in *your* app. Pass a `redirect_url` when you start
-the connection and we bounce the member back to it. What arrives there depends
-on the bank's source:
+the connection, or when you create a hosted link, and we bounce the member back
+to it. What arrives there depends on the bank's source:
 
 - **MX:** a short-lived `ls_token`. Exchange that token server-side for the
   connection id. The diagram and steps below show this path.
 - **Finicity:** the member passes through LedgerSync's own return page, which
   uses up the token and sends the browser on to your `redirect_url` with
   `status` and `connection_id`. There is no `ls_token` to verify.
-- **FDE:** `redirect_url` is ignored. The member signs in on a LedgerSync-hosted
-  page, and nothing sends them back to your app.
+- **FDE:** the member signs in on a LedgerSync-hosted page, which sends the
+  browser to your `redirect_url` with `status` and `connection_id`. There is no
+  `ls_token` to verify, and the `connection_id` is the real one
+  (`con_FDE_<id>`).
 
-For a new connection, the `connection_id` you get this way is the placeholder
-`con_<uuid>` from the initiate operation, not the canonical
+If the member cancels or the sign-in fails, a Finicity bank still sends them to
+your `redirect_url`, with another `status`. On MX and FDE they are not sent back.
+
+For a new Finicity or MX connection, the `connection_id` you get this way is the
+placeholder `con_<uuid>` from the initiate operation, not the canonical
 `con_<SOURCE>_<id>`. Take the canonical id from the `connection.active` webhook
 or `GET /v3/clients/{client_id}/connections`.
+
+`status` and `connection_id` are not signed, and anyone can open your URL with
+them. Confirm the connection with the webhook or that list before you act on it.
 
 ```mermaid
 sequenceDiagram
@@ -229,6 +297,13 @@ sequenceDiagram
 
     ```
     https://app.acme.com/ledgersync/callback?status=connected&connection_id=con_9f1c2b7a-3e4d-4a11-8c2f-77e9b0d15a42
+    ```
+
+    An FDE bank lands with the same two parameters, on success only, and with
+    the real connection id:
+
+    ```
+    https://app.acme.com/ledgersync/callback?status=connected&connection_id=con_FDE_5009
     ```
   </Step>
 
@@ -306,10 +381,11 @@ https://yourapp.com/return?ls_token=eyJhbGci...
 ```
 
 Verify it server-side with `POST /v3/connections/redirect-token/verify` to read
-the resulting `connection_id`. A Finicity bank lands with `status` and
-`connection_id` instead, and an FDE bank does not come back to your app (see the
-[redirect flow](#redirect-flow)). For a new connection that `connection_id` is
-the placeholder `con_<uuid>`: take the canonical id from `connection.active`.
+the resulting `connection_id`. A Finicity or FDE bank lands with `status` and
+`connection_id` instead (see the [redirect flow](#redirect-flow)). For a new
+Finicity or MX connection that `connection_id` is the placeholder `con_<uuid>`:
+take the canonical id from `connection.active`. For FDE it is the real
+`con_FDE_<id>`.
 
 <Warning>
   `ls_token` arrives **only** on your `redirect_url` query string — never through
