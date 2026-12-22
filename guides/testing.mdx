@@ -108,6 +108,11 @@ Open the `url` and search:
   work. In sandbox it returns check images but no statements, so use FinBank to
   read statements.
 
+To try a link where [the member chooses the data](/guides/connect-a-bank#let-the-member-choose-the-data),
+send `{"member_chooses_capabilities":true}`, open the `url` and pick **MX Bank**.
+Tick **Transactions** and **Statements**: the page says it can't get statements
+from MX Bank, and lets you continue with the transactions.
+
 ## The 60-second smoke test (FinBank)
 
 FinBank is Finicity's sandbox bank. It flips to `active` immediately, with no

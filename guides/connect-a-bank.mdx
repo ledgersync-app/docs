@@ -157,11 +157,36 @@ you get one `connection.active` webhook for each. If the member stops after the
 first, you have only that connection. List them with
 `GET /v3/clients/{client_id}/connections`.
 
+### Let the member choose the data
+
+Send `member_chooses_capabilities` as `true` when the member should decide. They
+pick their bank, and then the page asks what they want to connect: transactions,
+statements, check images, or any mix of them. LedgerSync picks the connection or
+connections to make, and some banks need two sign-ins here too.
+
+```bash
+curl -X POST \
+  https://api-sandbox.ledgersyncappv2.com/v3/clients/cli_123/connect-session \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{"member_chooses_capabilities":true,"capabilities":["transactions","statements"]}'
+```
+
+- **The link lists every bank**, also the ones that can't give all the data.
+- **`capabilities` is optional here.** It is only what is ticked at first, and
+  the member can change it. Leave it out and nothing is ticked.
+- **You can get less than you need.** When the bank can't give something the
+  member ticked, the page says so, and they can continue without it or try
+  another bank. When you must have the data, send `capabilities` without this
+  option.
+- **It doesn't limit what you can read.** What the member ticks decides which
+  connections are made. You can read everything those connections give.
+
 ### Where the member lands
 
 Pass `redirect_url` when you create the link to bring the member back to your
 app. It must be on your allowlist, as in the [redirect flow](#redirect-flow).
-This works on every link, with or without `capabilities`.
+This works on every link, with or without the options above.
 
 | | With `redirect_url` | Without it |
 | --- | --- | --- |

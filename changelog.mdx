@@ -4,6 +4,20 @@ description: "New features, improvements, and fixes to the LedgerSync v3 API. Ne
 ---
 
 <Update label="2026-12-22" tags={["Connections", "Clients"]}>
+  ## The member can choose the data on a hosted link
+
+  `POST /v3/clients/{client_id}/connect-session` takes an optional `member_chooses_capabilities`. Send `true` and the
+  page asks the member what they want to connect: transactions, statements, check images, or any mix of them. LedgerSync
+  picks the connection or connections to make. See
+  [Let the member choose the data](/guides/connect-a-bank#let-the-member-choose-the-data).
+
+  - The link lists every bank. When the bank can't give something the member ticked, the page says so, and they can
+    continue without it.
+  - With this option, `capabilities` is only what is ticked at first. When you must have the data, send `capabilities`
+    without it.
+</Update>
+
+<Update label="2026-12-22" tags={["Connections", "Clients"]}>
   ## Hosted links can list only banks that give the data you need
 
   `POST /v3/clients/{client_id}/connect-session` takes an optional `capabilities`: any of `transactions`, `statements`
