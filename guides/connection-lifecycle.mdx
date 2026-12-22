@@ -169,7 +169,7 @@ There is **no auto-timeout to `failed` today**. A connection stays `requires_act
 - the user re-opens the still-valid `widget_url` and completes it, or
 - you re-initiate the connection to get a fresh operation and widget URL.
 
-So if a user wanders off mid-link, nothing breaks. Re-surface the same widget URL, or start over with a new `POST /connections`.
+So if a user wanders off mid-link, nothing breaks. Re-surface the same widget URL, or start over with a new `POST /connections`. An FDE widget URL returns the user to your `redirect_url` only once: when they already came back with `cancelled` or `failed`, call [reauthorize](#send-the-user-back-to-your-app) with that `connection_id` for a new link.
 
 ### MFA and reauthorization
 
@@ -237,10 +237,10 @@ https://app.acme.com/ledgersync/callback?status=connected&connection_id=con_MX_2
 
 | Parameter | Meaning |
 | --- | --- |
-| `status` | `connected` when the update went through. For a Finicity bank it can also be `failed`, when the bank's page reported an error, or the reason Finicity's page gave (`unknown` when it gave none). |
+| `status` | `connected` when the update went through. For a Finicity bank it can also be `failed`, when the bank's page reported an error, or the reason Finicity's page gave (`unknown` when it gave none). On an MX or FDE bank, a user who doesn't finish stays on the LedgerSync page, and its **Go back** button opens your URL with `failed`, or with `cancelled` when they clicked **Cancel** in an FDE sign-in. Closing the tab sends nothing. |
 | `connection_id` | The connection you passed to reauthorize. When the response `source` differs from the source in that id, the accounts arrive on a new connection: list the client's connections to find it. |
 
-The response is the same with or without a body. Each link sends the user back once, so call reauthorize again for each new attempt. Treat the landing as a hint for your UI and confirm with the `connection.active` webhook or by re-reading the connection. Without a `redirect_url`, the user stays on the LedgerSync page when they finish, as before.
+The response is the same with or without a body. Each link sends the user back once, so call reauthorize again for each new attempt. A link that expired or can't be opened doesn't send the user back either, so do the same there. Treat the landing as a hint for your UI and confirm with the `connection.active` webhook or by re-reading the connection. Without a `redirect_url`, the user isn't sent back to your app when they finish.
 
 <Info>
 Ownership is enforced server-side: a `connection_id` that doesn't belong to the authenticated customer returns `404`. Available for `FINICITY`, `MX`, and `FDE`. Uploaded-statement (`PDF`) sources are read-only and have no connection to reauthorize.

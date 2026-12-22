@@ -3,6 +3,25 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-22" tags={["Connections"]}>
+  ## A way back from an unfinished FDE sign-in
+
+  When a member cancels the sign-in of an FDE bank, or it fails, the page now shows a **Go back** button. It opens
+  your `redirect_url` with `status` `cancelled` or `failed` and the `connection_id`. On a hosted link made without a
+  `redirect_url`, it opens the same link, to try again or pick another bank. Until now the button opened the
+  LedgerSync sign-in page, and it still does on an FDE link you make without a `redirect_url` with
+  `POST /v3/clients/{client_id}/connections` or reauthorize, so send one. See
+  [Where the member lands](/guides/connect-a-bank#where-the-member-lands).
+
+  - The sign-in box is now titled "Sign in to your bank" and asks for the username and password the member has at
+    that bank.
+  - `POST /v3/connections/{connection_id}/reauthorize` links with a `redirect_url` have the button too, on MX and
+    FDE banks. See [Send the user back to your app](/guides/connection-lifecycle#send-the-user-back-to-your-app).
+  - Back on a hosted link, the bank the member picked is already there, so they don't have to search again.
+  - An FDE `widget_url` returns to your app once, and **Go back** counts. For another try, call reauthorize with the
+    `connection_id` you received: it gives a new link for the same connection.
+</Update>
+
 <Update label="2026-12-22" tags={["Connections", "Clients"]}>
   ## The member can choose the data on a hosted link
 

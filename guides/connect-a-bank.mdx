@@ -192,13 +192,14 @@ This works on every link, with or without the options above.
 | --- | --- | --- |
 | **The member finishes** | Your `redirect_url`, on every source | A LedgerSync page that says the bank is connected |
 | **They cancel or it fails, Finicity bank** | Your `redirect_url`, with a `status` other than `connected` | Back to your link, to try again or pick another bank |
-| **They cancel or it fails, MX or FDE bank** | They stay on the sign-in page | They stay on the sign-in page |
+| **They cancel or it fails, FDE bank** | They stay on the sign-in page. Its **Go back** button opens your `redirect_url`, with `status` `cancelled` or `failed` | They stay on the sign-in page. Its **Go back** button opens your link, to try again or pick another bank |
+| **They cancel or it fails, MX bank** | They stay on the sign-in page | They stay on the sign-in page |
 
 When the bank needs two sign-ins, only the last one goes to your `redirect_url`.
 After the first, the member goes back to your link for the next. If they don't
-finish the first, a Finicity bank also sends them back to your link, and on MX
-and FDE they stay on the sign-in page. The `connection_id` you get names only
-the last connection.
+finish the first, a Finicity bank also sends them back to your link, on FDE the
+**Go back** button does, and on MX they stay on the sign-in page. The
+`connection_id` you get names only the last connection.
 
 From a sign-in page, the browser's Back button takes the member back to your
 link, where they can try again or pick another bank. Members never need a
@@ -249,7 +250,19 @@ to it. What arrives there depends on the bank's source:
   (`con_FDE_<id>`).
 
 If the member cancels or the sign-in fails, a Finicity bank still sends them to
-your `redirect_url`, with another `status`. On MX and FDE they are not sent back.
+your `redirect_url`, with another `status`. On FDE they stay on the sign-in page,
+and its **Go back** button opens your `redirect_url` with `status` `cancelled`
+when they clicked **Cancel** in the sign-in, or `failed`. If they close the tab
+instead, nothing is sent. On MX they are not sent back.
+
+An FDE `widget_url` returns to your app only once, and **Go back** counts. To let
+the member try again, call
+[reauthorize](/guides/connection-lifecycle#send-the-user-back-to-your-app) with the
+`connection_id` you received and your `redirect_url`: it gives a new link for the
+same connection. A hosted link can be opened again until it expires, because each
+bank picked there gets a new sign-in. Without a `redirect_url`, the button on an
+FDE `widget_url` opens the LedgerSync sign-in page, which your member can't use,
+so always send one.
 
 For a new Finicity or MX connection, the `connection_id` you get this way is the
 placeholder `con_<uuid>` from the initiate operation, not the canonical
@@ -324,8 +337,9 @@ sequenceDiagram
     https://app.acme.com/ledgersync/callback?status=connected&connection_id=con_9f1c2b7a-3e4d-4a11-8c2f-77e9b0d15a42
     ```
 
-    An FDE bank lands with the same two parameters, on success only, and with
-    the real connection id:
+    An FDE bank lands with the same two parameters and the real connection id.
+    `status` is `connected`, or `cancelled` or `failed` when the member comes
+    back with the page's **Go back** button:
 
     ```
     https://app.acme.com/ledgersync/callback?status=connected&connection_id=con_FDE_5009
