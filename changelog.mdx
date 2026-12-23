@@ -3,6 +3,19 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-23" tags={["AI connector"]}>
+  ## Facts about a client keep what is behind them
+
+  `ledgersync_save_client_fact` takes the new optional `sources`: up to 10 rows the fact was seen in, such as a statement
+  line, a bank transaction, a check image or the client's answer. LedgerSync finds each row in the client's own data and
+  keeps its own copy, so an AI app cannot make one up. When it cannot find one, nothing is saved and the error says which.
+  See [For developers](/ai/developers).
+
+  - The facts in `ledgersync_get_client_snapshot` can now carry `confirmed_by`, `confirmed_on`, `sources` and
+    `first_source`: who confirmed the fact, when, how many rows are behind it and the first of them.
+  - Every new field is optional: saves without `sources` work as before.
+</Update>
+
 <Update label="2026-12-23" tags={["Connections", "Accounts", "Checks"]}>
   ## Check images show how the last refresh went
 

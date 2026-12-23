@@ -74,6 +74,9 @@ different steps, it can also make a version of a playbook for this client only, 
   them, and the AI does not use them until then. A line you remove is not suggested again unless the data it came
   from changes.
 - The AI no longer uses a fact you remove. LedgerSync keeps what it said, who removed it and when.
+- A fact can keep what is behind it, such as a statement line, a check or the client's answer. When the AI read it in
+  LedgerSync, it can save it with the fact. LedgerSync looks it up in the client's own data first, so the AI cannot make
+  one up.
 - When a client is deleted, its facts and their history go too. When a client disconnects QuickBooks, the facts found in
   QuickBooks go too, with their history.
 

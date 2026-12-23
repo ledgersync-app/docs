@@ -553,6 +553,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       category (`business`, `systems`, `contacts`, `close`, `tax`), newest first in each, each with its `fact_id`,
       `text`, `source` (`user` or `ai`) and `updated_on`, and `facts_total`. A client with no facts has no `facts`
       and `facts_total: 0`. The AI is told to use the facts instead of asking you again.
+      When LedgerSync has them, a fact also carries `confirmed_by` and `confirmed_on`, who confirmed it and when,
+      `sources`, how many rows are behind it (at most 10), and `first_source`, the first of them as one short sentence.
+      A fact with none of these leaves them out.
     - It also returns `profile_drafts_waiting`: how many profile lines LedgerSync drafted about the client from its
       data wait for a decision. The AI does not use a drafted line until someone at your firm approves it. It is left
       out when none wait, and while some wait the `next_step` offers to show them. With `show_drafts: true` it also
@@ -569,9 +572,9 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       accounts yet, setting up the client's facts when it has none (the `client_onboarding` playbook), and a dashboard
       of the client's status.
     - The answer stays under 3,000 characters plus the client's facts, its own playbooks and the drafted lines it
-      shows, which are never cut (about 41,000 characters with a client's full 100 facts, more with its own playbooks
-      or its drafted lines): when the client has more
-      accounts than fit, it shows fewer, never counts fewer, and its `next_step` points to `ledgersync_list_accounts`.
+      shows, which are never cut (about 41,000 characters with a client's full 100 facts, up to about 69,000 when
+      each also says who confirmed it and its first source, more with its own playbooks or its drafted lines): when
+      the client has more accounts than fit, it shows fewer, never counts fewer, and its `next_step` points to `ledgersync_list_accounts`.
       It reads the client's QuickBooks once, for the closing date, and changes nothing.
     - When a review check already read the client's books for last month today and the client's QuickBooks connection
       works, the snapshot also returns `reviews`:
@@ -583,7 +586,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       uses, its people, how its books are closed, its taxes, and how it usually pays and gets paid (`category`
       `behavior`, never an opinion about a person). `ledgersync_save_client_fact` takes `action` (`add`,
       `update`, `delete` or `approve`), `fact_id` (from the snapshot, to update or delete), `fact_ids` (to approve),
-      `category`, `text` and `source`.
+      `category`, `text`, `source` and `sources`.
       The AI is told to show you the exact words first and save them only after you confirm. It is marked as
       changing data, so Claude and ChatGPT ask before it runs. In Grok, ask it to wait for your yes. It needs
       `write:clients`: a read-only connection gets `insufficient_scope`. Any staff member who manages the client can
@@ -594,6 +597,17 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       written with dashes, dots or slashes, and ZIP+4 codes pass. Saving the same words in the same category again
       changes nothing, and so does removing a fact already removed. The AI no longer
       uses a removed fact, and LedgerSync keeps a history of it: what it said, who removed it and when.
+    - A fact can keep the rows it was seen in, so anyone can check it later. To add or update a fact, `sources` takes
+      1 to 10 rows, each with a `kind`: `bank_transaction` (with `transaction_id`), `statement_line` (with
+      `statement_id`, `date`, `amount` and `text`), `check` (with `check_id`) or `client_answer`, what the client
+      answered about a transaction (with `transaction_id`). A transaction of a Premium bank connection goes in as its
+      line on the statement. LedgerSync finds each row in this client's own data and keeps its own copy. When it cannot
+      find one, or more than one fits, nothing is saved and the error names the item, such as `sources[1]`. The kind
+      `quickbooks_entry` (with `review_entry`, `from` and `to`) is not accepted yet.
+    - `update` with `sources` alone changes only the rows behind the fact, and an empty list removes them. New words
+      without `sources` drop the rows behind the old words. `delete` and `approve` take no `sources`: a drafted line
+      you approve keeps the rows LedgerSync found it in. The AI is told to attach only rows it read, never to make one
+      up, and to save without `sources` when it has none.
     - The lines LedgerSync drafted about a client (`profile_drafts`) are decided with the same tool.
       `action: approve` with `fact_ids`, 1 to 100 of the ids the snapshot lists, approves those lines as they are
       (`outcome: approved`), and they become the client's facts. It approves all of them or none: when they would
