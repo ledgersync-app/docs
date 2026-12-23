@@ -550,7 +550,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       returns `open_w9_requests`, how many of the client's W-9 requests are still open (sent or opened): the
       requests `ledgersync_list_w9_requests` lists with `status: open`.
     - It also returns the facts your firm saved about the client with `ledgersync_save_client_fact`: `facts`, by
-      category (`business`, `systems`, `contacts`, `close`, `tax`), newest first in each, each with its `fact_id`,
+      category (`business`, `systems`, `contacts`, `close`, `tax`, `behavior`), newest first in each, each with its `fact_id`,
       `text`, `source` (`user` or `ai`) and `updated_on`, and `facts_total`. A client with no facts has no `facts`
       and `facts_total: 0`. The AI is told to use the facts instead of asking you again.
       When LedgerSync has them, a fact also carries `confirmed_by` and `confirmed_on`, who confirmed it and when,
