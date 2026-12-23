@@ -1896,7 +1896,8 @@ paths:
 
         **FDE only.** Check images are exclusive to the FDE source — the
         `check_images` capability reports `unsupported` on Finicity and MX,
-        and such accounts list empty here rather than erroring. Read
+        and on FDE at a bank that gives none, and such accounts list empty
+        here rather than erroring. Read
         `capabilities.check_images` on
         [`GET /institutions`](#operation/listInstitutions) to find institutions
         that supply them.
@@ -3362,7 +3363,9 @@ components:
           type: string
           description: |
             Same as the `X-LS-Trace-Id` response header — paste in
-            a support ticket to jump to the request.
+            a support ticket to jump to the request. On a replayed
+            error (`Idempotent-Replayed: true`) it stays the id of the
+            original request, and the header has the retry's own id.
           example: 4bf92f3577b34da6a3ce929d0e0e4736
         errors:
           type: array
@@ -3715,12 +3718,14 @@ components:
       type: string
       description: |
         Plaid-style 4-tier promise tier for a single capability, set by
-        the connection's source. `always`: source guarantees delivery
+        the connection's source, except where the connection's own bank
+        does not give the data (see `expected_capabilities` on
+        `Connection`). `always`: source guarantees delivery
         (e.g. Finicity transactions). `usually`: supported, historical
         success rate is high. `sometimes`: supported but reliability is
-        variable or unknown. `never`: source structurally cannot deliver
-        this capability. LedgerSync emits `always`, `sometimes` or
-        `never` today.
+        variable or unknown. `never`: the source, or the connection's own
+        bank, does not deliver this capability. LedgerSync emits
+        `always`, `sometimes` or `never` today.
       enum: [always, usually, sometimes, never]
 
     CapabilityRealizedStatus:
@@ -3737,8 +3742,7 @@ components:
         `expected_capabilities` promise is `never`; entry is still
         emitted so integrators don't have to disambiguate "missing means
         unsupported" from "not yet attempted". `pending`: initial sync
-        running or attempt in flight; on FDE, `check_images` can also
-        read `pending` while check images are already listed.
+        running or attempt in flight.
       enum: [succeeded, failed, skipped, unsupported, pending]
 
     ExpectedCapability:
@@ -3752,10 +3756,11 @@ components:
       description: |
         Promise for each capability we may deliver on a connection, set
         by the connection's source (its route), except that `statements`
-        is `never` on a connection whose bank serves no statements (see
-        `expected_capabilities` on `Connection`). Exhaustive: every
-        capability key is always present so integrators don't need to
-        branch on key existence.
+        is `never` on a connection whose bank serves no statements, and
+        `check_images` is `never` on an `FDE` connection whose bank gives
+        no check images (see `expected_capabilities` on `Connection`).
+        Exhaustive: every capability key is always present so integrators
+        don't need to branch on key existence.
       required: [transactions, balance, available_balance, statements, check_images]
       properties:
         transactions:      { $ref: '#/components/schemas/ExpectedCapability' }
@@ -3861,8 +3866,8 @@ components:
           description: |
             Promise for each capability we may deliver on this
             connection, set by the connection's source (its route) and
-            the same for every bank on that route, except for the
-            statements case below. Plaid-style 4-tier:
+            the same for every bank on that route, except for the two
+            cases below. Plaid-style 4-tier:
             `always`/`usually`/`sometimes`/`never`; LedgerSync emits
             `always`, `sometimes` or `never` today. Present on every read
             of the connection (`GET /v3/clients/{client_id}/connections`
@@ -3893,6 +3898,13 @@ components:
             `account.refresh.completed` and `account.refresh.failed`
             report each refresh as before.
 
+            `check_images` is `never` on an `FDE` connection whose bank
+            gives no check images. Its
+            `realized_capabilities.check_images`, and its accounts', then
+            read `unsupported`. On every other `FDE` connection they read
+            how the last refresh went. Webhooks carry the source's
+            promise here too.
+
             To know what one bank offers, read `capabilities` on its
             `GET /v3/institutions` entry. Those flags combine every source
             the bank is linked to, so an entry that connects through
@@ -3910,10 +3922,9 @@ components:
 
             It is not proof that data arrived. On FDE connections and
             accounts, `transactions` can read `succeeded` although FDE
-            accounts return no transactions, and `statements` can read
-            `succeeded` with no statement. In the other direction,
-            `check_images` can read `pending` while check images are
-            already listed. Confirm with the data itself: list the
+            accounts return no transactions, and `statements` and
+            `check_images` can read `succeeded` with no statement or
+            check image. Confirm with the data itself: list the
             transactions, statements or checks.
           oneOf:
             - $ref: '#/components/schemas/RealizedCapabilities'
@@ -4383,10 +4394,9 @@ components:
 
             It is not proof that data arrived. On FDE connections and
             accounts, `transactions` can read `succeeded` although FDE
-            accounts return no transactions, and `statements` can read
-            `succeeded` with no statement. In the other direction,
-            `check_images` can read `pending` while check images are
-            already listed. Confirm with the data itself: list the
+            accounts return no transactions, and `statements` and
+            `check_images` can read `succeeded` with no statement or
+            check image. Confirm with the data itself: list the
             transactions, statements or checks.
           oneOf:
             - $ref: '#/components/schemas/RealizedCapabilities'
