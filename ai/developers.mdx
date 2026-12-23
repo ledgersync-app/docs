@@ -592,7 +592,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       fact that holds a number of 8 or more digits (a tax ID, account or card number) or sign-in details (a
       password, PIN, username or security answer), and says why. Phone numbers written as 555-123-4567, dates
       written with dashes, dots or slashes, and ZIP+4 codes pass. Saving the same words in the same category again
-      changes nothing, and so does removing a fact already removed. A removed fact is gone for good.
+      changes nothing, and so does removing a fact already removed. The AI no longer
+      uses a removed fact, and LedgerSync keeps a history of it: what it said, who removed it and when.
     - The lines LedgerSync drafted about a client (`profile_drafts`) are decided with the same tool.
       `action: approve` with `fact_ids`, 1 to 100 of the ids the snapshot lists, approves those lines as they are
       (`outcome: approved`), and they become the client's facts. It approves all of them or none: when they would
@@ -603,8 +604,10 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       (`outcome: draft_removed`): LedgerSync does not suggest a removed line again unless the data it came from
       changes. After an approval or a decision on a drafted line, `drafts_waiting` says how many still wait.
     - Each saved, changed or removed fact is in the history of AI changes (`ledgersync_list_audit_log`), by its
-      category, never its words. So is each drafted line approved, fixed or removed through the AI. Facts are deleted with the client. A client moved to another firm does not take
-      its facts along: its new firm starts with none.
+      category, never its words. So is each drafted line approved, fixed or removed through the AI.
+      Facts and their history are deleted with the client. Lines found in QuickBooks, and their history, are also
+      deleted after the client disconnects QuickBooks. A client moved to another firm does not take its facts along:
+      its new firm starts with none.
     - The instructions on [Set up a client for the AI](/ai/client-setup) are an MCP prompt, `client_onboarding`
       ("Set up a client for the AI"), with an optional `client` argument. Claude Code lists it as a command. The AI
       shows the facts LedgerSync already has, then the lines LedgerSync drafted about the client, if any, for you to
