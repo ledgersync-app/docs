@@ -257,6 +257,15 @@ has none" from "you asked wrong":
   `404`. It carries no data either way.
 </Note>
 
+Some banks give no check images on FDE either. Their accounts return an empty
+list too, and `check_images` reads `unsupported` in the `realized_capabilities`
+of the connection and its accounts. At a bank that gives them, it reads how the
+connection's last refresh went (see
+[Per-capability health](/guides/connection-lifecycle#per-capability-health)).
+The images are stored shortly after it reads `succeeded`, so wait for the
+connection's `account.refresh.completed` webhook before you list them for each
+of its accounts, or list them again later.
+
 ## Try it in sandbox
 
 The sandbox **Ledgersync Bank** (`ins_a7397a8d0656e1b7`) returns real check

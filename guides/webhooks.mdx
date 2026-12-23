@@ -479,14 +479,20 @@ Which of them show up depends on the source:
 `realized_capabilities` records how each data type's part of this refresh went,
 as LedgerSync logged it. It is not proof that data arrived: an FDE event reads
 `transactions` `succeeded` although FDE accounts return no transactions, and
-`statements` can read `succeeded` when no statement came. Re-read the account's
-transactions, statements or [checks](/guides/checks) to see what arrived.
+`statements` and `check_images` can read `succeeded` when no statement or check
+image came. Re-read the account's transactions, statements or
+[checks](/guides/checks) to see what arrived.
 
 On live keys, a read of a connection whose bank serves no statements shows
 `statements` as `unsupported` (see
 [Per-capability health](/guides/connection-lifecycle#per-capability-health)).
 Its events keep the source's promise and report each refresh as before, so an
-event can show `statements` differently from a read.
+event can show `statements` differently from a read. The same goes for
+`check_images` on an FDE connection whose bank gives no check images.
+
+An FDE event can also show `check_images` `failed` while a read shows
+`succeeded`: the refresh at the bank worked, but LedgerSync could not store the
+check images of at least one account. Trust the event there.
 
 `current_balance` is normalized exactly as it is on `GET /accounts`: positive is
 value the client holds, negative is value they owe. The two surfaces agree, so a

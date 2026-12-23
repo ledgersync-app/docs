@@ -3,6 +3,33 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-23" tags={["Connections", "Accounts", "Checks"]}>
+  ## Check images show how the last refresh went
+
+  On an FDE connection and its accounts, `check_images` in `realized_capabilities` now shows how the last refresh went,
+  as `statements` does. Until now it always read `pending`, even with check images already listed. This applies to
+  `GET /v3/clients/{client_id}/connections`, `GET /v3/connections/{connection_id}`, `GET /v3/accounts` and
+  `GET /v3/accounts/{account_id}`.
+
+  - When the bank gives no check images, `check_images` now reads `unsupported`, and the connection's
+    `expected_capabilities` shows it as `never`. Until now it read `pending` and `always`.
+  - `succeeded` means the refresh worked. It is not proof that a check image came, so
+    [list the checks](/guides/checks) to know. The images are stored shortly after, so wait for the connection's
+    `account.refresh.completed` webhook before you list them for each of its accounts, or list them again later.
+  - Webhooks are unchanged. See [Per-capability health](/guides/connection-lifecycle#per-capability-health).
+</Update>
+
+<Update label="2026-12-23" tags={["Errors"]}>
+  ## Every response has its trace id
+
+  The `X-LS-Trace-Id` header now comes on every response, successful ones included. Until now only a request refused
+  before it reached its endpoint had it, for example one with a wrong API key. Log it, and quote it when you ask for
+  support. See [The trace id](/guides/errors#the-trace-id).
+
+  - On an error it is the same id as `error.trace_id` in the body. A replayed error (`Idempotent-Replayed: true`) is the
+    exception: the header has the retry's own id, and `error.trace_id` keeps the id of the original request.
+</Update>
+
 <Update label="2026-12-22" tags={["Connections"]}>
   ## A way back from an unfinished FDE sign-in
 

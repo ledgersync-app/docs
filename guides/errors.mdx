@@ -37,7 +37,7 @@ every error. The rest appear only when they apply.
 | `category` | Plaid-style class by origin: `AUTH_ERROR`, `INSTITUTION_ERROR`, `CAPABILITY_UNAVAILABLE`, `CONNECTION_ERROR`, `RATE_LIMIT`, `INVALID_REQUEST`, `RESOURCE_NOT_FOUND`, `PLATFORM_ERROR`. Orthogonal to `type`; still branch on `code`, not this. |
 | `is_user_actionable` | `true` when the **end user** (not you) can resolve it, e.g. by re-authenticating in the widget. |
 | `doc_url` | Deep link to the page for this specific code. |
-| `trace_id` | The id of this exact request in our logs. Quote it in support tickets. |
+| `trace_id` | The id of this exact request in our logs (on a [replayed error](#the-trace-id), of the original request). Quote it in support tickets. |
 | `param` | On every `400` or `413` that is about one request field, the field that tripped the check: `validation_failed` and `invalid_request` alike (dot-separated path for nested fields, e.g. `client.email`, with array positions in brackets, e.g. `items[1].amount`). The same name also appears inside `message`, as `Field 'cursor': ...`, so `message` remains a valid fallback. Absent on errors that are not about a field (auth, not found, conflicts, upstream faults). When the body itself could not be parsed there is no one field to blame: most endpoints omit `param`, and the few that parse the body themselves report the literal `body`. A key inside a free-form object such as `metadata` is your own, not part of our schema, so `param` names the field that contains it rather than the key. Before 2026-09-11 only schema `validation_failed` carried it; `invalid_request` named the field inside `message` only. |
 | `errors[]` | Schema validation only: on `validation_failed` raised by request-body schema checks, one `{ param, message, code }` entry per failing field, so a body with several bad fields reports all of them at once. Not present on `invalid_request`. |
 | `source_diagnostic_code` | On bank-side errors, the raw upstream code (`FIN-103`, `MX-DENIED`, `FDE-INTERNAL`). For **support triage, not control flow**. |
@@ -370,6 +370,10 @@ X-LS-Trace-Id: 7b3f9c2a1e4d40a8b6c0f1e2d3a4b5c6
 Log it on **every** request, even successful ones. When something looks wrong
 downstream ("this account has no transactions"), the trace id from the original
 read is what we need.
+
+The two differ on a replayed error (`Idempotent-Replayed: true`): the header has
+the retry's own id, and `error.trace_id` keeps the id of the original request,
+the one that failed. Quote `error.trace_id` there.
 
 ## Getting help
 
