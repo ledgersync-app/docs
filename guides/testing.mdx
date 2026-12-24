@@ -105,8 +105,7 @@ Open the `url` and search:
   `["transactions"]` to see it.
 - **Ledgersync Bank** is not listed, because it gives no transactions. Create a
   link with `["statements", "check_images"]` to see it. Any username and password
-  work. In sandbox it returns check images but no statements, so use FinBank to
-  read statements.
+  work. It returns statements and check images, and both can be downloaded.
 
 To try a link where [the member chooses the data](/guides/connect-a-bank#let-the-member-choose-the-data),
 send `{"member_chooses_capabilities":true}`, open the `url` and pick **MX Bank**.
@@ -298,8 +297,8 @@ curl -X POST "https://api-sandbox.ledgersyncappv2.com/v3/clients/cli_.../connect
 ```
 
 <Note>
-In sandbox, Ledgersync Bank returns check images but no statements: its account
-answers an empty statement list. Use FinBank to test statements.
+In sandbox, Ledgersync Bank returns both statements and check images. Each
+statement downloads as a PDF. You can also use FinBank to test statements.
 </Note>
 
 Open the returned `widget_url` and:
