@@ -56,6 +56,7 @@ review** and **Open in Categorized** also keep the same dates.
 - A client's bank connections, with each one's status and last refresh.
 - Which of a month's statements are in, and which are not in yet, late or missing.
 - A client's For review and categorized transactions.
+- Which of a client's transactions still need a category before they go to QuickBooks.
 - Which of a client's transactions have no rule yet.
 - A client's rules, and your firm's global rules.
 - What the AI changed for your clients, in this chat or in an AI assistant.
@@ -117,6 +118,9 @@ waits for your yes again.
   Acme."*
 - **Send to QuickBooks.** Transactions in Categorized go to the client's QuickBooks. For example: *"Send Acme's
   Categorized transactions to QuickBooks."* A send can't be undone from LedgerSync.
+- **Post to QuickBooks with the categories you pick.** For transactions still in For review. First ask *"What is left
+  to categorize for Acme in QuickBooks?"*. Then say which category and vendor each one gets, or say to use the
+  suggested ones, and ask to post them. A post can't be undone from LedgerSync.
 - **Undo** an accept, a payee and category change, or a rules setup, in the same chat. A vendor or category that a
   setup added in QuickBooks stays there.
 
@@ -132,8 +136,11 @@ waits for your yes again.
 - Payees and categories are set on up to 50 transactions at a time. When there are more, the chat says how many are
   left. Accept the first ones, then ask for the next.
 - Up to 25 rules are set up at a time.
-- Before a send, the chat says which QuickBooks accounts the transactions go to. Your yes confirms those accounts
-  have no bank feed in QuickBooks.
+- Before a send or a post, the chat says which QuickBooks accounts the transactions go to. Your yes confirms those
+  accounts have no bank feed in QuickBooks.
+- One post takes up to 100 transactions.
+- A post leaves out transactions that may pay an open bill or invoice, that may be a transfer, or that are dated in a
+  period closed in QuickBooks. The chat says which ones. If you want them posted too, say so.
 - Every change shows on the **AI changes** page, with who said yes. See [What the AI changed](/ai/ai-changes).
 
 </AiNote>
@@ -213,8 +220,11 @@ one of them.
 ## What it costs
 
 - Until January 11, 2027, everything is free. Nothing asked before then is charged.
-- From then on, you pay only when the AI categorizes transactions: when it prepares their payees and categories, or
-  new or changed rules. Looking things up, accepting, sending to QuickBooks and undoing stay free.
+- From then on, you pay only for answers that prepare a change to how transactions are categorized: their payees and
+  categories, new or changed rules, categories, vendors or category links, a post to QuickBooks with the categories
+  you pick, or fixes to entries in QuickBooks. You pay for such an answer even if it finds that nothing can be
+  changed, or if you then say no. Looking things up, accepting, sending Categorized transactions to QuickBooks and
+  undoing stay free.
 - Each of your clients gets a free $3 AI credit every month. What isn't used doesn't carry over to the next month.
 - That answer is paid from the client's credit first. An answer about several clients is shared evenly
   between their credits. An answer that names no client is shared evenly between the credits of all your clients.
