@@ -3,6 +3,18 @@ title: "Changelog"
 description: "New features, improvements, and fixes to the LedgerSync v3 API. Newest first."
 ---
 
+<Update label="2026-12-29" tags={["Transactions"]}>
+  ## Download an account's transactions as a PDF
+
+  `GET /v3/accounts/{account_id}/transactions/report` returns the LedgerSync app's MTD Statement for one Finicity or MX
+  account: a PDF of its posted transactions, oldest first, with the balance after each one. See
+  [Get the history as a PDF](/guides/data-freshness#get-the-history-as-a-pdf), with a sample.
+
+  - Choose the period with `from` and `to`. Without `from`, it goes back to the oldest transaction LedgerSync holds.
+  - The PDF shows the period you asked for and the period it really covers.
+  - It uses the `read:transactions` scope, so keys that already read transactions need no change.
+</Update>
+
 <Update label="2026-12-23" tags={["AI connector"]}>
   ## Facts about a client keep what is behind them
 

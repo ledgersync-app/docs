@@ -173,6 +173,10 @@ the connect session. If no return address is needed, omit that field.
    No webhook names the removed id. Upsert on `id`,
    and delete stored transactions that stop coming back when you re-read
    a recent window.
+`GET /accounts/{account_id}/transactions/report?client_id=...&from=YYYY-MM-DD&to=YYYY-MM-DD`
+   returns a PDF of the posted transactions with the balance after each
+   one. Both dates are optional: without `from` it goes back to the
+   oldest transaction held. Finicity and MX accounts only.
 `GET /accounts/{account_id}/statements?client_id=...`
    At most the account's 50 most recent statements, not sorted by date
    (sort on `statement_date` yourself).

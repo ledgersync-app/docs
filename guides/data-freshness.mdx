@@ -56,6 +56,45 @@ What actually arrives inside the requested window is up to the institution, and 
 
 It is a calendar day (`YYYY-MM-DD`) with no time component, truncated by the same code as `Transaction.date`. Today, though, `Transaction.date` arrives as `MM/DD/YYYY` (for example `12/15/2026`) on accounts connected through MX and on accounts from uploaded statements, while `oldest_transaction_date` is always `YYYY-MM-DD`, so parse both as dates before you compare them. On Finicity accounts both are `YYYY-MM-DD`.
 
+## Get the history as a PDF
+
+`GET /accounts/{account_id}/transactions/report` returns the account's transactions as a PDF, oldest first, with the balance after each one. It is the LedgerSync app's **MTD Statement**, over any period you choose. Your key needs the `read:transactions` scope.
+
+```bash Download a report
+curl "https://api.ledgersyncappv2.com/v3/accounts/acc_FINICITY_84213/transactions/report?client_id=cli_...&from=2025-01-01&to=2025-12-31" \
+  -H "Authorization: Bearer sk_live_..." \
+  -o report.pdf
+```
+
+| You send | The period requested |
+| --- | --- |
+| `from` and `to` | Between those days, both included |
+| Only `from` | From that day to today (UTC) |
+| Only `to` | From the oldest transaction we hold to that day |
+| Neither | From the oldest transaction we hold to today (UTC) |
+
+Dates are `YYYY-MM-DD` and are compared with the day each transaction posted. For the last 12 months or the year to date, send the first day of that period as `from`.
+
+The PDF shows the **period requested** and the **period covered**, which can be shorter. It starts no earlier than the oldest transaction we hold, so a `from` before the account's `oldest_transaction_date` is not an error. It ends no later than the last day the bank gave us a balance or a transaction, so a connection that stopped does not look like months without activity. This sample uses made-up data:
+
+<Frame caption="Page 1: the account, the period requested, the period covered and the transactions.">
+  <img src="/images/transaction-report/sample-page-1.png" alt="First page of a sample transaction report for Sample Client LLC: period requested 01/01/2025 to 12/31/2025, period covered 03/03/2025 to 12/31/2025, then a table with transaction date, posted date, description, value and balance" />
+</Frame>
+
+<Frame caption="Page 2: the rest of the transactions, up to the last balance.">
+  <img src="/images/transaction-report/sample-page-2.png" alt="Second page of the sample transaction report, ending with a balance of 21,401.60 on 12/26/2025" />
+</Frame>
+
+- **It does not refresh the account.** It reads the transactions LedgerSync already holds, so [refresh the connection](#forcing-a-refresh) first when you need the newest ones.
+- **Pending transactions are left out.**
+- **Signs match `current_balance`.** Money out is negative, and so is the balance owed on a card or a loan.
+- **Some balances can be empty**, for example on a transaction newer than the last balance the bank gave us.
+- **Cards can share one balance.** Some banks report one balance for all the cards of a business account. The balance of such a card also changes with the other cards' transactions, and the PDF says so.
+- **Only the last 4 digits** of the account number are shown.
+- **Finicity and MX accounts only.** An FDE or uploaded-statement account answers `400 invalid_request`, with `error.param` `account_id`.
+
+In sandbox it works the same way with an `sk_test_...` key and `https://api-sandbox.ledgersyncappv2.com/v3`, on the accounts of [FinBank and MX Bank](/guides/testing).
+
 ## Forcing a refresh
 
 When you need up-to-the-moment data (a user tapped "refresh", you're reconciling something time-sensitive), call `POST /connections/{id}/refresh`:
