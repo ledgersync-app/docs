@@ -91,7 +91,7 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
 | `ledgersync_compare_statement_to_books` | Why a bank or card statement does not reconcile: LedgerSync's copy of the statement against the client's QuickBooks register for its period, the difference on its last day split into parts that add up to it, and the rows on each side that nothing matched | No |
 | `ledgersync_get_financials` | One financial report of a client straight from QuickBooks Online: profit and loss, balance sheet, cash flow, trial balance, A/R aging or A/P aging, for one period (one day for the as-of reports) or compared with another, each line with its change and the big changes flagged | No |
 | `ledgersync_drill_account` | One account of a client's QuickBooks Online books broken down by the payees on its entries, for one period or compared with another: each payee's amount and entries, which payees are new and which stopped. Starts from an account line of a financial report | No |
-| `ledgersync_run_diagnostic` | A new client's QuickBooks Online books checked before a cleanup is priced, over the last 12 full months: entries per month, the bank and card accounts with how long since an entry was reconciled, entries waiting in Uncategorized and Ask My Accountant accounts, suspense balances, unused accounts, and receivables and bills over 90 days. Figures only, never hours or a price | No |
+| `ledgersync_run_diagnostic` | A new client's QuickBooks Online books checked before a cleanup is priced, over the last 12 full months: entries per month, the bank and card accounts with how long since an entry was reconciled, entries waiting in Uncategorized and Ask My Accountant accounts, suspense balances, unused accounts, and receivables and bills over 90 days. Figures only: the AI estimates the time, and prices it at the firm's hourly rate | No |
 | `ledgersync_create_client` | Adds a client, checking for duplicates first | Yes |
 | `ledgersync_get_client` | A client's details as the app's **Edit Client** screen shows them: its name, its main email and whether the client signs in with it, its main phone number (the one LedgerSync texts), and its extra emails and phone numbers | No |
 | `ledgersync_update_client` | Changes a client's name, main email, main phone number, or extra emails and phone numbers, as the app's **Edit Client** screen does; moves the client's sign-in to a new email only when asked | Yes |
@@ -919,8 +919,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       past that, the unused names drop first, then the waiting accounts with the
       fewest entries are summed in `waiting_others`, then the bank, card and suspense rows that do not fit are
       counted, each step with a note.
-    - LedgerSync gives figures only, never hours or a price: the AI asks the user for their firm's rates and uses
-      only those. The `next_step` offers a dashboard, then the next useful step: the waiting entries one by one
+    - LedgerSync gives figures only. The AI asks the user for one number, their firm's hourly rate, and estimates the
+      time itself. The `next_step` offers a dashboard, then the next useful step: the waiting entries one by one
       (`ledgersync_run_review_report`), why an account does not reconcile (`ledgersync_compare_statement_to_books`),
       a bank connect link when the books hold no entries, or the month-end review.
     - LedgerSync reads QuickBooks while the call waits, usually about 15 seconds, and stores nothing. When QuickBooks takes too
@@ -929,8 +929,8 @@ import { AiPage, AiBox, AiCopy, AiStuck } from "/snippets/ai-ui.jsx";
       a minute. A client on Zoho Books or Xero is refused too. It changes nothing.
     - The instructions on [Check a new client's books](/ai/new-client-check) are also an MCP prompt,
       `prospect_diagnostic` ("Check a new client's books before pricing a cleanup"), with an optional `client`
-      argument: the check, the firm's own rates (asked before any hours, never made up), then the scope with its
-      hours. Claude Code lists it as a command. The check's description names it for AI apps that do not show
+      argument: the check, one question (the firm's hourly rate), then one time and price estimate for the entire
+      cleanup. Claude Code lists it as a command. The check's description names it for AI apps that do not show
       prompts.
     - QuickBooks bookkeeping is for clients whose bank transactions do not come into QuickBooks through a
       QuickBooks bank feed. The AI categorizes the client's transactions waiting in LedgerSync and, after the user

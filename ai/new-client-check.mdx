@@ -1,12 +1,12 @@
 ---
 title: "Check a new client's books"
-description: "Before you price a cleanup, your AI reads a new client's QuickBooks Online books over the last 12 months and gives you the figures to price from. With your firm's own rates, it turns them into a scope with hours. Nothing changes in QuickBooks."
+description: "Before you price a cleanup, your AI reads a new client's QuickBooks Online books over the last 12 months and gives you the figures to price from. Give it your hourly rate, and it estimates the time and the price of the entire cleanup. Nothing changes in QuickBooks."
 mode: "frame"
 ---
 
 import { AiPage, AiStep, AiCopy, AiNote, AiStuck } from "/snippets/ai-ui.jsx";
 
-<AiPage title="Check a new client's books" subtitle="Ask your AI to size up a new client's cleanup. It reads the client's QuickBooks Online books and gives you the figures, then a scope with your own rates.">
+<AiPage title="Check a new client's books" subtitle="Ask your AI to size up a new client's cleanup. It reads the client's QuickBooks Online books and gives you the figures, then one estimate at your hourly rate.">
 
 <AiNote tone="green">
 
@@ -39,17 +39,17 @@ balances, unused accounts, invoices and bills over 90 days, Undeposited Funds an
 
 </AiStep>
 
-<AiStep id="rates" n={4} total={5} title="Give your rates">
+<AiStep id="rates" n={4} total={5} title="Give your hourly rate">
 
-The AI asks for your firm's rates, for example minutes to categorize one entry, hours to reconcile one account for one
-month, and your hourly price. It uses only your rates and asks for any that are missing. It never makes one up.
+The AI asks one question: what is your hourly rate? Type it, for example *"$90"*. That is the only number it needs from
+you.
 
 </AiStep>
 
-<AiStep id="scope" n={5} total={5} title="Get the scope" img="/images/ai-new-client/nc-3-scope.png" caption="The scope with your rates">
+<AiStep id="scope" n={5} total={5} title="Get the estimate">
 
-The AI lists each piece of work with its count, your rate and the hours, then the total hours. Give your hourly price
-and it adds the price.
+The AI estimates how long each part of the cleanup takes, and adds the parts up to one time for the entire cleanup and
+its price at your hourly rate. Do you work faster or slower on a part? Tell the AI, and it updates the estimate.
 
 </AiStep>
 
@@ -61,7 +61,7 @@ and it adds the price.
 
 <AiNote tone="gray">
 
-**Your rates stay in the chat.** LedgerSync does not keep them, so give them again in a new chat.
+**The times are your AI's estimate.** Check them before you send a price to your client.
 
 </AiNote>
 
@@ -75,8 +75,9 @@ and it adds the price.
 2. LedgerSync reads the client's QuickBooks books over the last 12 full months, and the balances as of today, while
    the AI waits.
 3. The AI shows the figures, the summary first.
-4. It asks for your firm's rates, and never makes one up.
-5. With your rates, it writes the scope: each piece of work, its count, your rate and the hours, then the total.
+4. It asks for your hourly rate, and nothing else.
+5. It writes the estimate: each piece of work, its count, the time it assumed and the hours, then one total time and
+   price for the entire cleanup.
 6. At the end, it says what the check leaves out, and offers a dashboard of the check and a next step: for example the
    entries waiting for a category one by one, or why an account does not reconcile.
 
@@ -102,7 +103,6 @@ and it adds the price.
 
 - Entries older than 12 months: those waiting for a category are not in its counts.
 - Payroll, sales tax, inventory and fixed assets.
-- Hours or a price of its own: only your rates turn the figures into hours.
 - Changes in QuickBooks: it only reads.
 - Clients that use another accounting app, such as QuickBooks Desktop, Zoho Books or Xero.
 
@@ -142,8 +142,8 @@ instructions.
 2. Call ledgersync_get_client_snapshot, and use the facts it lists for this client: do not ask the user again for what they already say. If QuickBooks is not connected or not working, tell the user how to fix it, as the snapshot's next_step says, and stop.
 3. Call ledgersync_run_diagnostic. It reads the last 12 full months of the client's books. If it answers that LedgerSync is busy, do what its next_step says.
 4. Show the user the summary first, then the details, in plain words: the entries per month and the busiest month; each bank and card account and how long since QuickBooks shows an entry reconciled in it; the entries waiting in Uncategorized and Ask My Accountant accounts; the suspense balances; the unused accounts; the invoices and bills over 90 days; Undeposited Funds and Opening Balance Equity. Tell the user what notes say.
-5. LedgerSync gives figures only. Before any hours or price, ask the user for their firm's rates for the work the check found, for example minutes to categorize one waiting entry, hours to reconcile one account for one month, and their hourly price. Use only the rates the user gives, ask for any that are missing, and never fill one in yourself, not even a typical one.
-6. With the rates, write the cleanup scope as a short table: each piece of work, its count from the check, the rate and the hours, then the total hours, and the price when the user gave an hourly price. The pieces of work: categorizing the waiting entries; reconciling each bank and card account that is not idle for the months since its newest reconciled entry (when it has none, ask the user how far back to go); clearing the suspense balances, Opening Balance Equity and Undeposited Funds; reviewing the invoices and bills over 90 days; and tidying the unused accounts. Leave out any piece the check found nothing for, and name any piece it could not count, as its notes say. If the user also prices the monthly work after the cleanup, base it on the entries per month.
+5. Ask the user one question only: what is your hourly rate? Skip it when they already gave it. Never ask for anything else to price the work, such as costs, margins, processing times or how far back to go: estimate it yourself and say what you assumed. If the user does not want to give a rate, give the time without a price.
+6. Estimate yourself how long each piece of work takes, from its count in the check, and write the estimate as a short table: each piece of work, its count, the time you assumed for one, and the estimated hours. End with one total: the estimated hours for the entire cleanup, and the estimated price at the user's hourly rate. Call every time and price an estimate. The pieces of work: categorizing the waiting entries; reconciling each bank and card account that is not idle for the months since its newest reconciled entry (when it has none, assume the 12 months of the check); clearing the suspense balances, Opening Balance Equity and Undeposited Funds; reviewing the invoices and bills over 90 days; and tidying the unused accounts. When QuickBooks has no entries in the 12 months, estimate catching up those 12 months from the bank statements in place of categorizing and reconciling, and keep the other pieces the check found. Leave out any piece the check found nothing for, and name any piece it could not count, as its notes say. If the user also prices the monthly work after the cleanup, estimate it the same way from the entries per month.
 7. Before you finish, tell the user what the check leaves out: it counts entries from the last 12 months only, so older entries waiting for a category are not in its counts; it does not check payroll, sales tax, inventory or fixed assets; and it changes nothing in QuickBooks.
 8. End with the check's two offers, as its next_step words them: a dashboard of this check, and the next step it names.`} />
 </div>
@@ -198,8 +198,8 @@ Anything else? See [Troubleshooting](/ai/troubleshooting).
     - The instructions above are also an MCP prompt, `prospect_diagnostic` ("Check a new client's books before pricing
       a cleanup"), with an optional `client` argument. Claude Code lists it as a command.
     - The client snapshot does not recommend it: it cannot tell a new client from one the firm has kept for years. The
-      check's description names it, and its `next_step` says to give no hours or price until the user has given the
-      firm's rates.
+      check's description names it, and its `next_step` says to ask only for the firm's hourly rate and to
+      estimate the rest.
     - Both tools need `read:accounting` and change nothing.
     - See [For developers](/ai/developers) for every field.
   </Accordion>
