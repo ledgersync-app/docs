@@ -118,7 +118,7 @@ It answers `204 No Content`, whatever the token, even one that has already expir
 | `403` | `Your login has been locked due to typing in a password incorrectly 3x. ...` | Three wrong passwords in a row, each less than five minutes after the one before, locked the login. See [Keep the login safe](#keep-the-login-safe). |
 | `403` | `Your account is locked because a subscription payment didn't go through. ...` | The subscription payment failed. Updating the card on file restores access. |
 | `403` | `This email is linked to more than one account. ...` | Email sign-in only. Sign in with the username instead. |
-| `403` | `This login has two-factor authentication on, and the LedgerSync API and widget can't ask for the code. ...` | The login has two-factor authentication on. The API has no step for the code, so sign in with a login that does not have it. See [Keep the login safe](#keep-the-login-safe). |
+| `403` | `This login has two-factor authentication on, and the LedgerSync API can't ask for the code. ...` | The login has two-factor authentication on. The API has no step for the code, so sign in with a login that does not have it. See [Keep the login safe](#keep-the-login-safe). |
 
 A refused sign-in comes back in the same shape as a successful one:
 
