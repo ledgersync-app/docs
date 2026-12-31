@@ -12,8 +12,11 @@ The sandbox is a separate LedgerSync environment for building and testing a v2 i
 ## Get a sandbox account
 
 <Steps>
+  <Step title="Ask for an invitation">
+    New sandbox accounts are by invitation. Write to [support@ledgersync.com](mailto:support@ledgersync.com) with your company name and the email address you want to sign in with. We reply when that address is invited. If you already have a sandbox account, you don't need an invitation.
+  </Step>
   <Step title="Sign up in the sandbox">
-    Create an account at [staging.ledgersyncappv2.com/sign-up](https://staging.ledgersyncappv2.com/sign-up). The sandbox and production keep separate accounts and separate data, so signing up in one does not give you an account in the other.
+    Create your account at [staging.ledgersyncappv2.com/sign-up](https://staging.ledgersyncappv2.com/sign-up) with the email address we invited. Any other address is refused. The sandbox and production keep separate accounts and separate data, so signing up in one does not give you an account in the other.
   </Step>
   <Step title="Authenticate against the sandbox host">
     Call `POST /api/v2/public/authenticate` on the sandbox host with that account, then send the `authToken` it returns in the `Auth-Token` header of every other call. See [Authentication](/v2/authentication) for the details. The examples on this page assume:

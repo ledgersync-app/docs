@@ -17,7 +17,7 @@ You authenticate by signing in with a LedgerSync login, and the API then acts as
   <Card title="Sandbox" icon="flask">
     `https://staging.ledgersyncappv2.com`
 
-    A separate LedgerSync environment for building and testing. Create a login at [staging.ledgersyncappv2.com/sign-up](https://staging.ledgersyncappv2.com/sign-up).
+    A separate LedgerSync environment for building and testing. New accounts are by invitation: write to [support@ledgersync.com](mailto:support@ledgersync.com) and we set one up with you. See [Get a sandbox account](/v2/testing#get-a-sandbox-account).
   </Card>
   <Card title="Production" icon="rocket">
     `https://ledgersyncappv2.com`
@@ -26,7 +26,7 @@ You authenticate by signing in with a LedgerSync login, and the API then acts as
   </Card>
 </CardGroup>
 
-Both environments serve the same paths, all under `/api/v2/`. They do not share logins or data: a login you create in the sandbox does not exist in production, so sign up in each. When you sign up, the email address you enter becomes your username. Try your integration in the sandbox first; [Testing](/v2/testing) covers what it offers.
+Both environments serve the same paths, all under `/api/v2/`. They do not share logins or data: a login you create in the sandbox does not exist in production, so you need an account in each. When you sign up, the email address you enter becomes your username. Try your integration in the sandbox first; [Testing](/v2/testing) covers what it offers.
 
 <Note>
   The sandbox address in the old v2 docs, `104.196.54.242.sslip.io`, no longer works. Use `https://staging.ledgersyncappv2.com`.

@@ -6,7 +6,7 @@ description: "List a client's banks and accounts, then page through each account
 Reading a client's transactions takes two calls. `GET /api/v2/account/{username}` lists the client's banks, with each bank's `source` and the `id` of each account. `GET /api/v2/transactions/list` then returns the transactions LedgerSync has stored for an account, newest first, one page at a time.
 
 <Info>
-  **Base URL:** `https://ledgersyncappv2.com` &nbsp;·&nbsp; **Sandbox:** `https://staging.ledgersyncappv2.com`, same paths, with its own sign-up at `https://staging.ledgersyncappv2.com/sign-up` &nbsp;·&nbsp; **Auth:** sign in with `POST /api/v2/public/authenticate` and send the `authToken` it returns as the `Auth-Token` header on every call. See [v2 authentication](/v2/authentication).
+  **Base URL:** `https://ledgersyncappv2.com` &nbsp;·&nbsp; **Sandbox:** `https://staging.ledgersyncappv2.com`, same paths, with its own accounts, [by invitation](/v2/testing#get-a-sandbox-account) &nbsp;·&nbsp; **Auth:** sign in with `POST /api/v2/public/authenticate` and send the `authToken` it returns as the `Auth-Token` header on every call. See [v2 authentication](/v2/authentication).
 </Info>
 
 ## How to call it
