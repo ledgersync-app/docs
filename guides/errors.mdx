@@ -58,7 +58,7 @@ every error. The rest appear only when they apply.
 | `404` | Not found or not visible to your key | Confirm the id and its environment. |
 | `405` | Right route, wrong HTTP method | Use the method the API reference documents. |
 | `409` | Conflict: a reused `Idempotency-Key`, or a stale `row_version` | For a stale `row_version`, re-fetch then retry. For an idempotency conflict see the note below — when `Retry-After` is present, retry with the **same** key. |
-| `422` | Accepted but couldn't be processed (statement extraction) | Read the operation's `error.message`; fix the input. |
+| `422` | Accepted but couldn't be processed (statement extraction, a bank limit, or a bank that can't be connected this way) | Read `error.message` (the operation's, when it arrives there); fix the input or show the message to the person. |
 | `429` | Rate limit against **your** quota | Back off with jitter; honor `Retry-After` when present. |
 | `5xx` | Our side or the bank's side | Retry with backoff; escalate with the trace id. On a `POST`, retry with the **same** `Idempotency-Key` — see the note below. |
 
@@ -110,6 +110,8 @@ the [desktop app linking](#desktop-app-linking-ledgersync-mcp-only) errors.
 | `email_not_verified` | 409 | Developer portal only, when you activate live access. Your sign-in email belongs to a LedgerSync firm account, but your portal sign-in has not confirmed that you own the address. The firm is never named. | Confirm your email address, sign out, sign back in and try again. |
 | `not_found` | 404 | No resource matches the id, or it belongs to another customer. | Verify the id (stored the `cli_...`, not your `external_id`?). |
 | `statement_extraction_failed` | 422 | A `statement.extract` operation finished `failed` (bad scan, not a statement, corrupt pages). Arrives **inside the polled operation's `error`**, not as a direct HTTP response. | Fix the document (clearer scan, all pages, real bank PDF) and re-`POST /v3/statements/extract`. |
+| `bank_limit_reached` | 422 | The client already has as many bank connections as their LedgerSync account allows. Arrives inside the polled connect operation's `error`, or from `POST /v3/connections/{id}/reauthorize` when the bank now connects through another source and the fix would add a new connection. | Show `message` to the person. Don't retry unchanged: a connection has to be removed or the limit raised first. |
+| `bank_connection_refused` | 422 | LedgerSync will not make a connect or repair link for this bank this way. Either the bank now connects another way and no link for that could be made, or the fault is on the bank data provider's side and signing in again would not clear it. Arrives the same two ways. | Show `message` to the person: it says what to do. Don't retry unchanged. If you need help, email support with the `trace_id`. |
 
 <Warning>
   **Retry a `POST` only with the same `Idempotency-Key`.** Send the header on
